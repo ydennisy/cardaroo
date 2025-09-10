@@ -1,0 +1,9 @@
+.env
+node_modules
+
+# bmad
+.bmad-core
+.claude
+.gemini
+docs
+AGENTS.md
