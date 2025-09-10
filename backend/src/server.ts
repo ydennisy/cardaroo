@@ -3,12 +3,12 @@ import { Hono } from 'hono';
 import { cors } from 'hono/cors';
 import { getLogger } from './logger.js';
 import { config } from './config.js';
-import { GoogleGenerativeAI } from '@google/generative-ai';
+import { GoogleGenAI } from '@google/genai';
 import { File } from 'node:buffer';
 
 const app = new Hono();
 const log = getLogger('server');
-const genAI = new GoogleGenerativeAI(config.GOOGLE_API_KEY);
+const genAI = new GoogleGenAI({ apiKey: config.GEMINI_API_KEY });
 
 app.use(cors());
 
@@ -29,13 +29,19 @@ app.post('/generate-card', async (c) => {
   try {
     const buffer = Buffer.from(await image.arrayBuffer());
     const base64Image = buffer.toString('base64');
-    const model = genAI.getGenerativeModel({ model: 'gemini-2.5-flash' });
-    const result = await model.generateContent([
-      { text: prompt },
-      { inlineData: { data: base64Image, mimeType: image.type } },
-    ]);
-    const card =
-      result.response.candidates?.[0]?.content?.parts?.[0]?.inlineData?.data;
+    const result = await genAI.models.generateContent({
+      model: 'gemini-2.5-flash',
+      contents: [
+        {
+          role: 'user',
+          parts: [
+            { text: prompt },
+            { inlineData: { data: base64Image, mimeType: image.type } },
+          ],
+        },
+      ],
+    });
+    const card = result.data;
     if (!card) {
       return c.json({ error: 'failed to generate card' }, 500);
     }
