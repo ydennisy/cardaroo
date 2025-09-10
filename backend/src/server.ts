@@ -5,12 +5,21 @@ import { getLogger } from './logger.js';
 import { config } from './config.js';
 import { GoogleGenAI } from '@google/genai';
 import { File } from 'node:buffer';
+import { z } from 'zod';
 
 const app = new Hono();
 const log = getLogger('server');
 const genAI = new GoogleGenAI({ apiKey: config.GEMINI_API_KEY });
 
 app.use(cors());
+
+const cardDataSchema = z.object({
+  description: z.string().min(1),
+  occasion: z.string().min(1),
+  customOccasion: z.string().optional(),
+  artStyle: z.string().min(1),
+  customStyle: z.string().optional(),
+});
 
 app.post('/generate-card', async (c) => {
   const body = await c.req.parseBody();
@@ -19,12 +28,16 @@ app.post('/generate-card', async (c) => {
     return c.json({ error: 'image is required' }, 400);
   }
 
-  const carInfo: Record<string, unknown> = { ...body };
-  delete (carInfo as any).image;
-  const description = Object.entries(carInfo)
+  const { image: _img, ...rawData } = body as Record<string, unknown>;
+  const parsed = cardDataSchema.safeParse(rawData);
+  if (!parsed.success) {
+    return c.json({ error: parsed.error.flatten() }, 400);
+  }
+  const cardInfo = parsed.data;
+  const description = Object.entries(cardInfo)
     .map(([k, v]) => `${k}: ${v}`)
     .join(', ');
-  const prompt = `Create a car trading card using the uploaded image. ${description}`;
+  const prompt = `Create a greetings card using the uploaded image. ${description}`;
 
   try {
     const buffer = Buffer.from(await image.arrayBuffer());
