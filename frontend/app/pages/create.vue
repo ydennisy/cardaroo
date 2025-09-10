@@ -1,10 +1,11 @@
-<script setup>
+<script setup lang="ts">
 const currentStep = ref('upload');
-const uploadedImage = ref(null);
+const uploadedImage = ref<string | null>(null);
+const uploadedFile = ref<File | null>(null);
 const isGenerating = ref(false);
 const generationProgress = ref(0);
-const generatedCard = ref(false);
-const selectedOption = ref(null);
+const generatedCard = ref<string | null>(null);
+const selectedOption = ref<string | null>(null);
 
 const steps = [
   { id: 'upload', label: 'Upload' },
@@ -50,13 +51,14 @@ const physicalData = ref({
   address: '',
 });
 
-const handleFileUpload = (event) => {
-  const file = event.target.files[0];
+const handleFileUpload = (event: Event) => {
+  const target = event.target as HTMLInputElement;
+  const file = target.files?.[0];
   if (file && file.size <= 10 * 1024 * 1024) {
-    // 10MB limit
+    uploadedFile.value = file;
     const reader = new FileReader();
     reader.onload = (e) => {
-      uploadedImage.value = e.target.result;
+      uploadedImage.value = e.target?.result as string;
     };
     reader.readAsDataURL(file);
   }
@@ -64,6 +66,7 @@ const handleFileUpload = (event) => {
 
 const clearImage = () => {
   uploadedImage.value = null;
+  uploadedFile.value = null;
 };
 
 const isCustomizeValid = computed(() => {
@@ -136,20 +139,38 @@ const prevStep = () => {
   }
 };
 
-const generateCard = () => {
+const generateCard = async () => {
+  if (!uploadedFile.value) return;
   isGenerating.value = true;
   generationProgress.value = 0;
-  generatedCard.value = false;
+  generatedCard.value = null;
 
-  // Simulate AI generation process
-  const interval = setInterval(() => {
-    generationProgress.value += 2;
-    if (generationProgress.value >= 100) {
-      clearInterval(interval);
-      isGenerating.value = false;
-      generatedCard.value = true;
-    }
+  const progressInterval = setInterval(() => {
+    generationProgress.value = Math.min(generationProgress.value + 5, 90);
   }, 100);
+
+  try {
+    const formData = new FormData();
+    formData.append('image', uploadedFile.value);
+    formData.append('description', cardData.value.description);
+    formData.append('occasion', cardData.value.occasion);
+    formData.append('customOccasion', cardData.value.customOccasion);
+    formData.append('artStyle', cardData.value.artStyle);
+    formData.append('customStyle', cardData.value.customStyle);
+
+    const res = await fetch('http://localhost:3000/generate-card', {
+      method: 'POST',
+      body: formData,
+    });
+    const data = await res.json();
+    generatedCard.value = data.image || null;
+  } catch (e) {
+    console.error('generation failed', e);
+  } finally {
+    clearInterval(progressInterval);
+    generationProgress.value = 100;
+    isGenerating.value = false;
+  }
 };
 
 const regenerateCard = () => {
@@ -471,7 +492,7 @@ const orderPhysicalCard = () => {
                     <div
                       class="absolute inset-0 bg-cover bg-center"
                       :class="cardStyleFilter"
-                      :style="`background-image: url(${uploadedImage})`"
+                      :style="`background-image: url(${generatedCard})`"
                     >
                       <!-- Overlay for text readability -->
                       <div

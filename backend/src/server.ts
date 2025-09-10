@@ -11,8 +11,6 @@ const app = new Hono();
 const log = getLogger('server');
 const genAI = new GoogleGenAI({ apiKey: config.GEMINI_API_KEY });
 
-app.use(cors());
-
 const cardDataSchema = z.object({
   description: z.string().min(1),
   occasion: z.string().min(1),
@@ -20,6 +18,8 @@ const cardDataSchema = z.object({
   artStyle: z.string().min(1),
   customStyle: z.string().optional(),
 });
+
+app.use(cors());
 
 app.post('/generate-card', async (c) => {
   const body = await c.req.parseBody();
@@ -33,6 +33,7 @@ app.post('/generate-card', async (c) => {
   if (!parsed.success) {
     return c.json({ error: parsed.error.flatten() }, 400);
   }
+
   const cardInfo = parsed.data;
   const description = Object.entries(cardInfo)
     .map(([k, v]) => `${k}: ${v}`)
