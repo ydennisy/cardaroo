@@ -8,6 +8,7 @@
   },
   "packageManager": "pnpm@10.15.1",
   "dependencies": {
+    "@google/genai": "^1.19.0",
     "@hono/node-server": "1.19.2",
     "hono": "4.9.6",
     "pino": "9.9.4",
