@@ -60,8 +60,8 @@ const artStyles = [
 ];
 
 const countries = [
-  { label: 'United States', value: 'US' },
   { label: 'United Kingdom', value: 'GB' },
+  { label: 'United States', value: 'US' },
   { label: 'Canada', value: 'CA' },
   { label: 'Australia', value: 'AU' },
   { label: 'Germany', value: 'DE' },
@@ -73,8 +73,8 @@ const countries = [
 ];
 
 const currencies = [
-  { label: 'USD ($)', value: 'USD' },
   { label: 'GBP (£)', value: 'GBP' },
+  { label: 'USD ($)', value: 'USD' },
   { label: 'EUR (€)', value: 'EUR' },
 ];
 
@@ -92,8 +92,8 @@ interface PhysicalData {
 }
 
 const physicalData = ref<PhysicalData>({
-  country: '',
-  currency: 'USD',
+  country: 'GB',
+  currency: 'GBP',
   selectedShippingMethod: '',
   quotes: [],
   isLoadingQuotes: false,
@@ -270,6 +270,12 @@ const fetchQuotes = async () => {
     physicalData.value.isLoadingQuotes = false;
   }
 };
+
+watch(selectedOption, (val) => {
+  if (val === 'physical') {
+    fetchQuotes();
+  }
+});
 
 const orderPhysicalCard = async () => {
   const selectedQuote = physicalData.value.quotes.find(
@@ -720,7 +726,7 @@ const orderPhysicalCard = async () => {
                 <div
                   class="bg-purple-100 text-purple-800 text-sm font-medium px-3 py-1 rounded-full inline-block"
                 >
-                  $4.99
+                  £4.99
                 </div>
               </div>
             </div>

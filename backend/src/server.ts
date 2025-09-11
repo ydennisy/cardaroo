@@ -32,8 +32,8 @@ const generateCardSchema = z.object({
 });
 
 const getQuoteSchema = z.object({
-  destinationCountryCode: z.string().min(2).max(2),
-  currencyCode: z.enum(['GBP', 'USD', 'EUR']),
+  destinationCountryCode: z.string().min(2).max(2).default('GB'),
+  currencyCode: z.enum(['GBP', 'USD', 'EUR']).default('GBP'),
 });
 
 const createCheckoutSessionSchema = z.object({
