@@ -10,11 +10,11 @@ and must be adhered to at all times.
 - always use web search when using 3p libraries to get the current version of
   the APIs
 - even if you know the API, double check using web search!
-
-### Tools
-
 - always use `pnpm` as the package manager and use it for running all commands
-- run `pnpm build` before running any tests
+
+### Testing
+
+- run `pnpm typecheck` for checking and fixing types first
 
 ### Code Style
 
