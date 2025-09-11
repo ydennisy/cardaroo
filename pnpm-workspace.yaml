@@ -4,7 +4,4 @@ packages:
   - e2e
 
 onlyBuiltDependencies:
-  - cpu-features
   - esbuild
-  - protobufjs
-  - ssh2
