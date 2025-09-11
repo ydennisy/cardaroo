@@ -6,6 +6,7 @@ const ConfigSchema = z.object({
   LOG_LEVEL: z.enum(['debug', 'info']),
   LOG_PRETTY: z.coerce.boolean(),
   GEMINI_API_KEY: z.string(),
+  PRODIGI_API_KEY: z.string(),
 });
 
 const config = ConfigSchema.parse(process.env);

@@ -5,7 +5,7 @@ import { cors } from 'hono/cors';
 import { z } from 'zod';
 import { getLogger } from './logger.js';
 import { config } from './config.js';
-import { generateCardUseCase } from './use-cases/index.js';
+import { generateCardUseCase, getQuoteUseCase } from './use-cases/index.js';
 
 const app = new Hono();
 const log = getLogger('server');
@@ -26,6 +26,11 @@ const generateCardSchema = z.object({
     ),
 });
 
+const getQuoteSchema = z.object({
+  destinationCountryCode: z.string().min(2).max(2),
+  currencyCode: z.enum(['GBP', 'USD', 'EUR']),
+});
+
 app.use(cors());
 
 app.post('/generate-card', async (c) => {
@@ -42,6 +47,23 @@ app.post('/generate-card', async (c) => {
   } catch (err) {
     log.error(err);
     return c.json({ error: 'failed to generate card' }, 500);
+  }
+});
+
+app.get('/get-quote', async (c) => {
+  const query = c.req.query();
+  const parsed = getQuoteSchema.safeParse(query);
+  if (!parsed.success) {
+    log.error(parsed.error);
+    return c.json('Invalid query parameters', 400);
+  }
+
+  try {
+    const quotes = await getQuoteUseCase.execute(parsed.data);
+    return c.json({ quotes });
+  } catch (err) {
+    log.error(err);
+    return c.json({ error: 'failed to get quotes' }, 500);
   }
 });
 
