@@ -1,4 +1,22 @@
 <script setup lang="ts">
+type ShippingMethod =
+  | 'budget'
+  | 'standard'
+  | 'standardplus'
+  | 'express'
+  | 'overnight';
+type CurrencyCode = 'GBP' | 'USD' | 'EUR';
+type QuoteResponse = {
+  shippingMethod: ShippingMethod;
+  currencyCode: CurrencyCode;
+  cost: {
+    card: number;
+    shipping: number;
+    tax: number;
+    total: number;
+  };
+};
+
 const currentStep = ref('upload');
 const uploadedImage = ref<string | null>(null);
 const uploadedFile = ref<File | null>(null);
@@ -6,6 +24,7 @@ const isGenerating = ref(false);
 const generationProgress = ref(0);
 const generatedCard = ref<string | null>(null);
 const selectedOption = ref<string | null>(null);
+const fileInput = ref<HTMLInputElement | null>(null);
 
 const steps = [
   { id: 'upload', label: 'Upload' },
@@ -40,15 +59,44 @@ const artStyles = [
   { label: 'Custom', value: 'custom' },
 ];
 
+const countries = [
+  { label: 'United States', value: 'US' },
+  { label: 'United Kingdom', value: 'GB' },
+  { label: 'Canada', value: 'CA' },
+  { label: 'Australia', value: 'AU' },
+  { label: 'Germany', value: 'DE' },
+  { label: 'France', value: 'FR' },
+  { label: 'Italy', value: 'IT' },
+  { label: 'Spain', value: 'ES' },
+  { label: 'Netherlands', value: 'NL' },
+  { label: 'Japan', value: 'JP' },
+];
+
+const currencies = [
+  { label: 'USD ($)', value: 'USD' },
+  { label: 'GBP (£)', value: 'GBP' },
+  { label: 'EUR (€)', value: 'EUR' },
+];
+
 const ecardData = ref({
   email: '',
   message: '',
 });
 
-const physicalData = ref({
-  recipientName: '',
-  senderEmail: '',
-  address: '',
+interface PhysicalData {
+  country: string;
+  currency: CurrencyCode;
+  selectedShippingMethod: ShippingMethod | '';
+  quotes: QuoteResponse[];
+  isLoadingQuotes: boolean;
+}
+
+const physicalData = ref<PhysicalData>({
+  country: '',
+  currency: 'USD',
+  selectedShippingMethod: '',
+  quotes: [],
+  isLoadingQuotes: false,
 });
 
 const handleFileUpload = (event: Event) => {
@@ -84,7 +132,7 @@ const cardPreviewText = computed(() => {
   const occasion = cardData.value.occasion;
   const customOccasion = cardData.value.customOccasion;
 
-  const textMap = {
+  const textMap: Record<string, { main: string; sub: string }> = {
     birthday: { main: 'Happy Birthday!', sub: 'Hope your day is amazing' },
     anniversary: { main: 'Happy Anniversary!', sub: 'Celebrating your love' },
     thank_you: { main: 'Thank You!', sub: 'For everything you do' },
@@ -101,7 +149,7 @@ const cardPreviewText = computed(() => {
 
 const cardStyleFilter = computed(() => {
   const style = cardData.value.artStyle;
-  const filterMap = {
+  const filterMap: Record<string, string> = {
     cartoon: 'saturate-150 contrast-110',
     watercolor: 'saturate-125 brightness-110 blur-sm',
     vintage: 'sepia-50 contrast-125 saturate-75',
@@ -111,7 +159,20 @@ const cardStyleFilter = computed(() => {
   return filterMap[style] || '';
 });
 
-const getStepClass = (stepId) => {
+const isPhysicalFormValid = computed(() => {
+  return (
+    physicalData.value.country &&
+    physicalData.value.currency &&
+    physicalData.value.selectedShippingMethod
+  );
+});
+
+const formatCurrency = (amount: number, currency: string) => {
+  const symbols: Record<string, string> = { USD: '$', GBP: '£', EUR: '€' };
+  return `${symbols[currency] || currency} ${amount.toFixed(2)}`;
+};
+
+const getStepClass = (stepId: string) => {
   const currentIndex = steps.findIndex((s) => s.id === currentStep.value);
   const stepIndex = steps.findIndex((s) => s.id === stepId);
 
@@ -123,11 +184,13 @@ const getStepClass = (stepId) => {
 const nextStep = () => {
   const currentIndex = steps.findIndex((s) => s.id === currentStep.value);
   if (currentIndex < steps.length - 1) {
-    const nextStepId = steps[currentIndex + 1].id;
-    currentStep.value = nextStepId;
+    const nextStep = steps[currentIndex + 1];
+    if (nextStep) {
+      currentStep.value = nextStep.id;
 
-    if (nextStepId === 'generate') {
-      generateCard();
+      if (nextStep.id === 'generate') {
+        generateCard();
+      }
     }
   }
 };
@@ -135,7 +198,10 @@ const nextStep = () => {
 const prevStep = () => {
   const currentIndex = steps.findIndex((s) => s.id === currentStep.value);
   if (currentIndex > 0) {
-    currentStep.value = steps[currentIndex - 1].id;
+    const prevStep = steps[currentIndex - 1];
+    if (prevStep) {
+      currentStep.value = prevStep.id;
+    }
   }
 };
 
@@ -182,9 +248,67 @@ const sendEcard = () => {
   alert('E-card sent successfully!');
 };
 
-const orderPhysicalCard = () => {
-  console.log('Ordering physical card:', physicalData.value);
-  alert('Redirecting to payment...');
+const fetchQuotes = async () => {
+  if (!physicalData.value.country || !physicalData.value.currency) {
+    return;
+  }
+
+  physicalData.value.isLoadingQuotes = true;
+  physicalData.value.quotes = [];
+  physicalData.value.selectedShippingMethod = '';
+
+  try {
+    const response = await fetch(
+      `http://localhost:5555/get-quote?destinationCountryCode=${physicalData.value.country}&currencyCode=${physicalData.value.currency}`
+    );
+    const data = (await response.json()) as { quotes: QuoteResponse[] };
+    physicalData.value.quotes = data.quotes;
+  } catch (error) {
+    console.error('Failed to fetch quotes:', error);
+    alert('Failed to load shipping options. Please try again.');
+  } finally {
+    physicalData.value.isLoadingQuotes = false;
+  }
+};
+
+const orderPhysicalCard = async () => {
+  const selectedQuote = physicalData.value.quotes.find(
+    (q) => q.shippingMethod === physicalData.value.selectedShippingMethod
+  );
+  if (!selectedQuote || !generatedCard.value) {
+    alert('Please select a shipping method');
+    return;
+  }
+
+  try {
+    const response = await fetch(
+      'http://localhost:5555/create-checkout-session',
+      {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({
+          shippingMethod: selectedQuote.shippingMethod,
+          currencyCode: selectedQuote.currencyCode,
+          destinationCountryCode: physicalData.value.country,
+          cardCost: selectedQuote.cost.card,
+          shippingCost: selectedQuote.cost.shipping,
+          taxCost: selectedQuote.cost.tax,
+          totalCost: selectedQuote.cost.total,
+          cardImageBase64: generatedCard.value,
+        }),
+      }
+    );
+
+    const { result } = await response.json();
+
+    // Redirect to Stripe checkout
+    window.location.href = result.checkoutUrl;
+  } catch (err) {
+    console.error('Failed to create checkout session:', err);
+    alert('Failed to start checkout. Please try again.');
+  }
 };
 </script>
 
@@ -250,7 +374,7 @@ const orderPhysicalCard = () => {
                   Choose your image
                 </p>
                 <p class="text-gray-500 mb-4">JPEG or PNG up to 10MB</p>
-                <UButton @click="$refs.fileInput.click()" size="lg">
+                <UButton @click="fileInput?.click()" size="lg">
                   Browse Files
                 </UButton>
               </div>
@@ -625,32 +749,138 @@ const orderPhysicalCard = () => {
           </div>
 
           <!-- Physical Card Form -->
-          <div v-if="selectedOption === 'physical'" class="mt-8 space-y-4">
+          <div v-if="selectedOption === 'physical'" class="mt-8 space-y-6">
+            <!-- Country and Currency Selection -->
             <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
-              <UFormField label="Recipient Name">
-                <UInput
-                  v-model="physicalData.recipientName"
-                  placeholder="John Doe"
+              <UFormField label="Shipping Country" required>
+                <USelect
+                  v-model="physicalData.country"
+                  :items="countries"
+                  placeholder="Select country"
+                  @change="fetchQuotes"
                 />
               </UFormField>
-              <UFormField label="Your Email">
-                <UInput
-                  v-model="physicalData.senderEmail"
-                  type="email"
-                  placeholder="your@example.com"
+              <UFormField label="Currency" required>
+                <USelect
+                  v-model="physicalData.currency"
+                  :items="currencies"
+                  @change="fetchQuotes"
                 />
               </UFormField>
             </div>
-            <UFormField label="Shipping Address">
-              <UTextarea
-                v-model="physicalData.address"
-                placeholder="123 Main St, City, State, ZIP"
-                :rows="3"
+
+            <!-- Loading State -->
+            <div v-if="physicalData.isLoadingQuotes" class="text-center py-8">
+              <Icon
+                name="i-heroicons-arrow-path"
+                class="mx-auto h-8 w-8 text-blue-600 animate-spin mb-2"
               />
-            </UFormField>
-            <UButton @click="orderPhysicalCard" size="lg" class="w-full">
+              <p class="text-gray-600">Loading shipping options...</p>
+            </div>
+
+            <!-- Shipping Options -->
+            <div v-else-if="physicalData.quotes.length > 0" class="space-y-4">
+              <UFormField label="Select Shipping Method" required>
+                <div class="space-y-3">
+                  <div
+                    v-for="quote in physicalData.quotes"
+                    :key="quote.shippingMethod"
+                    class="border-2 border-gray-200 rounded-lg p-4 cursor-pointer hover:border-purple-300 transition-colors"
+                    :class="
+                      physicalData.selectedShippingMethod ===
+                      quote.shippingMethod
+                        ? 'border-purple-500 bg-purple-50'
+                        : ''
+                    "
+                    @click="
+                      physicalData.selectedShippingMethod = quote.shippingMethod
+                    "
+                  >
+                    <div class="flex items-center justify-between">
+                      <div class="flex items-center space-x-3">
+                        <input
+                          type="radio"
+                          :value="quote.shippingMethod"
+                          v-model="physicalData.selectedShippingMethod"
+                          class="text-purple-600"
+                        />
+                        <div>
+                          <p class="font-medium text-gray-900 capitalize">
+                            {{ quote.shippingMethod }}
+                          </p>
+                          <p class="text-sm text-gray-600">Card + Shipping</p>
+                        </div>
+                      </div>
+                      <div class="text-right">
+                        <p class="font-bold text-lg text-purple-600">
+                          {{
+                            formatCurrency(quote.cost.total, quote.currencyCode)
+                          }}
+                        </p>
+                        <p class="text-xs text-gray-500">
+                          Card:
+                          {{
+                            formatCurrency(quote.cost.card, quote.currencyCode)
+                          }}
+                          + Shipping:
+                          {{
+                            formatCurrency(
+                              quote.cost.shipping,
+                              quote.currencyCode
+                            )
+                          }}
+                        </p>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </UFormField>
+            </div>
+
+            <!-- No quotes message -->
+            <div
+              v-else-if="
+                physicalData.country &&
+                physicalData.currency &&
+                !physicalData.isLoadingQuotes
+              "
+              class="text-center py-8"
+            >
+              <Icon
+                name="i-heroicons-exclamation-triangle"
+                class="mx-auto h-8 w-8 text-yellow-500 mb-2"
+              />
+              <p class="text-gray-600">
+                No shipping options available for the selected country.
+              </p>
+            </div>
+
+            <!-- Order Button -->
+            <UButton
+              @click="orderPhysicalCard"
+              size="lg"
+              class="w-full"
+              :disabled="!isPhysicalFormValid"
+            >
               <Icon name="i-heroicons-credit-card" class="mr-2" />
-              Order Physical Card - $4.99
+              Proceed to Checkout
+              <template
+                v-if="
+                  physicalData.selectedShippingMethod &&
+                  physicalData.quotes.length > 0
+                "
+              >
+                -
+                {{
+                  formatCurrency(
+                    physicalData.quotes.find(
+                      (q) =>
+                        q.shippingMethod === physicalData.selectedShippingMethod
+                    )?.cost.total || 0,
+                    physicalData.currency
+                  )
+                }}
+              </template>
             </UButton>
           </div>
 

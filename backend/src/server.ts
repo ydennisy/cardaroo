@@ -5,7 +5,7 @@ import { cors } from 'hono/cors';
 import { z } from 'zod';
 import { getLogger } from './logger.js';
 import { config } from './config.js';
-import { generateCardUseCase, getQuoteUseCase } from './use-cases/index.js';
+import { generateCardUseCase, getQuoteUseCase, createCheckoutSessionUseCase } from './use-cases/index.js';
 
 const app = new Hono();
 const log = getLogger('server');
@@ -29,6 +29,17 @@ const generateCardSchema = z.object({
 const getQuoteSchema = z.object({
   destinationCountryCode: z.string().min(2).max(2),
   currencyCode: z.enum(['GBP', 'USD', 'EUR']),
+});
+
+const createCheckoutSessionSchema = z.object({
+  shippingMethod: z.enum(['budget', 'standard', 'standardplus', 'express', 'overnight']),
+  currencyCode: z.enum(['GBP', 'USD', 'EUR']),
+  destinationCountryCode: z.string().min(2).max(2),
+  cardCost: z.number().positive(),
+  shippingCost: z.number().nonnegative(),
+  taxCost: z.number().nonnegative(),
+  totalCost: z.number().positive(),
+  cardImageBase64: z.string().optional(),
 });
 
 app.use(cors());
@@ -64,6 +75,23 @@ app.get('/get-quote', async (c) => {
   } catch (err) {
     log.error(err);
     return c.json({ error: 'failed to get quotes' }, 500);
+  }
+});
+
+app.post('/create-checkout-session', async (c) => {
+  const body = await c.req.json();
+  const parsed = createCheckoutSessionSchema.safeParse(body);
+  if (!parsed.success) {
+    log.error(parsed.error);
+    return c.json('Invalid payload', 400);
+  }
+
+  try {
+    const result = await createCheckoutSessionUseCase.execute(parsed.data);
+    return c.json({ result });
+  } catch (err) {
+    log.error(err);
+    return c.json({ error: 'failed to create checkout session' }, 500);
   }
 });
 

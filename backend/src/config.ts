@@ -5,8 +5,11 @@ const ConfigSchema = z.object({
   PORT: z.coerce.number().int(),
   LOG_LEVEL: z.enum(['debug', 'info']),
   LOG_PRETTY: z.coerce.boolean(),
+  FRONTEND_URL: z.string(),
+  USE_MOCK_AI: z.coerce.boolean().default(false),
   GEMINI_API_KEY: z.string(),
   PRODIGI_API_KEY: z.string(),
+  STRIPE_SECRET_KEY: z.string(),
 });
 
 const config = ConfigSchema.parse(process.env);
