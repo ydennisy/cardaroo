@@ -6,4 +6,4 @@ node_modules
 .claude
 .gemini
 docs
-AGENTS.md
+BMAD-AGENTS.md
