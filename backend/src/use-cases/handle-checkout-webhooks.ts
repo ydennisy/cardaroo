@@ -15,7 +15,7 @@ class HandleCheckoutWebhooks {
   }
 
   async execute(input: { payload: string; signature: string }) {
-    let event;
+    let event: Stripe.Event;
 
     try {
       event = this.stripe.webhooks.constructEvent(
@@ -32,34 +32,35 @@ class HandleCheckoutWebhooks {
       event.type === 'checkout.session.completed' ||
       event.type === 'checkout.session.async_payment_succeeded'
     ) {
-      if (event.data.object.object !== 'checkout.session') {
+      const obj = event.data.object;
+      if (!this.isCheckoutSession(obj)) {
         log.warn('unexpected object type');
         return;
       }
 
-      const session = event.data.object as Stripe.Checkout.Session;
+      const session = obj;
+      const customer = session.customer_details;
 
-      const shipping = session.shipping_details;
-      if (!shipping || !shipping.address) {
-        log.error('missing shipping details');
+      if (!customer || !customer.address) {
+        log.error('missing customer details');
         return;
       }
 
       const recipient = {
-        name: shipping.name || 'unknown',
+        name: customer.name ?? 'unknown',
         address: {
-          line1: shipping.address.line1 || '',
-          line2: shipping.address.line2 || undefined,
-          postalOrZipCode: shipping.address.postal_code || '',
-          countryCode: shipping.address.country || 'US',
-          townOrCity: shipping.address.city || '',
-          stateOrCounty: shipping.address.state || undefined,
+          line1: customer.address.line1 ?? '',
+          line2: customer.address.line2 ?? null,
+          postalOrZipCode: customer.address.postal_code ?? '',
+          countryCode: customer.address.country ?? 'US',
+          townOrCity: customer.address.city ?? '',
+          stateOrCounty: customer.address.state ?? null,
         },
       };
 
-      const shippingMethod = (
-        session.metadata?.shippingMethod || 'standard'
-      ) as ShippingMethod;
+      const metadataMethod = session.metadata?.['shippingMethod'] ?? 'standard';
+      const shippingMethod: ShippingMethod =
+        this.parseShippingMethod(metadataMethod);
 
       try {
         await this.createOrderUseCase.execute({
@@ -72,6 +73,28 @@ class HandleCheckoutWebhooks {
         log.error(err, 'failed to create order');
       }
     }
+  }
+
+  private isCheckoutSession(obj: unknown): obj is Stripe.Checkout.Session {
+    return (
+      !!obj &&
+      typeof obj === 'object' &&
+      'object' in obj &&
+      (obj as { object?: string }).object === 'checkout.session'
+    );
+  }
+
+  private parseShippingMethod(value: string): ShippingMethod {
+    const allowed: ShippingMethod[] = [
+      'budget',
+      'standard',
+      'standardplus',
+      'express',
+      'overnight',
+    ];
+    return (allowed as readonly string[]).includes(value)
+      ? (value as ShippingMethod)
+      : 'standard';
   }
 }
 
