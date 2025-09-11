@@ -158,12 +158,12 @@ const generateCard = async () => {
     formData.append('artStyle', cardData.value.artStyle);
     formData.append('customStyle', cardData.value.customStyle);
 
-    const res = await fetch('http://localhost:5555/generate-card', {
+    const response = await fetch('http://localhost:5555/generate-card', {
       method: 'POST',
       body: formData,
     });
-    const data = await res.json();
-    generatedCard.value = data.image || null;
+    const { result } = await response.json();
+    generatedCard.value = result.image || null;
   } catch (e) {
     console.error('generation failed', e);
   } finally {
@@ -479,7 +479,7 @@ const orderPhysicalCard = () => {
 
             <div v-else-if="generatedCard">
               <h3 class="text-2xl font-bold text-gray-900 mb-6">
-                Your AI Card is Ready!
+                Your Card is Ready!
               </h3>
               <!-- Generated Card Preview -->
               <div class="max-w-md mx-auto mb-6">
@@ -492,7 +492,7 @@ const orderPhysicalCard = () => {
                     <div
                       class="absolute inset-0 bg-cover bg-center"
                       :class="cardStyleFilter"
-                      :style="`background-image: url(${generatedCard})`"
+                      :style="`background-image: url(data:image/png;base64,${generatedCard})`"
                     >
                       <!-- Overlay for text readability -->
                       <div

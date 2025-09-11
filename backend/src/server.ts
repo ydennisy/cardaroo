@@ -1,68 +1,47 @@
+import { File } from 'node:buffer';
 import { serve } from '@hono/node-server';
 import { Hono } from 'hono';
 import { cors } from 'hono/cors';
+import { z } from 'zod';
 import { getLogger } from './logger.js';
 import { config } from './config.js';
-import { GoogleGenAI } from '@google/genai';
-import { File } from 'node:buffer';
-import { z } from 'zod';
+import { generateCardUseCase } from './use-cases/index.js';
 
 const app = new Hono();
 const log = getLogger('server');
-const genAI = new GoogleGenAI({ apiKey: config.GEMINI_API_KEY });
 
-const cardDataSchema = z.object({
+const generateCardSchema = z.object({
   description: z.string().min(1),
   occasion: z.string().min(1),
   customOccasion: z.string().optional(),
   artStyle: z.string().min(1),
   customStyle: z.string().optional(),
+  image: z
+    .instanceof(File)
+    .refine(
+      (file) => ['image/png', 'image/jpg', 'image/jpeg'].includes(file.type),
+      {
+        message: 'Invalid file type',
+      }
+    ),
 });
 
 app.use(cors());
 
 app.post('/generate-card', async (c) => {
   const body = await c.req.parseBody();
-  const image = body['image'];
-  if (!(image instanceof File)) {
-    return c.json({ error: 'image is required' }, 400);
-  }
-
-  const { image: _img, ...rawData } = body as Record<string, unknown>;
-  const parsed = cardDataSchema.safeParse(rawData);
+  const parsed = generateCardSchema.safeParse(body);
   if (!parsed.success) {
-    return c.json({ error: parsed.error.flatten() }, 400);
+    log.error(parsed.error);
+    return c.json('Invalid payload', 400);
   }
-
-  const cardInfo = parsed.data;
-  const description = Object.entries(cardInfo)
-    .map(([k, v]) => `${k}: ${v}`)
-    .join(', ');
-  const prompt = `Create a greetings card using the uploaded image. ${description}`;
 
   try {
-    const buffer = Buffer.from(await image.arrayBuffer());
-    const base64Image = buffer.toString('base64');
-    const result = await genAI.models.generateContent({
-      model: 'gemini-2.5-flash',
-      contents: [
-        {
-          role: 'user',
-          parts: [
-            { text: prompt },
-            { inlineData: { data: base64Image, mimeType: image.type } },
-          ],
-        },
-      ],
-    });
-    const card = result.data;
-    if (!card) {
-      return c.json({ error: 'failed to generate card' }, 500);
-    }
-    return c.json({ image: card });
+    const result = await generateCardUseCase.execute(parsed.data);
+    return c.json({ result });
   } catch (err) {
     log.error(err);
-    return c.json({ error: 'generation failed' }, 500);
+    return c.json({ error: 'failed to generate card' }, 500);
   }
 });
 
