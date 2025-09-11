@@ -18,7 +18,7 @@ type CreateCheckoutSessionInput = {
   shippingCost: number;
   taxCost: number;
   totalCost: number;
-  cardImageBase64?: string;
+  cardImageBase64?: string | undefined;
 };
 
 type CreateCheckoutSessionResponse = {

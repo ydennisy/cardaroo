@@ -8,8 +8,8 @@ interface GenerateCardInput {
   description: string;
   occasion: string;
   artStyle: string;
-  customOccasion?: string;
-  customStyle?: string;
+  customOccasion?: string | undefined;
+  customStyle?: string | undefined;
   image: File;
 }
 
