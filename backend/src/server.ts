@@ -9,7 +9,7 @@ import {
   generateCardUseCase,
   getQuoteUseCase,
   createCheckoutSessionUseCase,
-  handleStripeWebhooks,
+  handleCheckoutWebhooks,
 } from './use-cases/index.js';
 
 const app = new Hono();
@@ -107,7 +107,8 @@ app.post('/create-checkout-session', async (c) => {
 });
 
 app.post('/checkout/webhooks', async (c) => {
-  const payload = c.req.raw.body;
+  // Stripe requires an unparsed string to verify the signature
+  const payload = await c.req.text();
   const signature = c.req.header('stripe-signature');
 
   if (!signature) {
@@ -115,7 +116,7 @@ app.post('/checkout/webhooks', async (c) => {
   }
 
   try {
-    await handleStripeWebhooks.execute({ payload, signature });
+    await handleCheckoutWebhooks.execute({ payload, signature });
     return c.json(undefined, 200);
   } catch (err) {
     log.error(err);

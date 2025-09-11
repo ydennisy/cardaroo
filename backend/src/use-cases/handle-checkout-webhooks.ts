@@ -2,17 +2,17 @@ import Stripe from 'stripe';
 import { getLogger } from '../logger.js';
 import { config } from '../config.js';
 
-class HandleStripeWebhooks {
+const log = getLogger('handle-stripe-webhooks');
+
+class HandleCheckoutWebhooks {
   private stripe: Stripe;
 
   constructor() {
     this.stripe = new Stripe(config.STRIPE_SECRET_KEY);
   }
 
-  async execute(input: { payload: any; signature: string }) {
+  async execute(input: { payload: string; signature: string }) {
     let event;
-
-    console.log('got event!');
 
     try {
       event = this.stripe.webhooks.constructEvent(
@@ -21,7 +21,7 @@ class HandleStripeWebhooks {
         config.STRIPE_WEBHOOK_SECRET
       );
     } catch (err) {
-      console.error(err);
+      log.error(err);
       return;
     }
 
@@ -30,8 +30,9 @@ class HandleStripeWebhooks {
       event.type === 'checkout.session.async_payment_succeeded'
     ) {
       console.log(event);
+      const id = event.data.object.id;
     }
   }
 }
 
-export { HandleStripeWebhooks };
+export { HandleCheckoutWebhooks };
