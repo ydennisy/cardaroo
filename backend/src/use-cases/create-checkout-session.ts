@@ -46,26 +46,28 @@ class CreateCheckoutSessionUseCase {
             price_data: {
               currency: input.currencyCode.toLowerCase(),
               product_data: {
-                name: 'Personalized AI Greeting Card',
-                description: 'Custom greeting card created with AI',
-              },
-              unit_amount: Math.round(input.cardCost * 100), // Convert to cents
-            },
-            quantity: 1,
-          },
-          {
-            price_data: {
-              currency: input.currencyCode.toLowerCase(),
-              product_data: {
-                name: `Shipping - ${this.getShippingMethodDisplayName(
+                name: 'Greeting Card + Shipping',
+                description: `Custom greeting card with shipping: ${this.getShippingMethodDisplayName(
                   input.shippingMethod
                 )}`,
-                description: `Shipping to ${input.destinationCountryCode}`,
               },
-              unit_amount: Math.round(input.shippingCost * 100), // Convert to cents
+              unit_amount: Math.round(input.totalCost * 100), // Convert to cents
             },
             quantity: 1,
           },
+          // {
+          //   price_data: {
+          //     currency: input.currencyCode.toLowerCase(),
+          //     product_data: {
+          //       name: `Shipping - ${this.getShippingMethodDisplayName(
+          //         input.shippingMethod
+          //       )}`,
+          //       description: `Shipping to ${input.destinationCountryCode}`,
+          //     },
+          //     unit_amount: Math.round(input.shippingCost * 100), // Convert to cents
+          //   },
+          //   quantity: 1,
+          // },
         ],
         mode: 'payment',
         success_url: `${config.FRONTEND_URL}/success?session_id={CHECKOUT_SESSION_ID}`,
@@ -90,11 +92,11 @@ class CreateCheckoutSessionUseCase {
         checkoutUrl: session.url,
         sessionId: session.id,
       };
-    } catch (error) {
-      log.error(error, 'Failed to create checkout session');
+    } catch (err) {
+      log.error(err, 'Failed to create checkout session');
 
-      if (error instanceof Error) {
-        throw new Error(`Failed to create checkout session: ${error.message}`);
+      if (err instanceof Error) {
+        throw new Error(`Failed to create checkout session: ${err.message}`);
       }
 
       throw new Error('Failed to create checkout session');

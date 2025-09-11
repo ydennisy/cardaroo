@@ -5,7 +5,12 @@ import { cors } from 'hono/cors';
 import { z } from 'zod';
 import { getLogger } from './logger.js';
 import { config } from './config.js';
-import { generateCardUseCase, getQuoteUseCase, createCheckoutSessionUseCase } from './use-cases/index.js';
+import {
+  generateCardUseCase,
+  getQuoteUseCase,
+  createCheckoutSessionUseCase,
+  handleStripeWebhooks,
+} from './use-cases/index.js';
 
 const app = new Hono();
 const log = getLogger('server');
@@ -32,7 +37,13 @@ const getQuoteSchema = z.object({
 });
 
 const createCheckoutSessionSchema = z.object({
-  shippingMethod: z.enum(['budget', 'standard', 'standardplus', 'express', 'overnight']),
+  shippingMethod: z.enum([
+    'budget',
+    'standard',
+    'standardplus',
+    'express',
+    'overnight',
+  ]),
   currencyCode: z.enum(['GBP', 'USD', 'EUR']),
   destinationCountryCode: z.string().min(2).max(2),
   cardCost: z.number().positive(),
@@ -92,6 +103,23 @@ app.post('/create-checkout-session', async (c) => {
   } catch (err) {
     log.error(err);
     return c.json({ error: 'failed to create checkout session' }, 500);
+  }
+});
+
+app.post('/checkout/webhooks', async (c) => {
+  const payload = c.req.raw.body;
+  const signature = c.req.header('stripe-signature');
+
+  if (!signature) {
+    return c.json({ error: 'missing required `stripe-signature` header' }, 400);
+  }
+
+  try {
+    await handleStripeWebhooks.execute({ payload, signature });
+    return c.json(undefined, 200);
+  } catch (err) {
+    log.error(err);
+    return c.json({ error: 'failed to handle checkout webhook' }, 500);
   }
 });
 
