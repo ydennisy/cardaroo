@@ -8,16 +8,16 @@ const log = getLogger('ai-client-factory');
 
 export function createAIClient(): AIClient {
   if (config.USE_MOCK_AI) {
-    log.info('Creating mock AI client for testing');
+    log.info('creating mock ai client for testing');
     return new MockAIClient();
   } else {
-    log.info('Creating Google AI client for production');
+    log.info('creating google ai client for production');
     return new GoogleAIClient();
   }
 }
 
 export type {
-  GenerateCardInput,
-  GenerateCardOutput,
+  GenerateImageInput,
+  GenerateImageOutput,
   AIClient,
 } from './ai-client.js';

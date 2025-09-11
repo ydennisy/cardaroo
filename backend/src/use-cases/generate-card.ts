@@ -1,7 +1,17 @@
 import { getLogger } from '../logger.js';
-import type { AIClient, GenerateCardInput } from '../clients/index.js';
+import type { AIClient } from '../clients/index.js';
+import { File } from 'node:buffer';
 
 const log = getLogger('generate-card');
+
+interface GenerateCardInput {
+  description: string;
+  occasion: string;
+  artStyle: string;
+  customOccasion?: string;
+  customStyle?: string;
+  image: File;
+}
 
 class GenerateCardUseCase {
   private aiClient: AIClient;
@@ -12,14 +22,37 @@ class GenerateCardUseCase {
 
   async execute(input: GenerateCardInput): Promise<{ image: string }> {
     try {
-      log.info('Starting card generation');
-      const result = await this.aiClient.generateContent(input);
-      log.info('Card generation completed successfully');
+      log.info('starting card generation');
+
+      const prompt = this.createPrompt(input);
+      const result = await this.aiClient.generateContent({
+        prompt,
+        image: input.image,
+      });
+
+      log.info('card generation completed successfully');
       return { image: result.image };
     } catch (error) {
-      log.error(error, 'Failed to generate card');
-      throw new Error('Failed to generate card');
+      log.error(error, 'failed to generate card');
+      throw new Error('failed to generate card');
     }
+  }
+
+  private createPrompt(input: Omit<GenerateCardInput, 'image'>): string {
+    const details = [
+      ['description', input.description],
+      ['occasion', input.occasion],
+      ['customOccasion', input.customOccasion],
+      ['artStyle', input.artStyle],
+      ['customStyle', input.customStyle],
+    ]
+      .filter(([, v]) => Boolean(v))
+      .map(([k, v]) => `${k}: ${v}`)
+      .join(', ');
+
+    const prompt = `create a greeting card using the uploaded image. ${details}`;
+    log.debug({ prompt }, 'generated prompt for ai');
+    return prompt;
   }
 }
 
