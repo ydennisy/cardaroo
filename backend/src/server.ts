@@ -10,6 +10,7 @@ import {
   getQuoteUseCase,
   createCheckoutSessionUseCase,
   handleCheckoutWebhooks,
+  getProductDetailsUseCase,
 } from './use-cases/index.js';
 
 const app = new Hono();
@@ -103,6 +104,23 @@ app.post('/create-checkout-session', async (c) => {
   } catch (err) {
     log.error(err);
     return c.json({ error: 'failed to create checkout session' }, 500);
+  }
+});
+
+app.get('/products/:sku', async (c) => {
+  const sku = c.req.param('sku');
+  const parsed = z.object({ sku: z.string().min(1) }).safeParse({ sku });
+  if (!parsed.success) {
+    log.error(parsed.error);
+    return c.json('Invalid sku', 400);
+  }
+
+  try {
+    const product = await getProductDetailsUseCase.execute(parsed.data);
+    return c.json({ product });
+  } catch (err) {
+    log.error(err);
+    return c.json({ error: 'failed to get product details' }, 500);
   }
 });
 
