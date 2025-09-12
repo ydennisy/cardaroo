@@ -1,5 +1,91 @@
+import type { File } from 'node:buffer';
+import { promises as fs } from 'node:fs';
+import { join, resolve } from 'node:path';
 import type { Storage } from '../use-cases/ports/storage.js';
 
-class LocalStorage implements Storage {}
+type ImageInput = File | string;
+type ImageOutput = string;
+
+class LocalStorage implements Storage {
+  private basePath: string;
+
+  constructor() {
+    this.basePath = resolve(process.cwd(), 'data');
+    void fs.mkdir(this.basePath, { recursive: true });
+  }
+
+  private async toBuffer(image: ImageInput): Promise<Buffer> {
+    if (typeof image === 'string') {
+      return Buffer.from(image, 'base64');
+    }
+    const buf = await image.arrayBuffer();
+    return Buffer.from(buf);
+  }
+
+  private imagePath(folder: string, id: string): string {
+    return join(this.basePath, folder, `${id}.png`);
+  }
+
+  private metaPath(folder: string, id: string): string {
+    return join(this.basePath, folder, `${id}.json`);
+  }
+
+  private async save(
+    folder: string,
+    id: string,
+    image: ImageInput,
+    meta?: string
+  ): Promise<void> {
+    const dir = join(this.basePath, folder);
+    await fs.mkdir(dir, { recursive: true });
+    const buffer = await this.toBuffer(image);
+    await fs.writeFile(this.imagePath(folder, id), buffer);
+    if (meta) {
+      await fs.writeFile(this.metaPath(folder, id), meta);
+    }
+  }
+
+  private async load(folder: string, id: string): Promise<ImageOutput> {
+    const buffer = await fs.readFile(this.imagePath(folder, id));
+    return buffer.toString('base64');
+  }
+
+  async saveOriginalImage(
+    id: string,
+    image: ImageInput,
+    meta?: string
+  ): Promise<void> {
+    await this.save('original', id, image, meta);
+  }
+
+  async saveGeneratedImage(
+    id: string,
+    image: ImageInput,
+    meta?: string
+  ): Promise<void> {
+    await this.save('generated', id, image, meta);
+  }
+
+  async saveUpscaledImage(
+    id: string,
+    image: ImageInput,
+    meta?: string
+  ): Promise<void> {
+    await this.save('upscaled', id, image, meta);
+  }
+
+  async loadOriginalImage(id: string): Promise<ImageOutput> {
+    return this.load('original', id);
+  }
+
+  async loadGeneratedImage(id: string): Promise<ImageOutput> {
+    return this.load('generated', id);
+  }
+
+  async loadUpscaledImage(id: string): Promise<ImageOutput> {
+    return this.load('upscaled', id);
+  }
+}
 
 export { LocalStorage };
+

@@ -55,19 +55,6 @@ class CreateCheckoutSessionUseCase {
             },
             quantity: 1,
           },
-          // {
-          //   price_data: {
-          //     currency: input.currencyCode.toLowerCase(),
-          //     product_data: {
-          //       name: `Shipping - ${this.getShippingMethodDisplayName(
-          //         input.shippingMethod
-          //       )}`,
-          //       description: `Shipping to ${input.destinationCountryCode}`,
-          //     },
-          //     unit_amount: Math.round(input.shippingCost * 100), // Convert to cents
-          //   },
-          //   quantity: 1,
-          // },
         ],
         mode: 'payment',
         success_url: `${config.FRONTEND_URL}/success?session_id={CHECKOUT_SESSION_ID}`,

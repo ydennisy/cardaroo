@@ -31,8 +31,10 @@ class GenerateCardUseCase {
     try {
       log.info({ id }, 'starting card generation');
 
-      const originalImageMeta = await extractImageMeta(input.image);
-      await this.storage.saveOriginalImage(id, input.image, originalImageMeta);
+      const originalBuffer = await input.image.arrayBuffer();
+      const originalBase64 = Buffer.from(originalBuffer).toString('base64');
+      const originalImageMeta = await extractImageMeta(originalBase64);
+      await this.storage.saveOriginalImage(id, originalBase64, originalImageMeta);
 
       const prompt = this.createPrompt(input);
       const generated = await this.aiClient.generateContent({
@@ -48,7 +50,7 @@ class GenerateCardUseCase {
       );
 
       const upscaled = await this.aiClient.upscaleImage(generated.image);
-      const upscaledImageMeta = await extractImageMeta(generated.image);
+      const upscaledImageMeta = await extractImageMeta(upscaled.image);
       await this.storage.saveUpscaledImage(
         id,
         upscaled.image,
