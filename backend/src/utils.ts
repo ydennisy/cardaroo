@@ -20,7 +20,11 @@ const createSceneryImage = async () => {
   return { base64, mime };
 };
 
-const addTextOverlay = async (b64: string, text: string) => {
+const addTextOverlay = async (
+  b64: string,
+  text: string,
+  position: 'top' | 'center' | 'bottom' = 'center'
+) => {
   const buf = Buffer.from(b64, 'base64');
   const image = sharp(buf);
   const { width, height } = await image.metadata();
@@ -28,11 +32,18 @@ const addTextOverlay = async (b64: string, text: string) => {
     throw new Error('image metadata missing dimensions');
   }
 
+  const y =
+    {
+      top: '25%',
+      center: '50%',
+      bottom: '75%',
+    }[position];
+
   const svg = `<svg width="${width}" height="${height}">
     <style>
       text { fill: #000; font-size: 64px; font-family: Arial, sans-serif; dominant-baseline: middle; text-anchor: middle; }
     </style>
-    <text x="50%" y="50%">${text}</text>
+    <text x="50%" y="${y}">${text}</text>
   </svg>`;
 
   const svgBuffer = Buffer.from(svg);

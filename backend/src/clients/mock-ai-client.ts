@@ -40,7 +40,7 @@ class MockAIClient implements AIClient {
     log.info('mock ai client returning upscaled image');
     // Simulate some processing time
     await new Promise((resolve) => setTimeout(resolve, 50));
-    const imageWithText = await addTextOverlay(image, 'upscaled');
+    const imageWithText = await addTextOverlay(image, 'upscaled', 'bottom');
     return { image: imageWithText };
   }
 }
