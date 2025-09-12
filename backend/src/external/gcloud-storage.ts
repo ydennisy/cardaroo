@@ -70,11 +70,13 @@ class GCloudStorage implements Storage {
   }
 
   private imagePath(folder: string, id: string): string {
-    return `${folder}/${id}.png`;
+    // New layout: <id>/<stage>/image.png
+    return `${id}/${folder}/image.png`;
   }
 
   private metaPath(folder: string, id: string): string {
-    return `${folder}/${id}.json`;
+    // New layout: <id>/<stage>/meta.json
+    return `${id}/${folder}/meta.json`;
   }
 
   private fileUrl(folder: string, id: string): string {

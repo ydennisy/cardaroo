@@ -25,11 +25,13 @@ class LocalStorage implements Storage {
   }
 
   private imagePath(folder: string, id: string): string {
-    return join(this.basePath, folder, `${id}.png`);
+    // New layout: <base>/<id>/<stage>/image.png
+    return join(this.basePath, id, folder, 'image.png');
   }
 
   private metaPath(folder: string, id: string): string {
-    return join(this.basePath, folder, `${id}.json`);
+    // New layout: <base>/<id>/<stage>/meta.json
+    return join(this.basePath, id, folder, 'meta.json');
   }
 
   private async save(
@@ -38,7 +40,8 @@ class LocalStorage implements Storage {
     image: ImageInput,
     meta?: string
   ): Promise<void> {
-    const dir = join(this.basePath, folder);
+    // Ensure new directory layout exists: <base>/<id>/<stage>
+    const dir = join(this.basePath, id, folder);
     await fs.mkdir(dir, { recursive: true });
     const buffer = await this.toBuffer(image);
     await fs.writeFile(this.imagePath(folder, id), buffer);
@@ -94,4 +97,3 @@ class LocalStorage implements Storage {
 }
 
 export { LocalStorage };
-

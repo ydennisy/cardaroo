@@ -129,37 +129,6 @@ const isCustomizeValid = computed(() => {
   );
 });
 
-const cardPreviewText = computed(() => {
-  const occasion = cardData.value.occasion;
-  const customOccasion = cardData.value.customOccasion;
-
-  const textMap: Record<string, { main: string; sub: string }> = {
-    birthday: { main: 'Happy Birthday!', sub: 'Hope your day is amazing' },
-    anniversary: { main: 'Happy Anniversary!', sub: 'Celebrating your love' },
-    thank_you: { main: 'Thank You!', sub: 'For everything you do' },
-    congratulations: { main: 'Congratulations!', sub: 'So proud of you' },
-    get_well: { main: 'Get Well Soon!', sub: 'Thinking of you' },
-    custom: {
-      main: customOccasion || 'Special Day!',
-      sub: 'With love and best wishes',
-    },
-  };
-
-  return textMap[occasion] || { main: 'Your Card', sub: 'Made with love' };
-});
-
-const cardStyleFilter = computed(() => {
-  const style = cardData.value.artStyle;
-  const filterMap: Record<string, string> = {
-    cartoon: 'saturate-150 contrast-110',
-    watercolor: 'saturate-125 brightness-110 blur-sm',
-    vintage: 'sepia-50 contrast-125 saturate-75',
-    realistic: '',
-    modern: 'contrast-125 saturate-110',
-  };
-  return filterMap[style] || '';
-});
-
 const isPhysicalFormValid = computed(() => {
   return (
     physicalData.value.country &&
@@ -215,7 +184,7 @@ const generateCard = async () => {
 
   const progressInterval = setInterval(() => {
     generationProgress.value = Math.min(generationProgress.value + 5, 90);
-  }, 100);
+  }, 750);
 
   try {
     const formData = new FormData();
@@ -599,9 +568,9 @@ const orderPhysicalCard = async () => {
                 class="mx-auto h-16 w-16 text-blue-600 mb-4 animate-spin"
               />
               <h3 class="text-2xl font-bold text-gray-900 mb-2">
-                Creating Your AI Card...
+                Creating Your Greetings Card...
               </h3>
-              <p class="text-gray-600 mb-4">This may take up to 45 seconds</p>
+              <p class="text-gray-600 mb-4">This may take up to 30 seconds</p>
               <div class="max-w-md mx-auto bg-gray-200 rounded-full h-2">
                 <div
                   class="bg-blue-600 h-2 rounded-full transition-all duration-300"
@@ -624,7 +593,6 @@ const orderPhysicalCard = async () => {
                     <!-- Card Background with Image -->
                     <div
                       class="absolute inset-0 bg-cover bg-center"
-                      :class="cardStyleFilter"
                       :style="`background-image: url(data:image/png;base64,${generatedCard})`"
                     >
                       <!-- Overlay for text readability -->
@@ -634,7 +602,7 @@ const orderPhysicalCard = async () => {
                     </div>
 
                     <!-- Text Overlay -->
-                    <div
+                    <!-- <div
                       class="absolute bottom-0 left-0 right-0 p-6 text-white"
                     >
                       <div class="text-center">
@@ -648,7 +616,7 @@ const orderPhysicalCard = async () => {
                           <p class="text-xs opacity-75">Made with AI ❤️</p>
                         </div>
                       </div>
-                    </div>
+                    </div> -->
 
                     <!-- Card border effect -->
                     <div
