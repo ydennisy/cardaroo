@@ -5,6 +5,7 @@ import { HandleCheckoutWebhooks } from './handle-checkout-webhooks.js';
 import { GetProductDetailsUseCase } from './get-product-details.js';
 import { createAIClient } from '../clients/index.js';
 import { createStorage } from '../external/index.js';
+import { GetImageUseCase } from './get-image.js';
 
 const aiClient = createAIClient();
 const storage = createStorage();
@@ -13,6 +14,7 @@ const getQuoteUseCase = new GetQuoteUseCase();
 const createCheckoutSessionUseCase = new CreateCheckoutSessionUseCase();
 const handleCheckoutWebhooks = new HandleCheckoutWebhooks();
 const getProductDetailsUseCase = new GetProductDetailsUseCase();
+const getImageUseCase = new GetImageUseCase(storage);
 
 export {
   generateCardUseCase,
@@ -20,4 +22,5 @@ export {
   createCheckoutSessionUseCase,
   handleCheckoutWebhooks,
   getProductDetailsUseCase,
+  getImageUseCase,
 };

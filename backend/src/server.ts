@@ -11,6 +11,7 @@ import {
   createCheckoutSessionUseCase,
   handleCheckoutWebhooks,
   getProductDetailsUseCase,
+  getImageUseCase,
 } from './use-cases/index.js';
 
 const app = new Hono();
@@ -35,6 +36,11 @@ const generateCardSchema = z.object({
 const getQuoteSchema = z.object({
   destinationCountryCode: z.string().min(2).max(2).default('GB'),
   currencyCode: z.enum(['GBP', 'USD', 'EUR']).default('GBP'),
+});
+
+const getImageParamsSchema = z.object({
+  id: z.string().min(1),
+  stage: z.enum(['original', 'generated', 'upscaled']),
 });
 
 const createCheckoutSessionSchema = z.object({
@@ -104,6 +110,30 @@ app.post('/create-checkout-session', async (c) => {
   } catch (err) {
     log.error(err);
     return c.json({ error: 'failed to create checkout session' }, 500);
+  }
+});
+
+app.get('/images/:id', async (c) => {
+  const id = c.req.param('id');
+  const stage = c.req.query('stage');
+  const parsed = getImageParamsSchema.safeParse({ id, stage });
+  if (!parsed.success) {
+    log.error(parsed.error);
+    return c.json('Invalid parameters', 400);
+  }
+
+  try {
+    const { image } = await getImageUseCase.execute(parsed.data);
+    const buffer = Buffer.from(image, 'base64');
+    return new Response(buffer, {
+      headers: {
+        'Content-Type': 'image/png',
+        'Cache-Control': 'public, max-age=31536000, immutable',
+      },
+    });
+  } catch (err) {
+    log.error(err);
+    return c.json({ error: 'failed to load image' }, 500);
   }
 });
 
