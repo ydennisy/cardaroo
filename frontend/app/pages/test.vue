@@ -13,7 +13,7 @@ const imageOptions = [
   {
     label: 'Sample 3',
     value:
-      'https://www.georgetown.edu/wp-content/uploads/2022/02/Jkramerheadshot-scaled-e1645036825432-1050x1050-c-default.jpg',
+      'https://ai.google.dev/static/gemini-api/docs/images/imagen/imagen3_long-prompt.png',
   },
 ];
 

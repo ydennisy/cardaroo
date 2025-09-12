@@ -11,10 +11,15 @@ import { createSceneryImage } from '../utils.js';
 const log = getLogger('google-ai-client');
 
 class GoogleAIClient implements AIClient {
-  private genAI: GoogleGenAI;
+  private llm: GoogleGenAI;
+  private vllm: GoogleGenAI;
 
   constructor() {
-    this.genAI = new GoogleGenAI({ apiKey: config.GEMINI_API_KEY });
+    this.llm = new GoogleGenAI({ apiKey: config.GEMINI_API_KEY });
+    this.vllm = new GoogleGenAI({
+      apiKey: config.GEMINI_API_KEY,
+      vertexai: true,
+    });
   }
 
   async generateContent(
@@ -28,7 +33,7 @@ class GoogleAIClient implements AIClient {
     const sceneryImage = await createSceneryImage();
 
     try {
-      const result = await this.genAI.models.generateContent({
+      const result = await this.llm.models.generateContent({
         model: 'gemini-2.5-flash-image-preview',
         contents: [
           {
@@ -64,6 +69,17 @@ class GoogleAIClient implements AIClient {
       log.error(err, 'failed to generate content via google genai');
       throw new Error('failed to generate card image');
     }
+  }
+
+  async upscaleImage(image: string) {
+    const result = await this.vllm.models.upscaleImage({
+      model: 'imagen-3.0-generate-002',
+      image: image,
+      upscaleFactor: 'x2',
+      config: {
+        includeRaiReason: true,
+      },
+    });
   }
 }
 
