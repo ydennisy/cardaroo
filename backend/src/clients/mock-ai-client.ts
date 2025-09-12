@@ -4,6 +4,7 @@ import type {
   AIClient,
   GenerateImageInput,
   GenerateImageOutput,
+  UpscaleImageOutput,
 } from './ai-client.js';
 
 const log = getLogger('mock-ai-client');
@@ -32,6 +33,13 @@ class MockAIClient implements AIClient {
     return {
       image: base64,
     };
+  }
+
+  async upscaleImage(image: string): Promise<UpscaleImageOutput> {
+    log.info('mock ai client returning upscaled image');
+    // Simulate some processing time
+    await new Promise((resolve) => setTimeout(resolve, 50));
+    return { image };
   }
 }
 

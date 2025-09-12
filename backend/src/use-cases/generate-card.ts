@@ -36,21 +36,31 @@ class GenerateCardUseCase {
 
       // Generate the new image using the LLM
       const prompt = this.createPrompt(input);
-      const result = await this.aiClient.generateContent({
+      const generated = await this.aiClient.generateContent({
         prompt,
         image: input.image,
       });
       log.info({ id }, 'card generation completed successfully');
 
       // Save the generated image as a .jpg
-      await fs.writeFile(`data/${id}/generated.jpg`, result.image, {
+      await fs.writeFile(`data/${id}/generated.jpg`, generated.image, {
         encoding: 'base64',
       });
       await fs.writeFile(
         `data/${id}/generated-meta.json`,
-        await extractImageMeta(result.image)
+        await extractImageMeta(generated.image)
       );
-      return { image: result.image };
+
+      const upscaled = await this.aiClient.upscaleImage(generated.image);
+
+      await fs.writeFile(`data/${id}/upscaled.jpg`, upscaled.image, {
+        encoding: 'base64',
+      });
+      await fs.writeFile(
+        `data/${id}/upscaled-meta.json`,
+        await extractImageMeta(upscaled.image)
+      );
+      return { image: upscaled.image };
     } catch (err) {
       log.error({ id, err }, 'failed to generate card');
       throw new Error('failed to generate card');

@@ -18,6 +18,7 @@ const ConfigSchema = z.object({
   FRONTEND_URL: z.string(),
   USE_MOCK_AI: booleanStringSchema,
   GEMINI_API_KEY: z.string(),
+  REPLICATE_API_KEY: z.string(),
   PRODIGI_API_KEY: z.string(),
   STRIPE_SECRET_KEY: z.string(),
   STRIPE_WEBHOOK_SECRET: z.string(),

@@ -9,8 +9,18 @@ interface GenerateImageOutput {
   image: string;
 }
 
-interface AIClient {
-  generateContent(input: GenerateImageInput): Promise<GenerateImageOutput>;
+interface UpscaleImageOutput {
+  image: string;
 }
 
-export type { AIClient, GenerateImageInput, GenerateImageOutput };
+interface AIClient {
+  generateContent(input: GenerateImageInput): Promise<GenerateImageOutput>;
+  upscaleImage(image: string): Promise<UpscaleImageOutput>;
+}
+
+export type {
+  AIClient,
+  GenerateImageInput,
+  GenerateImageOutput,
+  UpscaleImageOutput,
+};

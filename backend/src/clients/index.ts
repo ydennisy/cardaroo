@@ -20,4 +20,5 @@ export type {
   GenerateImageInput,
   GenerateImageOutput,
   AIClient,
+  UpscaleImageOutput,
 } from './ai-client.js';

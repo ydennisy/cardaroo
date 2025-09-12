@@ -5,6 +5,7 @@ import type {
   AIClient,
   GenerateImageInput,
   GenerateImageOutput,
+  UpscaleImageOutput,
 } from './ai-client.js';
 import { createSceneryImage } from '../utils.js';
 
@@ -12,7 +13,7 @@ const log = getLogger('google-ai-client');
 
 class GoogleAIClient implements AIClient {
   private llm: GoogleGenAI;
-  private vllm: GoogleGenAI;
+  private upscaler: GoogleGenAI;
 
   constructor() {
     this.llm = new GoogleGenAI({ apiKey: config.GEMINI_API_KEY });
@@ -71,15 +72,29 @@ class GoogleAIClient implements AIClient {
     }
   }
 
-  async upscaleImage(image: string) {
-    const result = await this.vllm.models.upscaleImage({
-      model: 'imagen-3.0-generate-002',
-      image: image,
-      upscaleFactor: 'x2',
-      config: {
-        includeRaiReason: true,
-      },
-    });
+  async upscaleImage(image: string): Promise<UpscaleImageOutput> {
+    try {
+      const result = await this.vllm.models.upscaleImage({
+        model: 'imagen-3.0-generate-002',
+        image: { imageBytes: image },
+        upscaleFactor: 'x2',
+        config: {
+          includeRaiReason: true,
+        },
+      });
+
+      const upscaledImage = result.generatedImages?.[0]?.image?.imageBytes;
+      if (!upscaledImage) {
+        log.error('no upscaled image was produced from the api');
+        throw new Error('no upscaled image was produced from the api');
+      }
+
+      log.info('successfully upscaled image via google genai');
+      return { image: upscaledImage };
+    } catch (err) {
+      log.error(err, 'failed to upscale image via google genai');
+      throw new Error('failed to upscale image');
+    }
   }
 }
 
