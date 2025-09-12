@@ -1,6 +1,9 @@
-import { getLogger } from '../logger.js';
-import type { AIClient } from '../clients/index.js';
+import fs from 'node:fs/promises';
+import { randomUUID } from 'node:crypto';
 import { File } from 'node:buffer';
+import { getLogger } from '../logger.js';
+import { extractImageMeta } from '../utils.js';
+import type { AIClient } from '../clients/index.js';
 
 const log = getLogger('generate-card');
 
@@ -21,19 +24,35 @@ class GenerateCardUseCase {
   }
 
   async execute(input: GenerateCardInput): Promise<{ image: string }> {
-    try {
-      log.info('starting card generation');
+    const id = randomUUID();
 
+    try {
+      log.info({ id }, 'starting card generation');
+
+      // Store the original image and name
+      await fs.mkdir(`data/${id}`, { recursive: true });
+      const buf = Buffer.from(await input.image.arrayBuffer());
+      await fs.writeFile(`data/${id}/${input.image.name}`, buf);
+
+      // Generate the new image using the LLM
       const prompt = this.createPrompt(input);
       const result = await this.aiClient.generateContent({
         prompt,
         image: input.image,
       });
+      log.info({ id }, 'card generation completed successfully');
 
-      log.info('card generation completed successfully');
+      // Save the generated image as a .jpg
+      await fs.writeFile(`data/${id}/generated.jpg`, result.image, {
+        encoding: 'base64',
+      });
+      await fs.writeFile(
+        `data/${id}/generated-meta.json`,
+        await extractImageMeta(result.image)
+      );
       return { image: result.image };
-    } catch (error) {
-      log.error(error, 'failed to generate card');
+    } catch (err) {
+      log.error({ id, err }, 'failed to generate card');
       throw new Error('failed to generate card');
     }
   }
@@ -50,7 +69,7 @@ class GenerateCardUseCase {
       .map(([k, v]) => `${k}: ${v}`)
       .join(', ');
 
-    const prompt = `create a greeting card using the uploaded image. ${details}`;
+    const prompt = `create a greeting card using the uploaded image, use the second image as the scene dimensions, follow these edits: ${details}`;
     log.debug({ prompt }, 'generated prompt for ai');
     return prompt;
   }

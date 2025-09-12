@@ -6,6 +6,7 @@ import type {
   GenerateImageInput,
   GenerateImageOutput,
 } from './ai-client.js';
+import { createSceneryImage } from '../utils.js';
 
 const log = getLogger('google-ai-client');
 
@@ -22,6 +23,9 @@ class GoogleAIClient implements AIClient {
     const prompt = input.prompt;
     const buffer = Buffer.from(await input.image.arrayBuffer());
     const base64Image = buffer.toString('base64');
+    // TODO: improve naming
+    // This is used to coerce the model into creating an image of the correct dimensions
+    const sceneryImage = await createSceneryImage();
 
     try {
       const result = await this.genAI.models.generateContent({
@@ -32,6 +36,12 @@ class GoogleAIClient implements AIClient {
             parts: [
               { text: prompt },
               { inlineData: { data: base64Image, mimeType: input.image.type } },
+              {
+                inlineData: {
+                  data: sceneryImage.base64,
+                  mimeType: sceneryImage.mime,
+                },
+              },
             ],
           },
         ],
@@ -42,13 +52,16 @@ class GoogleAIClient implements AIClient {
 
       const image = result.data;
       if (!image) {
+        console.log(result);
+        console.log(result.text);
+        log.error({ text: result.text }, 'no image was produced from the api');
         throw new Error('no image was produced from the api');
       }
 
       log.info('successfully generated image via google genai');
       return { image };
-    } catch (error) {
-      log.error(error, 'failed to generate content via google genai');
+    } catch (err) {
+      log.error(err, 'failed to generate content via google genai');
       throw new Error('failed to generate card image');
     }
   }
