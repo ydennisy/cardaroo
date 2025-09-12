@@ -1,5 +1,6 @@
 import { getLogger } from '../logger.js';
 import { config } from '../config.js';
+import type { Storage } from './ports/storage.js';
 
 const log = getLogger('create-order');
 
@@ -23,11 +24,18 @@ type CreateOrderInput = {
       stateOrCounty?: string | null;
     };
   };
-  assetUrl: string;
+  imageId: string;
 };
 
 class CreateOrderUseCase {
+  private storage: Storage;
+
+  constructor(storage: Storage) {
+    this.storage = storage;
+  }
+
   async execute(input: CreateOrderInput) {
+    const { url } = await this.storage.loadUpscaledImage(input.imageId);
     const payload = {
       merchantReference: `order-${Date.now()}`,
       shippingMethod: input.shippingMethod,
@@ -41,7 +49,7 @@ class CreateOrderUseCase {
           assets: [
             {
               printArea: 'default',
-              url: input.assetUrl,
+              url,
             },
           ],
         },

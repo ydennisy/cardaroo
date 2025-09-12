@@ -25,7 +25,9 @@ class GenerateCardUseCase {
     this.storage = storage;
   }
 
-  async execute(input: GenerateCardInput): Promise<{ image: string }> {
+  async execute(
+    input: GenerateCardInput
+  ): Promise<{ id: string; image: string; url: string }> {
     const id = randomUUID();
 
     try {
@@ -56,8 +58,9 @@ class GenerateCardUseCase {
         upscaled.image,
         upscaledImageMeta
       );
+      const { url } = await this.storage.loadUpscaledImage(id);
 
-      return { image: upscaled.image };
+      return { id, image: upscaled.image, url };
     } catch (err) {
       log.error({ id, err }, 'failed to generate card');
       throw new Error('failed to generate card');

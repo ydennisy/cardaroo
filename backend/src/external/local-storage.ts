@@ -1,17 +1,19 @@
 import type { File } from 'node:buffer';
 import { promises as fs } from 'node:fs';
 import { join, resolve } from 'node:path';
-import type { Storage } from '../use-cases/ports/storage.js';
+import { config } from '../config.js';
+import type { Storage, ImageOutput } from '../use-cases/ports/storage.js';
 
 type ImageInput = File | string;
-type ImageOutput = string;
 
 class LocalStorage implements Storage {
   private basePath: string;
+  private publicUrlBase: string;
 
   constructor() {
     this.basePath = resolve(process.cwd(), 'data');
     void fs.mkdir(this.basePath, { recursive: true });
+    this.publicUrlBase = `http://localhost:${config.PORT}`;
   }
 
   private async toBuffer(image: ImageInput): Promise<Buffer> {
@@ -45,9 +47,13 @@ class LocalStorage implements Storage {
     }
   }
 
+  private imageUrl(folder: string, id: string): string {
+    return `${this.publicUrlBase}/images/${id}?stage=${folder}`;
+  }
+
   private async load(folder: string, id: string): Promise<ImageOutput> {
     const buffer = await fs.readFile(this.imagePath(folder, id));
-    return buffer.toString('base64');
+    return { image: buffer.toString('base64'), url: this.imageUrl(folder, id) };
   }
 
   async saveOriginalImage(

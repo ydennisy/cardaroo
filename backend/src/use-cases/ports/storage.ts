@@ -1,6 +1,9 @@
 type ImageInput = File | string;
-// A base64 encoded string representing the image
-type ImageOutput = string;
+// A base64 encoded string representing the image and a public URL
+type ImageOutput = {
+  image: string;
+  url: string;
+};
 
 interface Storage {
   saveOriginalImage(
@@ -23,4 +26,4 @@ interface Storage {
   loadUpscaledImage(id: string): Promise<ImageOutput>;
 }
 
-export type { Storage };
+export type { Storage, ImageOutput };

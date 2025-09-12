@@ -18,7 +18,7 @@ type CreateCheckoutSessionInput = {
   shippingCost: number;
   taxCost: number;
   totalCost: number;
-  cardImageBase64?: string | undefined;
+  cardImageId: string;
 };
 
 type CreateCheckoutSessionResponse = {
@@ -63,6 +63,7 @@ class CreateCheckoutSessionUseCase {
           shippingMethod: input.shippingMethod,
           destinationCountryCode: input.destinationCountryCode,
           currencyCode: input.currencyCode,
+          imageId: input.cardImageId,
         },
         shipping_address_collection: {
           allowed_countries: [

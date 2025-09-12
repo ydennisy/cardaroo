@@ -9,9 +9,9 @@ class HandleCheckoutWebhooks {
   private stripe: Stripe;
   private createOrderUseCase: CreateOrderUseCase;
 
-  constructor() {
+  constructor(createOrderUseCase: CreateOrderUseCase) {
     this.stripe = new Stripe(config.STRIPE_SECRET_KEY);
-    this.createOrderUseCase = new CreateOrderUseCase();
+    this.createOrderUseCase = createOrderUseCase;
   }
 
   async execute(input: { payload: string; signature: string }) {
@@ -61,13 +61,17 @@ class HandleCheckoutWebhooks {
       const metadataMethod = session.metadata?.['shippingMethod'] ?? 'standard';
       const shippingMethod: ShippingMethod =
         this.parseShippingMethod(metadataMethod);
+      const imageId = session.metadata?.['imageId'];
+      if (!imageId) {
+        log.error('missing image id');
+        return;
+      }
 
       try {
         await this.createOrderUseCase.execute({
           shippingMethod,
           recipient,
-          assetUrl:
-            'https://pwintyimages.blob.core.windows.net/samples/stars/test-sample-grey.png',
+          imageId,
         });
       } catch (err) {
         log.error(err, 'failed to create order');

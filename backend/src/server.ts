@@ -57,7 +57,7 @@ const createCheckoutSessionSchema = z.object({
   shippingCost: z.number().nonnegative(),
   taxCost: z.number().nonnegative(),
   totalCost: z.number().positive(),
-  cardImageBase64: z.string().optional(),
+  cardImageId: z.string(),
 });
 
 app.use(cors());

@@ -1,9 +1,8 @@
 import type { File } from 'node:buffer';
 import { Storage as GCSStorage, type Bucket } from '@google-cloud/storage';
-import type { Storage } from '../use-cases/ports/storage.js';
+import type { Storage, ImageOutput } from '../use-cases/ports/storage.js';
 
 type ImageInput = File | string;
-type ImageOutput = string;
 
 class GCloudStorage implements Storage {
   private client: GCSStorage;
@@ -18,7 +17,10 @@ class GCloudStorage implements Storage {
   private async ensureBucket(name: string): Promise<void> {
     const [exists] = await this.bucket.exists();
     if (!exists) {
-      await this.client.createBucket(name);
+      const [bucket] = await this.client.createBucket(name, {
+        uniformBucketLevelAccess: true,
+      });
+      await bucket.makePublic({ includeFiles: true });
     }
   }
 
@@ -38,6 +40,13 @@ class GCloudStorage implements Storage {
     return `${folder}/${id}.json`;
   }
 
+  private fileUrl(folder: string, id: string): string {
+    return `https://storage.googleapis.com/${this.bucket.name}/${this.imagePath(
+      folder,
+      id
+    )}`;
+  }
+
   private async save(
     folder: string,
     id: string,
@@ -45,7 +54,9 @@ class GCloudStorage implements Storage {
     meta?: string
   ): Promise<void> {
     const buffer = await this.toBuffer(image);
-    await this.bucket.file(this.imagePath(folder, id)).save(buffer);
+    const file = this.bucket.file(this.imagePath(folder, id));
+    await file.save(buffer);
+    await file.makePublic();
     if (meta) {
       await this.bucket.file(this.metaPath(folder, id)).save(meta);
     }
@@ -55,7 +66,7 @@ class GCloudStorage implements Storage {
     const [buf] = await this.bucket
       .file(this.imagePath(folder, id))
       .download();
-    return buf.toString('base64');
+    return { image: buf.toString('base64'), url: this.fileUrl(folder, id) };
   }
 
   async saveOriginalImage(

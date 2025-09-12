@@ -1,5 +1,5 @@
 import { getLogger } from '../logger.js';
-import type { Storage } from './ports/storage.js';
+import type { Storage, ImageOutput } from './ports/storage.js';
 
 type Stage = 'original' | 'generated' | 'upscaled';
 
@@ -17,20 +17,20 @@ class GetImageUseCase {
     this.storage = storage;
   }
 
-  async execute(input: GetImageInput): Promise<{ image: string }> {
+  async execute(input: GetImageInput): Promise<ImageOutput> {
     const { id, stage } = input;
 
     try {
-      let image: string;
+      let result: ImageOutput;
       switch (stage) {
         case 'original':
-          image = await this.storage.loadOriginalImage(id);
+          result = await this.storage.loadOriginalImage(id);
           break;
         case 'generated':
-          image = await this.storage.loadGeneratedImage(id);
+          result = await this.storage.loadGeneratedImage(id);
           break;
         case 'upscaled':
-          image = await this.storage.loadUpscaledImage(id);
+          result = await this.storage.loadUpscaledImage(id);
           break;
         default: {
           // exhaustive guard — should be unreachable due to validation
@@ -40,7 +40,7 @@ class GetImageUseCase {
         }
       }
 
-      return { image };
+      return result;
     } catch (err) {
       log.error({ id, stage, err }, 'failed to load image');
       throw new Error('failed to load image');

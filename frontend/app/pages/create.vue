@@ -23,6 +23,7 @@ const uploadedFile = ref<File | null>(null);
 const isGenerating = ref(false);
 const generationProgress = ref(0);
 const generatedCard = ref<string | null>(null);
+const generatedCardId = ref<string | null>(null);
 const selectedOption = ref<string | null>(null);
 const fileInput = ref<HTMLInputElement | null>(null);
 
@@ -210,6 +211,7 @@ const generateCard = async () => {
   isGenerating.value = true;
   generationProgress.value = 0;
   generatedCard.value = null;
+  generatedCardId.value = null;
 
   const progressInterval = setInterval(() => {
     generationProgress.value = Math.min(generationProgress.value + 5, 90);
@@ -230,6 +232,7 @@ const generateCard = async () => {
     });
     const { result } = await response.json();
     generatedCard.value = result.image || null;
+    generatedCardId.value = result.id || null;
   } catch (e) {
     console.error('generation failed', e);
   } finally {
@@ -281,7 +284,7 @@ const orderPhysicalCard = async () => {
   const selectedQuote = physicalData.value.quotes.find(
     (q) => q.shippingMethod === physicalData.value.selectedShippingMethod
   );
-  if (!selectedQuote || !generatedCard.value) {
+  if (!selectedQuote || !generatedCardId.value) {
     alert('Please select a shipping method');
     return;
   }
@@ -302,7 +305,7 @@ const orderPhysicalCard = async () => {
           shippingCost: selectedQuote.cost.shipping,
           taxCost: selectedQuote.cost.tax,
           totalCost: selectedQuote.cost.total,
-          cardImageBase64: generatedCard.value,
+          cardImageId: generatedCardId.value,
         }),
       }
     );
