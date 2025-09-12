@@ -1,6 +1,7 @@
 import Stripe from 'stripe';
 import { getLogger } from '../logger.js';
 import { config } from '../config.js';
+import type { Storage } from './ports/storage.js';
 
 type CurrencyCode = 'GBP' | 'USD' | 'EUR';
 type ShippingMethod =
@@ -30,15 +31,19 @@ const log = getLogger('create-checkout-session');
 
 class CreateCheckoutSessionUseCase {
   private stripe: Stripe;
+  private storage: Storage;
 
-  constructor() {
+  constructor(storage: Storage) {
     this.stripe = new Stripe(config.STRIPE_SECRET_KEY);
+    this.storage = storage;
   }
 
   async execute(
     input: CreateCheckoutSessionInput
   ): Promise<CreateCheckoutSessionResponse> {
     try {
+      const { url } = await this.storage.loadUpscaledImage(input.cardImageId);
+
       const session = await this.stripe.checkout.sessions.create({
         payment_method_types: ['card'],
         line_items: [
@@ -50,6 +55,7 @@ class CreateCheckoutSessionUseCase {
                 description: `Custom greeting card with shipping: ${this.getShippingMethodDisplayName(
                   input.shippingMethod
                 )}`,
+                images: [url],
               },
               unit_amount: Math.round(input.totalCost * 100), // Convert to cents
             },
