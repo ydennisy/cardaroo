@@ -1,5 +1,5 @@
 import { getLogger } from '../logger.js';
-import { createSceneryImage } from '../utils.js';
+import { createSceneryImage, addTextOverlay } from '../utils.js';
 import type {
   AIClient,
   GenerateImageInput,
@@ -27,11 +27,12 @@ class MockAIClient implements AIClient {
 
     // Return a white image of the expected size
     const { base64 } = await createSceneryImage();
+    const imageWithText = await addTextOverlay(base64, 'generated');
 
     log.info('mock ai client returning test image');
 
     return {
-      image: base64,
+      image: imageWithText,
     };
   }
 
@@ -39,7 +40,8 @@ class MockAIClient implements AIClient {
     log.info('mock ai client returning upscaled image');
     // Simulate some processing time
     await new Promise((resolve) => setTimeout(resolve, 50));
-    return { image };
+    const imageWithText = await addTextOverlay(image, 'upscaled');
+    return { image: imageWithText };
   }
 }
 

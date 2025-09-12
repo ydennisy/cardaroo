@@ -20,6 +20,26 @@ const createSceneryImage = async () => {
   return { base64, mime };
 };
 
+const addTextOverlay = async (b64: string, text: string) => {
+  const buf = Buffer.from(b64, 'base64');
+  const image = sharp(buf);
+  const { width, height } = await image.metadata();
+  if (!width || !height) {
+    throw new Error('image metadata missing dimensions');
+  }
+
+  const svg = `<svg width="${width}" height="${height}">
+    <style>
+      text { fill: #000; font-size: 64px; font-family: Arial, sans-serif; dominant-baseline: middle; text-anchor: middle; }
+    </style>
+    <text x="50%" y="50%">${text}</text>
+  </svg>`;
+
+  const svgBuffer = Buffer.from(svg);
+  const out = await image.composite([{ input: svgBuffer }]).png().toBuffer();
+  return out.toString('base64');
+};
+
 const extractImageMeta = async (b64: string) => {
   if (typeof b64 !== 'string' || b64.trim() === '') {
     throw new TypeError('input must be a non-empty base64 string or data URL.');
@@ -51,4 +71,4 @@ const extractImageMeta = async (b64: string) => {
   return JSON.stringify(meta, null, 2);
 };
 
-export { createSceneryImage, extractImageMeta };
+export { createSceneryImage, extractImageMeta, addTextOverlay };
