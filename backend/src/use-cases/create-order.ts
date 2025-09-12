@@ -83,4 +83,5 @@ class CreateOrderUseCase {
   }
 }
 
-export { CreateOrderUseCase, type ShippingMethod };
+export { CreateOrderUseCase };
+export type { ShippingMethod };
