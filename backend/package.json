@@ -10,15 +10,15 @@
   },
   "packageManager": "pnpm@10.16.0+sha512.8066e7b034217b700a9a4dbb3a005061d641ba130a89915213a10b3ca4919c19c037bec8066afdc559b89635fdb806b16ea673f2468fbb28aabfa13c53e3f769",
   "dependencies": {
-    "@google-cloud/storage": "^7.17.1",
+    "@google-cloud/storage": "7.17.1",
     "@google/genai": "1.19.0",
     "@hono/node-server": "1.19.2",
-    "hono": "4.9.6",
-    "pino": "9.9.4",
-    "replicate": "^1.1.0",
-    "sharp": "^0.34.3",
+    "hono": "4.9.7",
+    "pino": "9.9.5",
+    "replicate": "1.1.0",
+    "sharp": "0.34.3",
     "stripe": "18.5.0",
-    "zod": "4.1.7"
+    "zod": "4.1.8"
   },
   "devDependencies": {
     "@types/node": "24.3.1",

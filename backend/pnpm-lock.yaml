@@ -9,32 +9,32 @@ importers:
   .:
     dependencies:
       '@google-cloud/storage':
-        specifier: ^7.17.1
+        specifier: 7.17.1
         version: 7.17.1
       '@google/genai':
         specifier: 1.19.0
         version: 1.19.0
       '@hono/node-server':
         specifier: 1.19.2
-        version: 1.19.2(hono@4.9.6)
+        version: 1.19.2(hono@4.9.7)
       hono:
-        specifier: 4.9.6
-        version: 4.9.6
+        specifier: 4.9.7
+        version: 4.9.7
       pino:
-        specifier: 9.9.4
-        version: 9.9.4
+        specifier: 9.9.5
+        version: 9.9.5
       replicate:
-        specifier: ^1.1.0
+        specifier: 1.1.0
         version: 1.1.0
       sharp:
-        specifier: ^0.34.3
+        specifier: 0.34.3
         version: 0.34.3
       stripe:
         specifier: 18.5.0
         version: 18.5.0(@types/node@24.3.1)
       zod:
-        specifier: 4.1.7
-        version: 4.1.7
+        specifier: 4.1.8
+        version: 4.1.8
     devDependencies:
       '@types/node':
         specifier: 24.3.1
@@ -587,8 +587,8 @@ packages:
   help-me@5.0.0:
     resolution: {integrity: sha512-7xgomUX6ADmcYzFik0HzAxh/73YlKR9bmFzf51CZwR+b6YtzU2m0u49hQCqV6SvlqIqsaxovfwdvbnsw3b/zpg==}
 
-  hono@4.9.6:
-    resolution: {integrity: sha512-doVjXhSFvYZ7y0dNokjwwSahcrAfdz+/BCLvAMa/vHLzjj8+CFyV5xteThGUsKdkaasgN+gF2mUxao+SGLpUeA==}
+  hono@4.9.7:
+    resolution: {integrity: sha512-t4Te6ERzIaC48W3x4hJmBwgNlLhmiEdEE5ViYb02ffw4ignHNHa5IBtPjmbKstmtKa8X6C35iWwK4HaqvrzG9w==}
     engines: {node: '>=16.9.0'}
 
   html-entities@2.6.0:
@@ -689,8 +689,8 @@ packages:
   pino-std-serializers@7.0.0:
     resolution: {integrity: sha512-e906FRY0+tV27iq4juKzSYPbUj2do2X2JX4EzSca1631EB2QJQUqGbDuERal7LCtOpxl6x3+nvo9NPZcmjkiFA==}
 
-  pino@9.9.4:
-    resolution: {integrity: sha512-d1XorUQ7sSKqVcYdXuEYs2h1LKxejSorMEJ76XoZ0pPDf8VzJMe7GlPXpMBZeQ9gE4ZPIp5uGD+5Nw7scxiigg==}
+  pino@9.9.5:
+    resolution: {integrity: sha512-d1s98p8/4TfYhsJ09r/Azt30aYELRi6NNnZtEbqFw6BoGsdPVf5lKNK3kUwH8BmJJfpTLNuicjUQjaMbd93dVg==}
     hasBin: true
 
   process-warning@5.0.0:
@@ -872,8 +872,8 @@ packages:
     resolution: {integrity: sha512-rVksvsnNCdJ/ohGc6xgPwyN8eheCxsiLM8mxuE/t/mOVqJewPuO1miLpTHQiRgTKCLexL4MeAFVagts7HmNZ2Q==}
     engines: {node: '>=10'}
 
-  zod@4.1.7:
-    resolution: {integrity: sha512-6qi6UYyzAl7W9uV29KvcSFXqK4QCYNYUz2YASPNBWpJE1RY6R1nArmmFPgGY/CBYWzpeMw3EOER+DR9a05O4IA==}
+  zod@4.1.8:
+    resolution: {integrity: sha512-5R1P+WwQqmmMIEACyzSvo4JXHY5WiAFHRMg+zBZKgKS+Q1viRa0C1hmUKtHltoIFKtIdki3pRxkmpP74jnNYHQ==}
 
 snapshots:
 
@@ -1000,9 +1000,9 @@ snapshots:
       - supports-color
       - utf-8-validate
 
-  '@hono/node-server@1.19.2(hono@4.9.6)':
+  '@hono/node-server@1.19.2(hono@4.9.7)':
     dependencies:
-      hono: 4.9.6
+      hono: 4.9.7
 
   '@img/sharp-darwin-arm64@0.34.3':
     optionalDependencies:
@@ -1357,7 +1357,7 @@ snapshots:
 
   help-me@5.0.0: {}
 
-  hono@4.9.6: {}
+  hono@4.9.7: {}
 
   html-entities@2.6.0: {}
 
@@ -1461,7 +1461,7 @@ snapshots:
 
   pino-std-serializers@7.0.0: {}
 
-  pino@9.9.4:
+  pino@9.9.5:
     dependencies:
       atomic-sleep: 1.0.0
       fast-redact: 3.5.0
@@ -1672,4 +1672,4 @@ snapshots:
 
   yocto-queue@0.1.0: {}
 
-  zod@4.1.7: {}
+  zod@4.1.8: {}
