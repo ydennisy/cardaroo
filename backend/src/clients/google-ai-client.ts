@@ -13,13 +13,12 @@ const log = getLogger('google-ai-client');
 
 class GoogleAIClient implements AIClient {
   private llm: GoogleGenAI;
-  private upscaler: GoogleGenAI;
 
   constructor() {
-    this.llm = new GoogleGenAI({ apiKey: config.GEMINI_API_KEY });
-    this.vllm = new GoogleGenAI({
-      apiKey: config.GEMINI_API_KEY,
+    this.llm = new GoogleGenAI({
       vertexai: true,
+      project: config.GOOGLE_CLOUD_PROJECT,
+      location: config.GOOGLE_CLOUD_LOCATION,
     });
   }
 
@@ -52,14 +51,12 @@ class GoogleAIClient implements AIClient {
           },
         ],
         config: {
-          responseModalities: [Modality.IMAGE],
+          responseModalities: [Modality.IMAGE, Modality.TEXT],
         },
       });
 
       const image = result.data;
       if (!image) {
-        console.log(result);
-        console.log(result.text);
         log.error({ text: result.text }, 'no image was produced from the api');
         throw new Error('no image was produced from the api');
       }
@@ -74,7 +71,7 @@ class GoogleAIClient implements AIClient {
 
   async upscaleImage(image: string): Promise<UpscaleImageOutput> {
     try {
-      const result = await this.vllm.models.upscaleImage({
+      const result = await this.llm.models.upscaleImage({
         model: 'imagen-3.0-generate-002',
         image: { imageBytes: image },
         upscaleFactor: 'x2',
