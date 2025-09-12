@@ -8,8 +8,9 @@
     "dev:webhooks": "stripe listen --forward-to localhost:5555/checkout/webhooks",
     "typecheck": "tsc --noEmit"
   },
-  "packageManager": "pnpm@10.15.1",
+  "packageManager": "pnpm@10.16.0+sha512.8066e7b034217b700a9a4dbb3a005061d641ba130a89915213a10b3ca4919c19c037bec8066afdc559b89635fdb806b16ea673f2468fbb28aabfa13c53e3f769",
   "dependencies": {
+    "@google-cloud/storage": "^7.17.1",
     "@google/genai": "1.19.0",
     "@hono/node-server": "1.19.2",
     "hono": "4.9.6",
