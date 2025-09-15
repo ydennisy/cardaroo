@@ -1,64 +1,58 @@
 import { test, expect } from '@playwright/test';
 
-test.describe('Create Card Page', () => {
-  test('should display the create page with upload step initially', async ({
-    page,
-  }) => {
-    await page.goto('/create');
+const imageBase64 =
+  'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR4nGMAAQAABQABDQottAAAAABJRU5ErkJggg==';
+const imageBuffer = Buffer.from(imageBase64, 'base64');
 
-    // Check that the page loads with the correct title
-    await expect(page.locator('h1')).toContainText('Create Your AI Card');
-
-    // Check that upload step is active
-    const uploadStep = page
-      .locator('[data-testid="step-upload"]')
-      .or(page.locator('text=Upload'));
-    await expect(uploadStep).toBeVisible();
-
-    // Check for file upload area
-    const uploadArea = page
-      .locator('input[type="file"]')
-      .or(page.locator('[data-testid="file-upload"]'))
-      .or(page.locator('text="Upload Image"'))
-      .first();
-    await expect(uploadArea).toBeVisible();
+test('card creation to checkout flow', async ({ page }) => {
+  test.setTimeout(300000);
+  await page.goto('/create');
+  await page.setInputFiles('input[type="file"]', {
+    name: 'image.png',
+    mimeType: 'image/png',
+    buffer: imageBuffer,
   });
-
-  test('should show progress steps', async ({ page }) => {
-    await page.goto('/create');
-
-    // Check that all steps are displayed
-    const steps = ['Upload', 'Customize', 'Generate', 'Send'];
-
-    for (const step of steps) {
-      await expect(page.locator(`text=${step}`).first()).toBeVisible();
-    }
-  });
-
-  test('should have proper form structure', async ({ page }) => {
-    await page.goto('/create');
-
-    // The page should have some form of interactive elements
-    // This is a basic test to ensure the page renders properly
-    const pageContent = page.locator('body');
-    await expect(pageContent).toBeVisible();
-
-    // Should have some kind of card creation interface
-    const hasCreateInterface = await page
-      .locator('input, button, select, textarea')
-      .count();
-    expect(hasCreateInterface).toBeGreaterThan(0);
-  });
-
-  test('should be accessible', async ({ page }) => {
-    await page.goto('/create');
-
-    // Basic accessibility check - page should have a title
-    await expect(page).toHaveTitle(/.+/);
-
-    // Page should have proper heading structure
-    const headings = page.locator('h1, h2, h3, h4, h5, h6');
-    const headingCount = await headings.count();
-    expect(headingCount).toBeGreaterThan(0);
-  });
+  await page.click('text=Continue');
+  await page.fill('textarea', 'e2e test card');
+  await page.getByText('Birthday').click();
+  await page.getByText('Cartoon').click();
+  const [generateRes] = await Promise.all([
+    page.waitForResponse('**/generate-card'),
+    page.click('text=Generate Card'),
+  ]);
+  const { result: card } = await generateRes.json();
+  const useGcloud = process.env.USE_GCLOUD_STORAGE === 'true';
+  if (useGcloud) {
+    expect(card.url).toContain('https://storage.googleapis.com');
+  } else {
+    expect(card.url).toContain('http://localhost');
+  }
+  await page.getByText('Your Card is Ready!').waitFor();
+  await page.click('text=Choose Delivery');
+  await page.getByText('Physical Card').click();
+  const quoteRes = await page.waitForResponse('**/get-quote*');
+  const { quotes } = await quoteRes.json();
+  expect(quotes.length).toBeGreaterThan(0);
+  await page.locator('input[type="radio"]').first().check();
+  await page.click('text=Continue to Delivery Address');
+  await page.getByPlaceholder('John').fill('John');
+  await page.getByPlaceholder('Doe').fill('Doe');
+  await page.getByPlaceholder('123 Main Street').fill('10 Downing St');
+  await page.getByPlaceholder('London').first().fill('London');
+  await page.getByPlaceholder('Greater London').fill('London');
+  await page.getByPlaceholder('SW1A 1AA').fill('SW1A 2AA');
+  const [orderRes, checkoutRes] = await Promise.all([
+    page.waitForResponse('**/orders'),
+    page.waitForResponse(
+      (resp) =>
+        resp.url().includes('/orders/') && resp.url().endsWith('/checkout')
+    ),
+    page.click('text=Proceed to Payment'),
+  ]);
+  expect(orderRes.ok()).toBeTruthy();
+  const { order } = await orderRes.json();
+  expect(order.id).toBeTruthy();
+  expect(checkoutRes.url()).toContain(`/orders/${order.id}/checkout`);
+  const { result: checkout } = await checkoutRes.json();
+  expect(checkout.checkoutUrl ?? checkout.url).toBeTruthy();
 });
