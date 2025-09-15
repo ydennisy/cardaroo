@@ -126,10 +126,7 @@ const handleBack = () => {
                 class="aspect-square bg-gray-100 rounded-lg flex items-center justify-center"
               >
                 <div class="text-center text-gray-400">
-                  <Icon
-                    name="i-heroicons-photo"
-                    class="mx-auto h-8 w-8 mb-2"
-                  />
+                  <Icon name="i-heroicons-photo" class="mx-auto h-8 w-8 mb-2" />
                   <p class="text-sm">No image uploaded</p>
                 </div>
               </div>
@@ -182,7 +179,10 @@ const handleBack = () => {
             </div>
           </UFormField>
 
-          <UFormField v-if="cardData.occasion === 'custom'" label="Custom Occasion">
+          <UFormField
+            v-if="cardData.occasion === 'custom'"
+            label="Custom Occasion"
+          >
             <UInput
               v-model="cardData.customOccasion"
               placeholder="Enter custom occasion"
@@ -232,7 +232,10 @@ const handleBack = () => {
             </div>
           </UFormField>
 
-          <UFormField v-if="cardData.artStyle === 'custom'" label="Custom Style">
+          <UFormField
+            v-if="cardData.artStyle === 'custom'"
+            label="Custom Style"
+          >
             <UInput
               v-model="cardData.customStyle"
               placeholder="Describe your preferred style"
