@@ -56,4 +56,13 @@ logs:
 status:
 	docker ps -a | grep $(CONTAINER_NAME)
 
-.PHONY: build run test stop clean all logs status
+# Deploy to Cloud Run
+gcloud-deploy:
+	gcloud run deploy gcards-backend \
+	--source . \
+	--region europe-west1 \
+	--allow-unauthenticated \
+	--min-instances 0 --max-instances 1 \
+	--cpu 1 --memory 256Mi
+
+.PHONY: build run test stop clean all logs status gcloud-deploy
