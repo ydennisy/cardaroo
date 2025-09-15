@@ -2,8 +2,9 @@ import { createClient } from '@libsql/client';
 import { drizzle } from 'drizzle-orm/libsql';
 import * as schema from './schema.js';
 
-const createDatabaseClient = (url: string) => {
-  const client = createClient({ url });
+const createDatabaseClient = (url: string, authToken?: string) => {
+  const clientConfig = authToken ? { url, authToken } : { url };
+  const client = createClient(clientConfig);
   return drizzle(client, { schema });
 };
 

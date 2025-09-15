@@ -10,23 +10,38 @@ const booleanStringSchema = z.string().transform((value) => {
   }
 });
 
-const ConfigSchema = z.object({
-  NODE_ENV: z.enum(['development', 'production', 'test']),
-  PORT: z.coerce.number().int(),
-  LOG_LEVEL: z.enum(['debug', 'info']),
-  LOG_PRETTY: booleanStringSchema,
-  FRONTEND_URL: z.string(),
-  DATABASE_URL: z.string(),
-  USE_MOCK_AI: booleanStringSchema,
-  USE_GCLOUD_STORAGE: booleanStringSchema,
-  GOOGLE_CLOUD_PROJECT: z.string(),
-  GOOGLE_CLOUD_LOCATION: z.string(),
-  GOOGLE_CLOUD_STORAGE_BUCKET: z.string(),
-  PRODIGI_API_KEY: z.string(),
-  PRODIGI_API_URL: z.string(),
-  STRIPE_SECRET_KEY: z.string(),
-  STRIPE_WEBHOOK_SECRET: z.string(),
-});
+const optionalStringSchema = z.string().trim().min(1).optional();
+
+const ConfigSchema = z
+  .object({
+    NODE_ENV: z.enum(['development', 'production', 'test']),
+    PORT: z.coerce.number().int(),
+    LOG_LEVEL: z.enum(['debug', 'info']),
+    LOG_PRETTY: booleanStringSchema,
+    FRONTEND_URL: z.string(),
+    DATABASE_URL: z.string(),
+    DATABASE_TOKEN: optionalStringSchema,
+    USE_MOCK_AI: booleanStringSchema,
+    USE_GCLOUD_STORAGE: booleanStringSchema,
+    GOOGLE_CLOUD_PROJECT: z.string(),
+    GOOGLE_CLOUD_LOCATION: z.string(),
+    GOOGLE_CLOUD_STORAGE_BUCKET: z.string(),
+    PRODIGI_API_KEY: z.string(),
+    PRODIGI_API_URL: z.string(),
+    STRIPE_SECRET_KEY: z.string(),
+    STRIPE_WEBHOOK_SECRET: z.string(),
+  })
+  .superRefine((parsedConfig, ctx) => {
+    const requiresDatabaseToken = parsedConfig.DATABASE_URL.startsWith('libsql://');
+
+    if (requiresDatabaseToken && !parsedConfig.DATABASE_TOKEN) {
+      ctx.addIssue({
+        code: z.ZodIssueCode.custom,
+        path: ['DATABASE_TOKEN'],
+        message: 'DATABASE_TOKEN is required when DATABASE_URL uses the libsql:// protocol',
+      });
+    }
+  });
 
 const config = ConfigSchema.parse(process.env);
 

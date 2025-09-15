@@ -15,7 +15,7 @@ import { config } from '../config.js';
 
 const aiClient = createAIClient();
 const storage = createStorage();
-const db = createDatabaseClient(config.DATABASE_URL);
+const db = createDatabaseClient(config.DATABASE_URL, config.DATABASE_TOKEN);
 const ordersRepository = new OrdersRepository(db);
 const webhookEventsRepository = new WebhookEventsRepository(db);
 const generateCardUseCase = new GenerateCardUseCase(aiClient, storage);
