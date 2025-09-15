@@ -13,5 +13,14 @@ export default defineNuxtConfig({
     },
   },
   modules: ['@nuxt/ui'],
+  // Force a single, light theme across the site.
+  // Nuxt UI installs @nuxtjs/color-mode under the hood; configure it here
+  // to avoid following system/browser preference during hydration.
+  colorMode: {
+    preference: 'light',
+    fallback: 'light',
+    classSuffix: '',
+    disableTransition: true,
+  },
   css: ['~/assets/css/main.css'],
 });
