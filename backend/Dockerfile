@@ -29,6 +29,9 @@ COPY --from=builder /app/package.json ./
 COPY --from=builder /app/node_modules ./node_modules
 COPY --from=builder /app/dist ./dist
 
+# Create data directory and set permissions
+RUN mkdir -p /app/data && chown -R node:node /app
+
 USER node
 EXPOSE 8080
 CMD ["node", "dist/server.js"]

@@ -74,6 +74,10 @@ const createOrderSchema = z.object({
 
 app.use(cors());
 
+app.get('/health', (c) => {
+  return c.json({ status: 'ok', timestamp: new Date().toISOString() });
+});
+
 app.post('/generate-card', async (c) => {
   const body = await c.req.parseBody();
   const parsed = generateCardSchema.safeParse(body);

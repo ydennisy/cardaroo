@@ -1,2 +1,7 @@
 @import 'tailwindcss';
 @import '@nuxt/ui';
+
+button,
+[role="button"] {
+  @apply cursor-pointer;
+}
