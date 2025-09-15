@@ -1,4 +1,3 @@
-# Docker image name
 IMAGE_NAME := gcards-backend
 CONTAINER_NAME := gcards-backend-container
 
