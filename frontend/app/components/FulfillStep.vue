@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { apiUrl } from '~/composables/useApi';
 import type { FormSubmitEvent, FormError } from '@nuxt/ui';
+import type { CheckoutData, CurrencyCode, EcardData, QuoteResponse, ShippingAddress, ShippingMethod } from '~/composables/useCreateFlow';
 
 interface Props {
   generatedCardId: string | null;
@@ -11,49 +12,6 @@ interface Emits {
   (e: 'back'): void;
   (e: 'checkout', payload: CheckoutData): void;
   (e: 'send-ecard', payload: EcardData): void;
-}
-
-type CurrencyCode = 'GBP' | 'USD' | 'EUR';
-
-type ShippingMethod =
-  | 'budget'
-  | 'standard'
-  | 'standardplus'
-  | 'express'
-  | 'overnight';
-
-type QuoteResponse = {
-  shippingMethod: ShippingMethod;
-  currencyCode: CurrencyCode;
-  carrier: { name: string; service: string };
-  cost: {
-    card: number;
-    shipping: number;
-    tax: number;
-    total: number;
-  };
-};
-
-interface ShippingAddress {
-  firstName: string;
-  lastName: string;
-  addressLine1: string;
-  addressLine2?: string;
-  city: string;
-  stateProvince: string;
-  postalCode: string;
-  country: string;
-}
-
-interface EcardData {
-  email: string;
-  message: string;
-}
-
-interface CheckoutData {
-  shippingMethod: ShippingMethod;
-  shippingAddress: ShippingAddress;
-  quote: QuoteResponse;
 }
 
 interface PhysicalData {

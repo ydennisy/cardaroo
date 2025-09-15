@@ -1,11 +1,5 @@
 <script setup lang="ts">
-interface CardData {
-  description: string;
-  occasion: string;
-  customOccasion: string;
-  artStyle: string;
-  customStyle: string;
-}
+import type { CardData } from '~/composables/useCreateFlow';
 
 interface Props {
   uploadedImage: string | null;
