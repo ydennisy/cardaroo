@@ -16,6 +16,7 @@ const ConfigSchema = z.object({
   LOG_LEVEL: z.enum(['debug', 'info']),
   LOG_PRETTY: booleanStringSchema,
   FRONTEND_URL: z.string(),
+  DATABASE_URL: z.string(),
   USE_MOCK_AI: booleanStringSchema,
   USE_GCLOUD_STORAGE: booleanStringSchema,
   GEMINI_API_KEY: z.string(),
