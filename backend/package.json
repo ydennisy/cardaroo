@@ -6,6 +6,7 @@
   "scripts": {
     "dev": "tsx watch --env-file=.env --clear-screen=false src/server.ts",
     "dev:webhooks": "stripe listen --forward-to localhost:5555/webhooks/stripe",
+    "build": "tsc",
     "typecheck": "tsc --noEmit",
     "db:reset": "rm dev.db && drizzle-kit push",
     "db:studio": "dotenvx run -- drizzle-kit studio"
