@@ -55,6 +55,14 @@ interface CheckoutData {
   quote: QuoteResponse;
 }
 
+interface PhysicalData {
+  country: string;
+  currency: CurrencyCode;
+  selectedShippingMethod: ShippingMethod | '';
+  quotes: QuoteResponse[];
+  isLoadingQuotes: boolean;
+}
+
 const props = defineProps<Props>();
 const emit = defineEmits<Emits>();
 
@@ -90,11 +98,11 @@ const ecardData = ref<EcardData>({
 });
 
 // Physical card state
-const physicalData = ref({
+const physicalData = ref<PhysicalData>({
   country: 'GB',
-  currency: 'GBP' as CurrencyCode,
-  selectedShippingMethod: '' as ShippingMethod | '',
-  quotes: [] as QuoteResponse[],
+  currency: 'GBP',
+  selectedShippingMethod: '',
+  quotes: [],
   isLoadingQuotes: false,
 });
 
@@ -138,6 +146,19 @@ const formatCurrency = (amount: number, currency: string) => {
 };
 
 // Methods
+function isQuoteResponse(value: unknown): value is QuoteResponse {
+  return (
+    typeof value === 'object' &&
+    value !== null &&
+    typeof (value as any).shippingMethod === 'string' &&
+    typeof (value as any).currencyCode === 'string' &&
+    typeof (value as any).cost?.card === 'number' &&
+    typeof (value as any).cost?.shipping === 'number' &&
+    typeof (value as any).cost?.tax === 'number' &&
+    typeof (value as any).cost?.total === 'number'
+  );
+}
+
 const fetchQuotes = async () => {
   if (!physicalData.value.country || !physicalData.value.currency) {
     return;
@@ -151,10 +172,13 @@ const fetchQuotes = async () => {
     const response = await fetch(
       `http://localhost:5555/get-quote?destinationCountryCode=${physicalData.value.country}&currencyCode=${physicalData.value.currency}`
     );
-    const data = (await response.json()) as { quotes: QuoteResponse[] };
+    const data = await response.json();
+    if (!Array.isArray(data.quotes) || !data.quotes.every(isQuoteResponse)) {
+      throw new Error('invalid quote response');
+    }
     physicalData.value.quotes = data.quotes;
   } catch (err) {
-    console.error('Failed to fetch quotes:', err);
+    console.error('failed to fetch quotes', err);
     alert('Failed to load shipping options. Please try again.');
   } finally {
     physicalData.value.isLoadingQuotes = false;
@@ -163,8 +187,6 @@ const fetchQuotes = async () => {
 
 const validateAddress = (state: ShippingAddress): FormError[] => {
   const errors: FormError[] = [];
-  errors[0]?.name;
-
   if (!state.firstName?.trim()) {
     errors.push({ name: 'firstName', message: 'First name is required' });
   }
@@ -188,14 +210,15 @@ const validateAddress = (state: ShippingAddress): FormError[] => {
 };
 
 const handleAddressSubmit = (event: FormSubmitEvent<ShippingAddress>) => {
-  if (selectedQuote.value && props.generatedCardId) {
-    emit('checkout', {
-      shippingMethod: physicalData.value
-        .selectedShippingMethod as ShippingMethod,
-      shippingAddress: event.data,
-      quote: selectedQuote.value,
-    });
+  const method = physicalData.value.selectedShippingMethod;
+  if (!method || !selectedQuote.value || !props.generatedCardId) {
+    return;
   }
+  emit('checkout', {
+    shippingMethod: method,
+    shippingAddress: event.data,
+    quote: selectedQuote.value,
+  });
 };
 
 const handleEcardSend = () => {

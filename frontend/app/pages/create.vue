@@ -20,14 +20,15 @@ type QuoteResponse = {
 const route = useRoute();
 const router = useRouter();
 
-const currentStep = ref(route.query.step || 'upload');
+const currentStep = ref(
+  typeof route.query.step === 'string' ? route.query.step : 'upload'
+);
 const uploadedImage = ref<string | null>(null);
 const uploadedFile = ref<File | null>(null);
 const isGenerating = ref(false);
 const generationProgress = ref(0);
 const generatedCard = ref<string | null>(null);
 const generatedCardId = ref<string | null>(null);
-const selectedOption = ref<string | null>(null);
 
 const steps = [
   { id: 'upload', label: 'Upload' },
@@ -62,26 +63,28 @@ const artStyles = [
   { label: 'Custom', value: 'custom' },
 ];
 
-const ecardData = ref({
-  email: '',
-  message: '',
-});
-
-interface PhysicalData {
+interface ShippingAddress {
+  firstName: string;
+  lastName: string;
+  addressLine1: string;
+  addressLine2?: string;
+  city: string;
+  stateProvince: string;
+  postalCode: string;
   country: string;
-  currency: CurrencyCode;
-  selectedShippingMethod: ShippingMethod | '';
-  quotes: QuoteResponse[];
-  isLoadingQuotes: boolean;
+  phone?: string;
 }
 
-const physicalData = ref<PhysicalData>({
-  country: 'GB',
-  currency: 'GBP',
-  selectedShippingMethod: '',
-  quotes: [],
-  isLoadingQuotes: false,
-});
+interface CheckoutData {
+  shippingMethod: ShippingMethod;
+  shippingAddress: ShippingAddress;
+  quote: QuoteResponse;
+}
+
+interface EcardData {
+  email: string;
+  message: string;
+}
 
 const isCustomizeValid = computed(() => {
   return (
@@ -93,19 +96,6 @@ const isCustomizeValid = computed(() => {
     (cardData.value.artStyle !== 'custom' || cardData.value.customStyle.trim())
   );
 });
-
-const isPhysicalFormValid = computed(() => {
-  return (
-    physicalData.value.country &&
-    physicalData.value.currency &&
-    physicalData.value.selectedShippingMethod
-  );
-});
-
-const formatCurrency = (amount: number, currency: string) => {
-  const symbols: Record<string, string> = { USD: '$', GBP: '£', EUR: '€' };
-  return `${symbols[currency] || currency} ${amount.toFixed(2)}`;
-};
 
 const getStepClass = (stepId: string) => {
   const currentIndex = steps.findIndex((s) => s.id === currentStep.value);
@@ -190,49 +180,19 @@ const regenerateCard = () => {
   generateCard();
 };
 
-const sendEcard = () => {
-  console.log('Sending e-card:', ecardData.value);
+function handleSendEcard(payload: EcardData) {
+  if (!payload.email || !payload.message) {
+    throw new Error('invalid e-card payload');
+  }
+  console.log('sending e-card:', payload);
   alert('E-card sent successfully!');
-};
+}
 
-const fetchQuotes = async () => {
-  if (!physicalData.value.country || !physicalData.value.currency) {
-    return;
+async function handleCheckout(payload: CheckoutData) {
+  if (!generatedCardId.value) {
+    throw new Error('missing generated card id');
   }
-
-  physicalData.value.isLoadingQuotes = true;
-  physicalData.value.quotes = [];
-  physicalData.value.selectedShippingMethod = '';
-
-  try {
-    const response = await fetch(
-      `http://localhost:5555/get-quote?destinationCountryCode=${physicalData.value.country}&currencyCode=${physicalData.value.currency}`
-    );
-    const data = (await response.json()) as { quotes: QuoteResponse[] };
-    physicalData.value.quotes = data.quotes;
-  } catch (error) {
-    console.error('Failed to fetch quotes:', error);
-    alert('Failed to load shipping options. Please try again.');
-  } finally {
-    physicalData.value.isLoadingQuotes = false;
-  }
-};
-
-watch(selectedOption, (val) => {
-  if (val === 'physical') {
-    fetchQuotes();
-  }
-});
-
-const orderPhysicalCard = async () => {
-  const selectedQuote = physicalData.value.quotes.find(
-    (q) => q.shippingMethod === physicalData.value.selectedShippingMethod
-  );
-  if (!selectedQuote || !generatedCardId.value) {
-    alert('Please select a shipping method');
-    return;
-  }
-
+  const { quote, shippingAddress, shippingMethod } = payload;
   try {
     const response = await fetch(
       'http://localhost:5555/create-checkout-session',
@@ -242,27 +202,30 @@ const orderPhysicalCard = async () => {
           'Content-Type': 'application/json',
         },
         body: JSON.stringify({
-          shippingMethod: selectedQuote.shippingMethod,
-          currencyCode: selectedQuote.currencyCode,
-          destinationCountryCode: physicalData.value.country,
-          cardCost: selectedQuote.cost.card,
-          shippingCost: selectedQuote.cost.shipping,
-          taxCost: selectedQuote.cost.tax,
-          totalCost: selectedQuote.cost.total,
+          shippingMethod,
+          currencyCode: quote.currencyCode,
+          destinationCountryCode: shippingAddress.country,
+          cardCost: quote.cost.card,
+          shippingCost: quote.cost.shipping,
+          taxCost: quote.cost.tax,
+          totalCost: quote.cost.total,
           cardImageId: generatedCardId.value,
+          shippingAddress,
         }),
       }
     );
 
     const { result } = await response.json();
-
+    if (!result?.checkoutUrl) {
+      throw new Error('invalid checkout response');
+    }
     // Redirect to Stripe checkout
     window.location.href = result.checkoutUrl;
   } catch (err) {
-    console.error('Failed to create checkout session:', err);
+    console.error('failed to create checkout session', err);
     alert('Failed to start checkout. Please try again.');
   }
-};
+}
 
 // Sync URL with step changes
 watch(currentStep, (newStep) => {
@@ -565,7 +528,15 @@ watch(currentStep, (newStep) => {
         </div>
 
         <!-- Fulfill Step -->
-        <div v-if="currentStep === 'fulfill'"><FulfillStep /></div>
+        <div v-if="currentStep === 'fulfill'">
+          <FulfillStep
+            :generated-card-id="generatedCardId"
+            :generated-card="generatedCard"
+            @back="prevStep"
+            @checkout="handleCheckout"
+            @send-ecard="handleSendEcard"
+          />
+        </div>
       </div>
     </div>
   </div>
