@@ -5,7 +5,6 @@ export default defineConfig({
   schema: './src/external/database/schema.ts',
   dialect: 'sqlite',
   dbCredentials: {
-    // @ts-expect-error
-    url: process.env.DATABASE_URL!,
+    url: process.env.DATABASE_URL,
   },
 });
