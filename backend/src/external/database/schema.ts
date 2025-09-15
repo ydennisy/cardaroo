@@ -39,7 +39,9 @@ const ordersTable = sqliteTable(
     status: text('status', { enum: orderStatusEnum }).notNull(),
 
     cardId: text('card_id').notNull(),
-    shippingMethod: text('shipping_method', { enum: shippingMethodEnum }).notNull(),
+    shippingMethod: text('shipping_method', {
+      enum: shippingMethodEnum,
+    }).notNull(),
     destinationCountryCode: text('destination_country_code').notNull(),
     currencyCode: text('currency_code', { enum: currencyEnum }).notNull(),
 
@@ -50,6 +52,8 @@ const ordersTable = sqliteTable(
 
     stripeSessionId: text('stripe_session_id').unique(),
     stripePaymentIntentId: text('stripe_payment_intent_id'),
+    // buyer contact
+    buyerEmail: text('buyer_email'),
 
     // recipient address (from UI)
     recipientFirstName: text('recipient_first_name'),

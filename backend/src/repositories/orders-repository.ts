@@ -94,6 +94,13 @@ class OrdersRepository {
       .where(eq(ordersTable.id, orderId));
   }
 
+  async setBuyerEmail(orderId: string, email: string): Promise<void> {
+    await this.db
+      .update(ordersTable)
+      .set({ buyerEmail: email, updatedAt: Date.now() })
+      .where(eq(ordersTable.id, orderId));
+  }
+
   async setFulfillment(
     orderId: string,
     prodigiOrderId: string,

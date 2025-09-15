@@ -78,13 +78,55 @@ class HandleStripeWebhooks {
       }
 
       try {
+        // try to capture buyer email from the session/customer/payment intent
+        let buyerEmail: string | null =
+          session.customer_details?.email ?? session.customer_email ?? null;
+
+        if (
+          !buyerEmail &&
+          session.customer &&
+          typeof session.customer === 'string'
+        ) {
+          try {
+            const customer = await this.stripe.customers.retrieve(
+              session.customer
+            );
+            if (customer && !('deleted' in customer)) {
+              buyerEmail = customer.email ?? null;
+            }
+          } catch (err) {
+            log.error(err, 'failed to retrieve customer for email');
+          }
+        }
+
         // mark as paid
         const paymentIntentId =
           typeof session.payment_intent === 'string'
             ? session.payment_intent
             : session.payment_intent?.id;
+
+        if (!buyerEmail && paymentIntentId) {
+          try {
+            const pi = await this.stripe.paymentIntents.retrieve(
+              paymentIntentId,
+              {
+                expand: ['latest_charge'],
+              }
+            );
+            const chargeObj =
+              typeof pi.latest_charge === 'string' ? null : pi.latest_charge;
+            buyerEmail =
+              chargeObj?.billing_details?.email ?? pi.receipt_email ?? null;
+          } catch (e) {
+            log.warn('failed to retrieve payment intent for email');
+          }
+        }
+
         if (paymentIntentId) {
           await this.ordersRepo.markPaid(orderId, paymentIntentId);
+        }
+        if (buyerEmail) {
+          await this.ordersRepo.setBuyerEmail(orderId, buyerEmail);
         }
 
         const order = await this.ordersRepo.findById(orderId);
@@ -103,11 +145,12 @@ class HandleStripeWebhooks {
             `${order.recipientFirstName ?? ''} ${
               order.recipientLastName ?? ''
             }`.trim() || 'unknown',
+          // TODO: do not allow nullable address values, unless they are optional
           address: {
             line1: order.recipientAddressLine1 ?? '',
             line2: order.recipientAddressLine2 ?? null,
             postalOrZipCode: order.recipientPostalCode ?? '',
-            countryCode: order.recipientCountryCode ?? 'US',
+            countryCode: order.recipientCountryCode ?? '',
             townOrCity: order.recipientCity ?? '',
             stateOrCounty: order.recipientStateOrCounty ?? null,
           },
