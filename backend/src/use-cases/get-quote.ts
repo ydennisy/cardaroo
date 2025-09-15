@@ -71,55 +71,57 @@ class GetQuoteUseCase {
       'express',
       'overnight',
     ];
-    const quotes: QuoteResponse[] = [];
 
-    for (const shippingMethod of shippingMethods) {
-      try {
-        const quote = await this.getQuoteForShippingMethod(
-          input,
-          shippingMethod
-        );
+    const PROFIT = 1.3;
 
-        // Expected status when shipping method is not available
-        if (quote.outcome === 'NotAvailable') continue;
+    const results = await Promise.all(
+      shippingMethods.map(async (shippingMethod) => {
+        try {
+          const quote = await this.getQuoteForShippingMethod(
+            input,
+            shippingMethod
+          );
 
-        if (quote.outcome !== 'Created') {
-          log.warn(quote, 'unexpected quote outcome');
-          continue;
+          if (quote.outcome === 'NotAvailable') return null;
+          if (quote.outcome !== 'Created') {
+            log.warn(quote, 'unexpected quote outcome');
+            return null;
+          }
+
+          const quoteDetails = quote.quotes[0];
+          if (!quoteDetails) {
+            log.warn(quote, 'missing quote details');
+            return null;
+          }
+
+          const firstShipment = quoteDetails.shipments?.[0];
+          if (!firstShipment?.carrier) {
+            log.warn(quoteDetails, 'missing shipment carrier info');
+            return null;
+          }
+
+          const mapped: QuoteResponse = {
+            shippingMethod,
+            currencyCode: input.currencyCode,
+            carrier: firstShipment.carrier,
+            cost: {
+              card: Number(quoteDetails.costSummary.items.amount) + PROFIT,
+              shipping: Number(quoteDetails.costSummary.shipping.amount),
+              tax: Number(quoteDetails.costSummary.totalTax.amount),
+              total: Number(quoteDetails.costSummary.totalCost.amount) + PROFIT,
+            },
+          };
+
+          return mapped;
+        } catch (err) {
+          log.error(err, `failed to get quote for ${shippingMethod}`);
+          // preserve existing semantics: any failure should fail the whole call
+          throw new Error(`Failed to get quote for ${shippingMethod}`);
         }
+      })
+    );
 
-        const PROFIT = 1.3;
-        const quoteDetails = quote.quotes[0];
-        if (!quoteDetails) {
-          log.warn(quote, 'missing quote details');
-          continue;
-        }
-
-        const firstShipment = quoteDetails.shipments?.[0];
-        if (!firstShipment?.carrier) {
-          log.warn(quoteDetails, 'missing shipment carrier info');
-          continue;
-        }
-
-        quotes.push({
-          shippingMethod,
-          // TODO check values and handle errors
-          currencyCode: input.currencyCode,
-          carrier: firstShipment.carrier,
-          cost: {
-            card: Number(quoteDetails.costSummary.items.amount) + PROFIT,
-            shipping: Number(quoteDetails.costSummary.shipping.amount),
-            tax: Number(quoteDetails.costSummary.totalTax.amount),
-            total: Number(quoteDetails.costSummary.totalCost.amount) + PROFIT,
-          },
-        });
-      } catch (err) {
-        log.error(err, `failed to get quote for ${shippingMethod}`);
-        throw new Error(`Failed to get quote for ${shippingMethod}`);
-      }
-    }
-
-    return quotes;
+    return results.filter((q): q is QuoteResponse => q !== null);
   }
 
   private async getQuoteForShippingMethod(
