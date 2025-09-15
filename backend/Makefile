@@ -76,11 +76,11 @@ status:
 gcloud-deploy:
 	gcloud run deploy gcards-backend \
 		--source . \
+		--project $(GOOGLE_CLOUD_PROJECT) \
 		--region europe-west1 \
 		--allow-unauthenticated \
 		--min-instances 0 --max-instances 1 \
 		--cpu 1 --memory 256Mi \
-		--set-env-vars $(GCLOUD_ENV_VARS) \
-		--project $$GOOGLE_CLOUD_PROJECT
+		--set-env-vars $(GCLOUD_ENV_VARS)
 
 .PHONY: build run test stop clean all logs status gcloud-deploy
