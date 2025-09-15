@@ -3,7 +3,6 @@ import { getLogger } from '../logger.js';
 import { config } from '../config.js';
 import type { Storage } from './ports/storage.js';
 import type { OrdersRepository } from '../repositories/orders-repository.js';
-import type { ShippingMethod } from '../external/database/schema.js';
 
 type CreateCheckoutSessionResponse = {
   checkoutUrl: string;
@@ -48,9 +47,7 @@ class CreateCheckoutSessionUseCase {
               currency: order.currencyCode.toLowerCase(),
               product_data: {
                 name: 'Greeting Card + Shipping',
-                description: `Custom greeting card with shipping: ${this.getShippingMethodDisplayName(
-                  order.shippingMethod as ShippingMethod
-                )}`,
+                description: `Custom greeting card with shipping method: ${order.shippingMethod}`,
                 images: [url],
               },
               unit_amount: order.totalCostCents,
@@ -83,17 +80,6 @@ class CreateCheckoutSessionUseCase {
       log.error(err, 'failed to create checkout session for order');
       throw new Error('failed to create checkout session');
     }
-  }
-
-  private getShippingMethodDisplayName(method: ShippingMethod): string {
-    const displayNames = {
-      budget: 'Budget (7-14 days)',
-      standard: 'Standard (5-7 days)',
-      standardplus: 'Standard Plus (3-5 days)',
-      express: 'Express (2-3 days)',
-      overnight: 'Overnight (1-2 days)',
-    };
-    return displayNames[method] || method;
   }
 }
 

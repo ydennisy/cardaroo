@@ -39,7 +39,9 @@ type ProdigiQuoteResponse = {
   issues: any;
   quotes: Array<{
     shipmentMethod: ShippingMethod;
-    carrier: { name: string; service: string };
+    shipments: Array<{
+      carrier: { name: string; service: string };
+    }>;
     costSummary: {
       items: { amount: number; currency: CurrencyCode };
       shipping: { amount: number; currency: CurrencyCode };
@@ -93,11 +95,17 @@ class GetQuoteUseCase {
           continue;
         }
 
+        const firstShipment = quoteDetails.shipments?.[0];
+        if (!firstShipment?.carrier) {
+          log.warn(quoteDetails, 'missing shipment carrier info');
+          continue;
+        }
+
         quotes.push({
           shippingMethod,
           // TODO check values and handle errors
           currencyCode: input.currencyCode,
-          carrier: quoteDetails.shipments[0].carrier,
+          carrier: firstShipment.carrier,
           cost: {
             card: Number(quoteDetails.costSummary.items.amount) + PROFIT,
             shipping: Number(quoteDetails.costSummary.shipping.amount),

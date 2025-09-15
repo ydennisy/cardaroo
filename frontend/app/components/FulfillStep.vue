@@ -250,18 +250,6 @@ watch(selectedOption, (val) => {
     currentSubStep.value = 'select-type';
   }
 });
-
-// Shipping method display names
-const getShippingMethodLabel = (method: string) => {
-  const labels: Record<string, string> = {
-    budget: 'Budget (5-10 days)',
-    standard: 'Standard (3-5 days)',
-    standardplus: 'Standard Plus (2-3 days)',
-    express: 'Express (1-2 days)',
-    overnight: 'Overnight',
-  };
-  return labels[method] || method;
-};
 </script>
 
 <template>
@@ -449,7 +437,7 @@ const getShippingMethodLabel = (method: string) => {
                       />
                       <div>
                         <p class="font-medium text-gray-900">
-                          {{ getShippingMethodLabel(quote.shippingMethod) }}
+                          {{ quote.carrier.service }}
                         </p>
                         <p class="text-sm text-gray-600">
                           Includes card & shipping
@@ -658,9 +646,7 @@ const getShippingMethodLabel = (method: string) => {
               </div>
               <div class="flex justify-between">
                 <span class="text-gray-600">
-                  Shipping ({{
-                    getShippingMethodLabel(physicalData.selectedShippingMethod)
-                  }})
+                  Shipping ({{ selectedQuote?.carrier.service }})
                 </span>
                 <span class="font-medium">
                   {{
