@@ -3,6 +3,7 @@ node_modules
 data
 .kiro
 repomix-output.xml
+*.db
 
 # bmad
 .bmad-core
