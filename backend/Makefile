@@ -3,7 +3,7 @@ CONTAINER_NAME := gcards-backend-container
 
 # Environment variables forwarded during Cloud Run deploys
 GCLOUD_ENV_VARS = \
-	NODE_ENV=$$NODE_ENV,\
+	NODE_ENV=$(NODE_ENV),\
 	PORT=$$PORT,\
 	LOG_LEVEL=$$LOG_LEVEL,\
 	LOG_PRETTY=$$LOG_PRETTY,\
