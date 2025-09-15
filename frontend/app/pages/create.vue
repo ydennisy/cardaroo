@@ -9,8 +9,7 @@ type CurrencyCode = 'GBP' | 'USD' | 'EUR';
 type QuoteResponse = {
   shippingMethod: ShippingMethod;
   currencyCode: CurrencyCode;
-  supplier: string;
-  product: string;
+  carrier: { name: string; service: string };
   cost: {
     card: number;
     shipping: number;

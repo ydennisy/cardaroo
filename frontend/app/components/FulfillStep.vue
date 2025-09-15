@@ -24,8 +24,7 @@ type ShippingMethod =
 type QuoteResponse = {
   shippingMethod: ShippingMethod;
   currencyCode: CurrencyCode;
-  supplier: string;
-  product: string;
+  carrier: { name: string; service: string };
   cost: {
     card: number;
     shipping: number;
@@ -152,8 +151,9 @@ function isQuoteResponse(value: unknown): value is QuoteResponse {
     value !== null &&
     typeof (value as any).shippingMethod === 'string' &&
     typeof (value as any).currencyCode === 'string' &&
-    typeof (value as any).supplier === 'string' &&
-    typeof (value as any).product === 'string' &&
+    typeof (value as any).carrier === 'object' &&
+    typeof (value as any).carrier?.name === 'string' &&
+    typeof (value as any).carrier?.service === 'string' &&
     typeof (value as any).cost?.card === 'number' &&
     typeof (value as any).cost?.shipping === 'number' &&
     typeof (value as any).cost?.tax === 'number' &&
