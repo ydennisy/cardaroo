@@ -17,7 +17,10 @@ type QuoteResponse = {
   };
 };
 
-const currentStep = ref('upload');
+const route = useRoute();
+const router = useRouter();
+
+const currentStep = ref(route.query.step || 'upload');
 const uploadedImage = ref<string | null>(null);
 const uploadedFile = ref<File | null>(null);
 const isGenerating = ref(false);
@@ -25,7 +28,6 @@ const generationProgress = ref(0);
 const generatedCard = ref<string | null>(null);
 const generatedCardId = ref<string | null>(null);
 const selectedOption = ref<string | null>(null);
-const fileInput = ref<HTMLInputElement | null>(null);
 
 const steps = [
   { id: 'upload', label: 'Upload' },
@@ -60,25 +62,6 @@ const artStyles = [
   { label: 'Custom', value: 'custom' },
 ];
 
-const countries = [
-  { label: 'United Kingdom', value: 'GB' },
-  { label: 'United States', value: 'US' },
-  { label: 'Canada', value: 'CA' },
-  { label: 'Australia', value: 'AU' },
-  { label: 'Germany', value: 'DE' },
-  { label: 'France', value: 'FR' },
-  { label: 'Italy', value: 'IT' },
-  { label: 'Spain', value: 'ES' },
-  { label: 'Netherlands', value: 'NL' },
-  { label: 'Japan', value: 'JP' },
-];
-
-const currencies = [
-  { label: 'GBP (£)', value: 'GBP' },
-  { label: 'USD ($)', value: 'USD' },
-  { label: 'EUR (€)', value: 'EUR' },
-];
-
 const ecardData = ref({
   email: '',
   message: '',
@@ -99,24 +82,6 @@ const physicalData = ref<PhysicalData>({
   quotes: [],
   isLoadingQuotes: false,
 });
-
-const handleFileUpload = (event: Event) => {
-  const target = event.target as HTMLInputElement;
-  const file = target.files?.[0];
-  if (file && file.size <= 10 * 1024 * 1024) {
-    uploadedFile.value = file;
-    const reader = new FileReader();
-    reader.onload = (e) => {
-      uploadedImage.value = e.target?.result as string;
-    };
-    reader.readAsDataURL(file);
-  }
-};
-
-const clearImage = () => {
-  uploadedImage.value = null;
-  uploadedFile.value = null;
-};
 
 const isCustomizeValid = computed(() => {
   return (
@@ -174,6 +139,16 @@ const prevStep = () => {
     }
   }
 };
+
+function handleUpload(payload: { file: File; preview: string }) {
+  uploadedFile.value = payload.file;
+  uploadedImage.value = payload.preview;
+}
+
+function handleClear() {
+  uploadedFile.value = null;
+  uploadedImage.value = null;
+}
 
 const generateCard = async () => {
   if (!uploadedFile.value) return;
@@ -288,6 +263,11 @@ const orderPhysicalCard = async () => {
     alert('Failed to start checkout. Please try again.');
   }
 };
+
+// Sync URL with step changes
+watch(currentStep, (newStep) => {
+  router.push({ query: { ...route.query, step: newStep } });
+});
 </script>
 
 <template>
@@ -329,54 +309,11 @@ const orderPhysicalCard = async () => {
       <div class="bg-white rounded-xl shadow-lg p-8">
         <!-- Upload Step -->
         <div v-if="currentStep === 'upload'">
-          <h3 class="text-2xl font-bold text-gray-900 mb-6">
-            Upload Your Image
-          </h3>
-          <div class="space-y-6">
-            <div
-              class="border-2 border-dashed border-gray-300 rounded-lg p-8 text-center hover:border-blue-400 transition-colors"
-            >
-              <input
-                ref="fileInput"
-                type="file"
-                accept="image/jpeg,image/png"
-                @change="handleFileUpload"
-                class="hidden"
-              />
-              <div v-if="!uploadedImage">
-                <Icon
-                  name="i-heroicons-photo"
-                  class="mx-auto h-12 w-12 text-gray-400 mb-4"
-                />
-                <p class="text-lg font-medium text-gray-900 mb-2">
-                  Choose your image
-                </p>
-                <p class="text-gray-500 mb-4">JPEG or PNG up to 10MB</p>
-                <UButton @click="fileInput?.click()" size="lg">
-                  Browse Files
-                </UButton>
-              </div>
-              <div v-else class="space-y-4">
-                <img
-                  :src="uploadedImage"
-                  alt="Uploaded image"
-                  class="max-w-xs mx-auto rounded-lg shadow-md"
-                />
-                <p class="text-green-600 font-medium">
-                  Image uploaded successfully!
-                </p>
-                <UButton variant="outline" @click="clearImage" size="sm">
-                  Choose Different Image
-                </UButton>
-              </div>
-            </div>
-            <div class="flex justify-end">
-              <UButton @click="nextStep" :disabled="!uploadedImage" size="lg">
-                Continue
-                <Icon name="i-heroicons-arrow-right" class="ml-2" />
-              </UButton>
-            </div>
-          </div>
+          <UploadStep
+            @upload="handleUpload"
+            @clear="handleClear"
+            @next="nextStep"
+          />
         </div>
 
         <!-- Customize Step -->
@@ -601,23 +538,6 @@ const orderPhysicalCard = async () => {
                       ></div>
                     </div>
 
-                    <!-- Text Overlay -->
-                    <!-- <div
-                      class="absolute bottom-0 left-0 right-0 p-6 text-white"
-                    >
-                      <div class="text-center">
-                        <h4 class="text-2xl font-bold mb-2 text-shadow-lg">
-                          {{ cardPreviewText.main }}
-                        </h4>
-                        <p class="text-base opacity-90 text-shadow">
-                          {{ cardPreviewText.sub }}
-                        </p>
-                        <div class="mt-3">
-                          <p class="text-xs opacity-75">Made with AI ❤️</p>
-                        </div>
-                      </div>
-                    </div> -->
-
                     <!-- Card border effect -->
                     <div
                       class="absolute inset-0 border border-gray-200 rounded-lg pointer-events-none"
@@ -645,229 +565,7 @@ const orderPhysicalCard = async () => {
         </div>
 
         <!-- Fulfill Step -->
-        <div v-if="currentStep === 'fulfill'">
-          <h3 class="text-2xl font-bold text-gray-900 mb-6">
-            How would you like to send your card?
-          </h3>
-          <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
-            <!-- E-Card Option -->
-            <div
-              class="border-2 border-gray-200 rounded-lg p-6 hover:border-blue-400 transition-colors cursor-pointer"
-              :class="
-                selectedOption === 'ecard' ? 'border-blue-500 bg-blue-50' : ''
-              "
-              @click="selectedOption = 'ecard'"
-            >
-              <div class="text-center">
-                <Icon
-                  name="i-heroicons-envelope"
-                  class="mx-auto h-12 w-12 text-blue-600 mb-4"
-                />
-                <h4 class="text-lg font-bold text-gray-900 mb-2">
-                  Send E-Card
-                </h4>
-                <p class="text-gray-600 mb-4">Send instantly via email</p>
-                <div
-                  class="bg-green-100 text-green-800 text-sm font-medium px-3 py-1 rounded-full inline-block"
-                >
-                  FREE
-                </div>
-              </div>
-            </div>
-
-            <!-- Physical Card Option -->
-            <div
-              class="border-2 border-gray-200 rounded-lg p-6 hover:border-purple-400 transition-colors cursor-pointer"
-              :class="
-                selectedOption === 'physical'
-                  ? 'border-purple-500 bg-purple-50'
-                  : ''
-              "
-              @click="selectedOption = 'physical'"
-            >
-              <div class="text-center">
-                <Icon
-                  name="i-heroicons-gift"
-                  class="mx-auto h-12 w-12 text-purple-600 mb-4"
-                />
-                <h4 class="text-lg font-bold text-gray-900 mb-2">
-                  Physical Card
-                </h4>
-                <p class="text-gray-600 mb-4">Premium printed & shipped</p>
-                <div
-                  class="bg-purple-100 text-purple-800 text-sm font-medium px-3 py-1 rounded-full inline-block"
-                >
-                  £4.99
-                </div>
-              </div>
-            </div>
-          </div>
-
-          <!-- E-Card Form -->
-          <div v-if="selectedOption === 'ecard'" class="mt-8 space-y-4">
-            <UFormField label="Recipient Email">
-              <UInput
-                v-model="ecardData.email"
-                type="email"
-                placeholder="recipient@example.com"
-              />
-            </UFormField>
-            <UFormField label="Personal Message">
-              <UTextarea
-                v-model="ecardData.message"
-                placeholder="Add a personal message..."
-                :rows="3"
-              />
-            </UFormField>
-            <UButton @click="sendEcard" size="lg" class="w-full">
-              <Icon name="i-heroicons-paper-airplane" class="mr-2" />
-              Send E-Card
-            </UButton>
-          </div>
-
-          <!-- Physical Card Form -->
-          <div v-if="selectedOption === 'physical'" class="mt-8 space-y-6">
-            <!-- Country and Currency Selection -->
-            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
-              <UFormField label="Shipping Country" required>
-                <USelect
-                  v-model="physicalData.country"
-                  :items="countries"
-                  placeholder="Select country"
-                  @change="fetchQuotes"
-                />
-              </UFormField>
-              <UFormField label="Currency" required>
-                <USelect
-                  v-model="physicalData.currency"
-                  :items="currencies"
-                  @change="fetchQuotes"
-                />
-              </UFormField>
-            </div>
-
-            <!-- Loading State -->
-            <div v-if="physicalData.isLoadingQuotes" class="text-center py-8">
-              <Icon
-                name="i-heroicons-arrow-path"
-                class="mx-auto h-8 w-8 text-blue-600 animate-spin mb-2"
-              />
-              <p class="text-gray-600">Loading shipping options...</p>
-            </div>
-
-            <!-- Shipping Options -->
-            <div v-else-if="physicalData.quotes.length > 0" class="space-y-4">
-              <UFormField label="Select Shipping Method" required>
-                <div class="space-y-3">
-                  <div
-                    v-for="quote in physicalData.quotes"
-                    :key="quote.shippingMethod"
-                    class="border-2 border-gray-200 rounded-lg p-4 cursor-pointer hover:border-purple-300 transition-colors"
-                    :class="
-                      physicalData.selectedShippingMethod ===
-                      quote.shippingMethod
-                        ? 'border-purple-500 bg-purple-50'
-                        : ''
-                    "
-                    @click="
-                      physicalData.selectedShippingMethod = quote.shippingMethod
-                    "
-                  >
-                    <div class="flex items-center justify-between">
-                      <div class="flex items-center space-x-3">
-                        <input
-                          type="radio"
-                          :value="quote.shippingMethod"
-                          v-model="physicalData.selectedShippingMethod"
-                          class="text-purple-600"
-                        />
-                        <div>
-                          <p class="font-medium text-gray-900 capitalize">
-                            {{ quote.shippingMethod }}
-                          </p>
-                          <p class="text-sm text-gray-600">Card + Shipping</p>
-                        </div>
-                      </div>
-                      <div class="text-right">
-                        <p class="font-bold text-lg text-purple-600">
-                          {{
-                            formatCurrency(quote.cost.total, quote.currencyCode)
-                          }}
-                        </p>
-                        <p class="text-xs text-gray-500">
-                          Card:
-                          {{
-                            formatCurrency(quote.cost.card, quote.currencyCode)
-                          }}
-                          + Shipping:
-                          {{
-                            formatCurrency(
-                              quote.cost.shipping,
-                              quote.currencyCode
-                            )
-                          }}
-                        </p>
-                      </div>
-                    </div>
-                  </div>
-                </div>
-              </UFormField>
-            </div>
-
-            <!-- No quotes message -->
-            <div
-              v-else-if="
-                physicalData.country &&
-                physicalData.currency &&
-                !physicalData.isLoadingQuotes
-              "
-              class="text-center py-8"
-            >
-              <Icon
-                name="i-heroicons-exclamation-triangle"
-                class="mx-auto h-8 w-8 text-yellow-500 mb-2"
-              />
-              <p class="text-gray-600">
-                No shipping options available for the selected country.
-              </p>
-            </div>
-
-            <!-- Order Button -->
-            <UButton
-              @click="orderPhysicalCard"
-              size="lg"
-              class="w-full"
-              :disabled="!isPhysicalFormValid"
-            >
-              <Icon name="i-heroicons-credit-card" class="mr-2" />
-              Proceed to Checkout
-              <template
-                v-if="
-                  physicalData.selectedShippingMethod &&
-                  physicalData.quotes.length > 0
-                "
-              >
-                -
-                {{
-                  formatCurrency(
-                    physicalData.quotes.find(
-                      (q) =>
-                        q.shippingMethod === physicalData.selectedShippingMethod
-                    )?.cost.total || 0,
-                    physicalData.currency
-                  )
-                }}
-              </template>
-            </UButton>
-          </div>
-
-          <div class="flex justify-center mt-8">
-            <UButton variant="outline" @click="prevStep">
-              <Icon name="i-heroicons-arrow-left" class="mr-2" />
-              Back to Card
-            </UButton>
-          </div>
-        </div>
+        <div v-if="currentStep === 'fulfill'"><FulfillStep /></div>
       </div>
     </div>
   </div>
