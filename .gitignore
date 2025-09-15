@@ -4,6 +4,7 @@ data
 .kiro
 repomix-output.xml
 *.db
+.firebase
 
 # bmad
 .bmad-core
