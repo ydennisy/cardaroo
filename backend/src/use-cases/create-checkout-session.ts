@@ -2,6 +2,7 @@ import Stripe from 'stripe';
 import { getLogger } from '../logger.js';
 import { config } from '../config.js';
 import type { Storage } from './ports/storage.js';
+import type { OrdersRepository } from '../repositories/orders-repository.js';
 
 type CurrencyCode = 'GBP' | 'USD' | 'EUR';
 type ShippingMethod =
@@ -32,10 +33,12 @@ const log = getLogger('create-checkout-session');
 class CreateCheckoutSessionUseCase {
   private stripe: Stripe;
   private storage: Storage;
+  private ordersRepo?: OrdersRepository;
 
-  constructor(storage: Storage) {
+  constructor(storage: Storage, ordersRepo?: OrdersRepository) {
     this.stripe = new Stripe(config.STRIPE_SECRET_KEY);
     this.storage = storage;
+    this.ordersRepo = ordersRepo;
   }
 
   async execute(
@@ -71,12 +74,7 @@ class CreateCheckoutSessionUseCase {
           currencyCode: input.currencyCode,
           imageId: input.cardImageId,
         },
-        shipping_address_collection: {
-          allowed_countries: [
-            input.destinationCountryCode.toUpperCase() as Stripe.Checkout.SessionCreateParams.ShippingAddressCollection.AllowedCountry,
-          ],
-        },
-      });
+     });
 
       if (!session.url) {
         throw new Error('Failed to create checkout session URL');
@@ -94,6 +92,65 @@ class CreateCheckoutSessionUseCase {
       }
 
       throw new Error('Failed to create checkout session');
+    }
+  }
+
+  // New API: create checkout session from an existing order
+  async executeForOrder(orderId: string): Promise<CreateCheckoutSessionResponse> {
+    if (!this.ordersRepo) {
+      throw new Error('orders repository not configured');
+    }
+
+    const order = await this.ordersRepo.findById(orderId);
+    if (!order) {
+      throw new Error('order not found');
+    }
+
+    const { url } = await this.storage.loadUpscaledImage(order.cardId);
+
+    try {
+      const session = await this.stripe.checkout.sessions.create({
+        payment_method_types: ['card'],
+        line_items: [
+          {
+            price_data: {
+              currency: order.currencyCode.toLowerCase() as Stripe.Checkout.SessionCreateParams.LineItem.PriceData.Currency,
+              product_data: {
+                name: 'Greeting Card + Shipping',
+                description: `Custom greeting card with shipping: ${this.getShippingMethodDisplayName(
+                  order.shippingMethod as ShippingMethod
+                )}`,
+                images: [url],
+              },
+              unit_amount: order.totalCostCents,
+            },
+            quantity: 1,
+          },
+        ],
+        mode: 'payment',
+        success_url: `${config.FRONTEND_URL}/success?session_id={CHECKOUT_SESSION_ID}`,
+        cancel_url: `${config.FRONTEND_URL}/cancel`,
+        metadata: {
+          orderId: order.id,
+          cardId: order.cardId,
+          shippingMethod: order.shippingMethod,
+          currencyCode: order.currencyCode,
+          destinationCountryCode: order.destinationCountryCode,
+        },
+        // we already collected the recipient address in our UI
+        // do not collect shipping in Stripe to avoid confusion
+      });
+
+      if (!session.url) {
+        throw new Error('failed to create checkout session url');
+      }
+
+      await this.ordersRepo.setStripeSession(order.id, session.id);
+
+      return { checkoutUrl: session.url, sessionId: session.id };
+    } catch (err) {
+      log.error(err, 'failed to create checkout session for order');
+      throw new Error('failed to create checkout session');
     }
   }
 

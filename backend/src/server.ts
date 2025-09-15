@@ -12,6 +12,8 @@ import {
   handleCheckoutWebhooks,
   getProductDetailsUseCase,
   getImageUseCase,
+  createOrderDraftUseCase,
+  ordersRepository,
 } from './use-cases/index.js';
 
 const app = new Hono();
@@ -60,6 +62,33 @@ const createCheckoutSessionSchema = z.object({
   cardImageId: z.string(),
 });
 
+const createOrderSchema = z.object({
+  cardId: z.string().min(1),
+  shippingMethod: z.enum([
+    'budget',
+    'standard',
+    'standardplus',
+    'express',
+    'overnight',
+  ]),
+  destinationCountryCode: z.string().min(2).max(2),
+  currencyCode: z.enum(['GBP', 'USD', 'EUR']),
+  cardCost: z.number().positive(),
+  shippingCost: z.number().nonnegative(),
+  taxCost: z.number().nonnegative(),
+  totalCost: z.number().positive(),
+  recipient: z.object({
+    firstName: z.string().min(1),
+    lastName: z.string().min(1),
+    addressLine1: z.string().min(1),
+    addressLine2: z.string().optional(),
+    city: z.string().min(1),
+    stateProvince: z.string().optional(),
+    postalCode: z.string().min(1),
+    countryCode: z.string().min(2).max(2),
+  }),
+});
+
 app.use(cors());
 
 app.post('/generate-card', async (c) => {
@@ -96,20 +125,76 @@ app.get('/get-quote', async (c) => {
   }
 });
 
-app.post('/create-checkout-session', async (c) => {
+// Orders API
+app.post('/orders', async (c) => {
   const body = await c.req.json();
-  const parsed = createCheckoutSessionSchema.safeParse(body);
+  const parsed = createOrderSchema.safeParse(body);
   if (!parsed.success) {
     log.error(parsed.error);
     return c.json('Invalid payload', 400);
   }
 
   try {
-    const result = await createCheckoutSessionUseCase.execute(parsed.data);
+    const p = parsed.data;
+    const result = await createOrderDraftUseCase.execute({
+      cardId: p.cardId,
+      shippingMethod: p.shippingMethod,
+      destinationCountryCode: p.destinationCountryCode,
+      currencyCode: p.currencyCode,
+      cardCost: p.cardCost,
+      shippingCost: p.shippingCost,
+      taxCost: p.taxCost,
+      totalCost: p.totalCost,
+      recipient: {
+        firstName: p.recipient.firstName,
+        lastName: p.recipient.lastName,
+        addressLine1: p.recipient.addressLine1,
+        addressLine2: p.recipient.addressLine2 ?? null,
+        city: p.recipient.city,
+        stateOrCounty: p.recipient.stateProvince ?? null,
+        postalCode: p.recipient.postalCode,
+        countryCode: p.recipient.countryCode,
+      },
+    });
+    return c.json({ order: result });
+  } catch (err) {
+    log.error(err);
+    return c.json({ error: 'failed to create order' }, 500);
+  }
+});
+
+app.post('/orders/:id/checkout', async (c) => {
+  const id = c.req.param('id');
+  const parsed = z.object({ id: z.string().min(1) }).safeParse({ id });
+  if (!parsed.success) {
+    log.error(parsed.error);
+    return c.json('Invalid order id', 400);
+  }
+  try {
+    const result = await createCheckoutSessionUseCase.executeForOrder(
+      parsed.data.id
+    );
     return c.json({ result });
   } catch (err) {
     log.error(err);
     return c.json({ error: 'failed to create checkout session' }, 500);
+  }
+});
+
+app.get('/orders/:id', async (c) => {
+  const id = c.req.param('id');
+  const parsed = z.object({ id: z.string().min(1) }).safeParse({ id });
+  if (!parsed.success) {
+    log.error(parsed.error);
+    return c.json('Invalid order id', 400);
+  }
+  try {
+    const order = await ordersRepository.findById(parsed.data.id);
+    if (!order) return c.json({ error: 'order not found' }, 404);
+    return c.json({ order });
+  } catch (err) {
+    log.error(err);
+    return c.json({ error: 'failed to get order' }, 500);
   }
 });
 

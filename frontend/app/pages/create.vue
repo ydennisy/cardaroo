@@ -72,7 +72,6 @@ interface ShippingAddress {
   stateProvince: string;
   postalCode: string;
   country: string;
-  phone?: string;
 }
 
 interface CheckoutData {

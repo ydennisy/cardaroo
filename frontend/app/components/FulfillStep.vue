@@ -41,7 +41,6 @@ interface ShippingAddress {
   stateProvince: string;
   postalCode: string;
   country: string;
-  phone?: string;
 }
 
 interface EcardData {
@@ -116,7 +115,6 @@ const shippingAddress = ref<ShippingAddress>({
   stateProvince: '',
   postalCode: '',
   country: 'GB',
-  phone: '',
 });
 
 const sendToSelf = ref(false);

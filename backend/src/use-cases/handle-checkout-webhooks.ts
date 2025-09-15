@@ -2,16 +2,26 @@ import Stripe from 'stripe';
 import { getLogger } from '../logger.js';
 import { config } from '../config.js';
 import { CreateOrderUseCase, type ShippingMethod } from './create-order.js';
+import type { OrdersRepository } from '../repositories/orders-repository.js';
+import type { WebhookEventsRepository } from '../repositories/webhook-events-repository.js';
 
 const log = getLogger('handle-stripe-webhooks');
 
 class HandleCheckoutWebhooks {
   private stripe: Stripe;
   private createOrderUseCase: CreateOrderUseCase;
+  private ordersRepo: OrdersRepository;
+  private eventsRepo: WebhookEventsRepository;
 
-  constructor(createOrderUseCase: CreateOrderUseCase) {
+  constructor(
+    createOrderUseCase: CreateOrderUseCase,
+    ordersRepo: OrdersRepository,
+    eventsRepo: WebhookEventsRepository
+  ) {
     this.stripe = new Stripe(config.STRIPE_SECRET_KEY);
     this.createOrderUseCase = createOrderUseCase;
+    this.ordersRepo = ordersRepo;
+    this.eventsRepo = eventsRepo;
   }
 
   async execute(input: { payload: string; signature: string }) {
@@ -28,6 +38,13 @@ class HandleCheckoutWebhooks {
       return;
     }
 
+    // ensure idempotency
+    const alreadyProcessed = await this.eventsRepo.isProcessed(event.id);
+    if (alreadyProcessed) {
+      log.info('webhook event already processed');
+      return;
+    }
+
     if (
       event.type === 'checkout.session.completed' ||
       event.type === 'checkout.session.async_payment_succeeded'
@@ -39,42 +56,66 @@ class HandleCheckoutWebhooks {
       }
 
       const session = obj;
-      const customer = session.customer_details;
+      const orderIdFromMeta = session.metadata?.['orderId'];
 
-      if (!customer || !customer.address) {
-        log.error('missing customer details');
-        return;
+      let orderId = orderIdFromMeta;
+      if (!orderId) {
+        // fallback: try to find by stripe session id
+        const existing = await this.ordersRepo.findByStripeSessionId(session.id);
+        if (existing) orderId = existing.id;
       }
-
-      const recipient = {
-        name: customer.name ?? 'unknown',
-        address: {
-          line1: customer.address.line1 ?? '',
-          line2: customer.address.line2 ?? null,
-          postalOrZipCode: customer.address.postal_code ?? '',
-          countryCode: customer.address.country ?? 'US',
-          townOrCity: customer.address.city ?? '',
-          stateOrCounty: customer.address.state ?? null,
-        },
-      };
-
-      const metadataMethod = session.metadata?.['shippingMethod'] ?? 'standard';
-      const shippingMethod: ShippingMethod =
-        this.parseShippingMethod(metadataMethod);
-      const imageId = session.metadata?.['imageId'];
-      if (!imageId) {
-        log.error('missing image id');
+      if (!orderId) {
+        log.error('missing order id on stripe session');
+        await this.eventsRepo.markProcessed(event.id, event.type);
         return;
       }
 
       try {
-        await this.createOrderUseCase.execute({
+        // mark as paid
+        const paymentIntentId =
+          typeof session.payment_intent === 'string'
+            ? session.payment_intent
+            : session.payment_intent?.id;
+        if (paymentIntentId) {
+          await this.ordersRepo.markPaid(orderId, paymentIntentId);
+        }
+
+        const order = await this.ordersRepo.findById(orderId);
+        if (!order) {
+          log.error('order not found when handling webhook');
+          await this.eventsRepo.markProcessed(event.id, event.type);
+          return;
+        }
+
+        const recipient = {
+          name: `${order.recipientFirstName ?? ''} ${order.recipientLastName ?? ''}`.trim() || 'unknown',
+          address: {
+            line1: order.recipientAddressLine1 ?? '',
+            line2: order.recipientAddressLine2 ?? null,
+            postalOrZipCode: order.recipientPostalCode ?? '',
+            countryCode: order.recipientCountryCode ?? 'US',
+            townOrCity: order.recipientCity ?? '',
+            stateOrCounty: order.recipientStateOrCounty ?? null,
+          },
+        };
+
+        const shippingMethod: ShippingMethod = this.parseShippingMethod(
+          order.shippingMethod
+        );
+
+        const prodigi = await this.createOrderUseCase.execute({
           shippingMethod,
           recipient,
-          imageId,
+          imageId: order.cardId, // uses upscaled image of the card
         });
+
+        const prodigiOrderId = (prodigi as any)?.id ?? 'unknown';
+        await this.ordersRepo.setFulfillment(order.id, prodigiOrderId, 'submitted');
       } catch (err) {
         log.error(err, 'failed to create order');
+        await this.ordersRepo.setFulfillmentFailed(orderId);
+      } finally {
+        await this.eventsRepo.markProcessed(event.id, event.type);
       }
     }
   }
