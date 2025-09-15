@@ -10,12 +10,24 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+          cache: 'pnpm'
+          cache-dependency-path: backend/pnpm-lock.yaml
+
+      - name: enable corepack
+        run: corepack enable
+
       - uses: google-github-actions/auth@v2
         with:
           credentials_json: ${{ secrets.FIREBASE_SERVICE_ACCOUNT_KG1_PROD_405611 }}
+
       - uses: google-github-actions/setup-gcloud@v2
         with:
           project_id: kg1-prod-405611
+
       - run: make gcloud-deploy
         working-directory: backend
         env:
