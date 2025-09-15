@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { apiUrl } from '~/composables/useApi';
 interface CardData {
   description: string;
   occasion: string;
@@ -45,7 +46,7 @@ const generateCard = async () => {
     formData.append('artStyle', props.cardData.artStyle);
     formData.append('customStyle', props.cardData.customStyle);
 
-    const response = await fetch('http://localhost:5555/generate-card', {
+    const response = await fetch(apiUrl('/generate-card'), {
       method: 'POST',
       body: formData,
     });
@@ -144,4 +145,3 @@ const handleNext = () => {
     </div>
   </div>
 </template>
-

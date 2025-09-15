@@ -138,7 +138,7 @@ async function handleCheckout(payload: CheckoutData) {
   const { quote, shippingAddress, shippingMethod } = payload;
   try {
     // 1) create draft order
-    const orderRes = await fetch('http://localhost:5555/orders', {
+    const orderRes = await fetch(apiUrl('/orders'), {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({
@@ -166,10 +166,9 @@ async function handleCheckout(payload: CheckoutData) {
     if (!order?.id) throw new Error('failed to create order');
 
     // 2) create checkout session for the order
-    const checkoutRes = await fetch(
-      `http://localhost:5555/orders/${order.id}/checkout`,
-      { method: 'POST' }
-    );
+    const checkoutRes = await fetch(apiUrl(`/orders/${order.id}/checkout`), {
+      method: 'POST',
+    });
     const { result } = (await checkoutRes.json()) as {
       result?: { checkoutUrl: string };
     };
@@ -185,6 +184,7 @@ async function handleCheckout(payload: CheckoutData) {
 watch(currentStep, (newStep) => {
   router.push({ query: { ...route.query, step: newStep } });
 });
+import { apiUrl } from '~/composables/useApi';
 </script>
 
 <template>

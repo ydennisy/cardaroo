@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { apiUrl } from '~/composables/useApi';
 const imageOptions = [
   {
     label: 'Sample 1',
@@ -83,7 +84,7 @@ const generateCard = async () => {
   formData.append('artStyle', cardData.artStyle);
   formData.append('customStyle', cardData.customStyle);
   try {
-    const response = await fetch('http://localhost:5555/generate-card', {
+    const response = await fetch(apiUrl('/generate-card'), {
       method: 'POST',
       body: formData,
     });

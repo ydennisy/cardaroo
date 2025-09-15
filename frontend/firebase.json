@@ -1,6 +1,12 @@
 {
   "hosting": {
     "public": ".output/public",
-    "ignore": ["firebase.json", "**/.*", "**/node_modules/**"]
+    "ignore": ["firebase.json", "**/.*", "**/node_modules/**"],
+    "rewrites": [
+      {
+        "source": "/api/**",
+        "run": { "serviceId": "gcards-backend", "region": "europe-west1" }
+      }
+    ]
   }
 }

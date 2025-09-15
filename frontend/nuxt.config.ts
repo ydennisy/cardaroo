@@ -2,6 +2,12 @@ export default defineNuxtConfig({
   compatibilityDate: '2025-07-15',
   devtools: { enabled: true },
   ssr: true,
+  runtimeConfig: {
+    public: {
+      // Set via env: NUXT_PUBLIC_API_BASE
+      apiBase: '',
+    },
+  },
   routeRules: {
     '/**': { prerender: true },
   },

@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { apiUrl } from '~/composables/useApi';
 import type { FormSubmitEvent, FormError } from '@nuxt/ui';
 
 interface Props {
@@ -172,7 +173,9 @@ const fetchQuotes = async () => {
 
   try {
     const response = await fetch(
-      `http://localhost:5555/get-quote?destinationCountryCode=${physicalData.value.country}&currencyCode=${physicalData.value.currency}`
+      apiUrl(
+        `/get-quote?destinationCountryCode=${physicalData.value.country}&currencyCode=${physicalData.value.currency}`
+      )
     );
     const data = await response.json();
     if (!Array.isArray(data.quotes) || !data.quotes.every(isQuoteResponse)) {
