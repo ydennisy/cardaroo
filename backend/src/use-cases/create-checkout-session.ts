@@ -14,24 +14,16 @@ const log = getLogger('create-checkout-session');
 class CreateCheckoutSessionUseCase {
   private stripe: Stripe;
   private storage: Storage;
-  private ordersRepo: OrdersRepository | undefined;
+  private ordersRepository: OrdersRepository;
 
-  constructor(storage: Storage, ordersRepo?: OrdersRepository) {
+  constructor(storage: Storage, ordersRepository: OrdersRepository) {
     this.stripe = new Stripe(config.STRIPE_SECRET_KEY);
     this.storage = storage;
-    this.ordersRepo = ordersRepo;
+    this.ordersRepository = ordersRepository;
   }
 
-  // New API: create checkout session from an existing order
-  async executeForOrder(
-    orderId: string
-  ): Promise<CreateCheckoutSessionResponse> {
-    const repo = this.ordersRepo;
-    if (!repo) {
-      throw new Error('orders repository not configured');
-    }
-
-    const order = await repo.findById(orderId);
+  async execute(orderId: string): Promise<CreateCheckoutSessionResponse> {
+    const order = await this.ordersRepository.findById(orderId);
     if (!order) {
       throw new Error('order not found');
     }
@@ -65,15 +57,13 @@ class CreateCheckoutSessionUseCase {
           currencyCode: order.currencyCode,
           destinationCountryCode: order.destinationCountryCode,
         },
-        // we already collected the recipient address in our UI
-        // do not collect shipping in Stripe to avoid confusion
       });
 
       if (!session.url) {
         throw new Error('failed to create checkout session url');
       }
 
-      await repo.setStripeSession(order.id, session.id);
+      await this.ordersRepository.setStripeSession(order.id, session.id);
 
       return { checkoutUrl: session.url, sessionId: session.id };
     } catch (err) {

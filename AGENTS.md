@@ -26,6 +26,9 @@ and must be adhered to at all times.
 - do not delete comments, unless you have completed a `TODO` or `FIXME`
 - always try and be consistent with naming patterns which exist in the codebase,
   if a name no longer makes sense refactor and update it everywhere
+- do not leave comments to specify what was removed
+- do not add comments for obvious things, use comments to explain complex logic,
+  architecture choices, business logic
 
 ### Commits
 

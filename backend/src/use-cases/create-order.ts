@@ -21,6 +21,15 @@ type CreateOrderInput = {
   imageId: string;
 };
 
+type ProdigiOrder = {
+  outcome: string;
+  order: {
+    id: string;
+  };
+};
+
+type CreateOrderOutput = { id: string };
+
 class CreateOrderUseCase {
   private storage: Storage;
 
@@ -28,7 +37,7 @@ class CreateOrderUseCase {
     this.storage = storage;
   }
 
-  async execute(input: CreateOrderInput) {
+  async execute(input: CreateOrderInput): Promise<CreateOrderOutput> {
     const { url } = await this.storage.loadUpscaledImage(input.imageId);
     const payload = {
       merchantReference: `order-${Date.now()}`,
@@ -52,24 +61,22 @@ class CreateOrderUseCase {
 
     try {
       log.info('creating prodigi order');
-      const response = await fetch(
-        'https://api.sandbox.prodigi.com/v4.0/Orders',
-        {
-          method: 'POST',
-          headers: {
-            'X-API-Key': config.PRODIGI_API_KEY,
-            'Content-Type': 'application/json',
-          },
-          body: JSON.stringify(payload),
-        }
-      );
+      const response = await fetch(`${config.PRODIGI_API_URL}/Orders`, {
+        method: 'POST',
+        headers: {
+          'X-API-Key': config.PRODIGI_API_KEY,
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify(payload),
+      });
 
       if (!response.ok) {
-        throw new Error(`HTTP error! status: ${response.status}`);
+        throw new Error(`prodigi API error status: ${response.status}`);
       }
 
-      log.info('prodigi order created');
-      return response.json();
+      const order = (await response.json()) as ProdigiOrder;
+      log.info(order, 'prodigi order created');
+      return { id: order.order.id };
     } catch (err) {
       log.error(err, 'failed to create prodigi order');
       throw new Error('failed to create prodigi order');

@@ -9,7 +9,7 @@ import {
   generateCardUseCase,
   getQuoteUseCase,
   createCheckoutSessionUseCase,
-  handleCheckoutWebhooks,
+  handleStripeWebhooks,
   getProductDetailsUseCase,
   getImageUseCase,
   createOrderDraftUseCase,
@@ -44,8 +44,6 @@ const getImageParamsSchema = z.object({
   id: z.string().min(1),
   stage: z.enum(['original', 'generated', 'upscaled']),
 });
-
-// legacy checkout schema removed; the new flow uses orders endpoints
 
 const createOrderSchema = z.object({
   cardId: z.string().min(1),
@@ -156,9 +154,7 @@ app.post('/orders/:id/checkout', async (c) => {
     return c.json('Invalid order id', 400);
   }
   try {
-    const result = await createCheckoutSessionUseCase.executeForOrder(
-      parsed.data.id
-    );
+    const result = await createCheckoutSessionUseCase.execute(parsed.data.id);
     return c.json({ result });
   } catch (err) {
     log.error(err);
@@ -224,7 +220,7 @@ app.get('/products/:sku', async (c) => {
   }
 });
 
-app.post('/checkout/webhooks', async (c) => {
+app.post('/webhooks/stripe', async (c) => {
   // Stripe requires an unparsed string to verify the signature
   const payload = await c.req.text();
   const signature = c.req.header('stripe-signature');
@@ -234,7 +230,7 @@ app.post('/checkout/webhooks', async (c) => {
   }
 
   try {
-    await handleCheckoutWebhooks.execute({ payload, signature });
+    await handleStripeWebhooks.execute({ payload, signature });
     return c.json(undefined, 200);
   } catch (err) {
     log.error(err);

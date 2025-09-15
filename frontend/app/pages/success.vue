@@ -1,9 +1,6 @@
 <script setup lang="ts">
 const route = useRoute();
 const sessionId = route.query.session_id as string;
-
-// We need to fetch order details using the session_id
-// For now, we'll show a simple success message
 </script>
 
 <template>
@@ -25,7 +22,7 @@ const sessionId = route.query.session_id as string;
         </h1>
 
         <p class="text-lg text-gray-600 mb-6">
-          Thank you for your order! Your personalized AI greeting card is being
+          Thank you for your order! Your personalized greeting card is being
           processed.
         </p>
 

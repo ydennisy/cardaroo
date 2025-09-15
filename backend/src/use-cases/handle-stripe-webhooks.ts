@@ -8,7 +8,7 @@ import type { WebhookEventsRepository } from '../repositories/webhook-events-rep
 
 const log = getLogger('handle-stripe-webhooks');
 
-class HandleCheckoutWebhooks {
+class HandleStripeWebhooks {
   private stripe: Stripe;
   private createOrderUseCase: CreateOrderUseCase;
   private ordersRepo: OrdersRepository;
@@ -69,7 +69,11 @@ class HandleCheckoutWebhooks {
       }
       if (!orderId) {
         log.error('missing order id on stripe session');
-        await this.eventsRepo.markProcessed(event.id, event.type);
+        await this.eventsRepo.markProcessed(
+          event.id,
+          event.type,
+          JSON.stringify(event)
+        );
         return;
       }
 
@@ -86,7 +90,11 @@ class HandleCheckoutWebhooks {
         const order = await this.ordersRepo.findById(orderId);
         if (!order) {
           log.error('order not found when handling webhook');
-          await this.eventsRepo.markProcessed(event.id, event.type);
+          await this.eventsRepo.markProcessed(
+            event.id,
+            event.type,
+            JSON.stringify(event)
+          );
           return;
         }
 
@@ -113,8 +121,7 @@ class HandleCheckoutWebhooks {
           imageId: order.cardId, // uses upscaled image of the card
         });
 
-        const prodigiOrderId =
-          (prodigi as { id?: string } | undefined)?.id ?? 'unknown';
+        const prodigiOrderId = prodigi.id;
         await this.ordersRepo.setFulfillment(
           order.id,
           prodigiOrderId,
@@ -124,7 +131,11 @@ class HandleCheckoutWebhooks {
         log.error(err, 'failed to create order');
         await this.ordersRepo.setFulfillmentFailed(orderId);
       } finally {
-        await this.eventsRepo.markProcessed(event.id, event.type);
+        await this.eventsRepo.markProcessed(
+          event.id,
+          event.type,
+          JSON.stringify(event)
+        );
       }
     }
   }
@@ -137,8 +148,6 @@ class HandleCheckoutWebhooks {
       (obj as { object?: string }).object === 'checkout.session'
     );
   }
-
-  // no-op: shipping method validated via db enum
 }
 
-export { HandleCheckoutWebhooks };
+export { HandleStripeWebhooks };

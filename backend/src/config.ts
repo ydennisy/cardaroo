@@ -25,6 +25,7 @@ const ConfigSchema = z.object({
   GOOGLE_CLOUD_STORAGE_BUCKET: z.string(),
   REPLICATE_API_KEY: z.string(),
   PRODIGI_API_KEY: z.string(),
+  PRODIGI_API_URL: z.string(),
   STRIPE_SECRET_KEY: z.string(),
   STRIPE_WEBHOOK_SECRET: z.string(),
 });
