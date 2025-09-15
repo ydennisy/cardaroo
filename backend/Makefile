@@ -2,6 +2,25 @@
 IMAGE_NAME := gcards-backend
 CONTAINER_NAME := gcards-backend-container
 
+# Environment variables forwarded during Cloud Run deploys
+GCLOUD_ENV_VARS = \
+	NODE_ENV=$$NODE_ENV,\
+	PORT=$$PORT,\
+	LOG_LEVEL=$$LOG_LEVEL,\
+	LOG_PRETTY=$$LOG_PRETTY,\
+	FRONTEND_URL=$$FRONTEND_URL,\
+	DATABASE_URL=$$DATABASE_URL,\
+	DATABASE_TOKEN=$$DATABASE_TOKEN,\
+	USE_MOCK_AI=$$USE_MOCK_AI,\
+	USE_GCLOUD_STORAGE=$$USE_GCLOUD_STORAGE,\
+	GOOGLE_CLOUD_PROJECT=$$GOOGLE_CLOUD_PROJECT,\
+	GOOGLE_CLOUD_LOCATION=$$GOOGLE_CLOUD_LOCATION,\
+	GOOGLE_CLOUD_STORAGE_BUCKET=$$GOOGLE_CLOUD_STORAGE_BUCKET,\
+	PRODIGI_API_KEY=$$PRODIGI_API_KEY,\
+	PRODIGI_API_URL=$$PRODIGI_API_URL,\
+	STRIPE_SECRET_KEY=$$STRIPE_SECRET_KEY,\
+	STRIPE_WEBHOOK_SECRET=$$STRIPE_WEBHOOK_SECRET
+
 # Build the Docker image
 build:
 	docker build -t $(IMAGE_NAME) .
@@ -19,12 +38,12 @@ run:
 		-e USE_GCLOUD_STORAGE=false \
 		-e GOOGLE_CLOUD_PROJECT=test \
 		-e GOOGLE_CLOUD_LOCATION=test \
-        -e GOOGLE_CLOUD_STORAGE_BUCKET=test \
-        -e PRODIGI_API_KEY=test \
-        -e PRODIGI_API_URL=test \
-        -e STRIPE_SECRET_KEY=test \
-        -e STRIPE_WEBHOOK_SECRET=test \
-        $(IMAGE_NAME)
+		-e GOOGLE_CLOUD_STORAGE_BUCKET=test \
+		-e PRODIGI_API_KEY=test \
+		-e PRODIGI_API_URL=test \
+		-e STRIPE_SECRET_KEY=test \
+		-e STRIPE_WEBHOOK_SECRET=test \
+		$(IMAGE_NAME)
 
 # Test the health endpoint
 test:
@@ -56,13 +75,13 @@ status:
 
 # Deploy to Cloud Run
 gcloud-deploy:
-       gcloud run deploy gcards-backend \
-       --source . \
-       --region europe-west1 \
-       --allow-unauthenticated \
-       --min-instances 0 --max-instances 1 \
-       --cpu 1 --memory 256Mi \
-       --set-env-vars NODE_ENV=$$NODE_ENV,PORT=$$PORT,LOG_LEVEL=$$LOG_LEVEL,LOG_PRETTY=$$LOG_PRETTY,FRONTEND_URL=$$FRONTEND_URL,DATABASE_URL=$$DATABASE_URL,DATABASE_TOKEN=$$DATABASE_TOKEN,USE_MOCK_AI=$$USE_MOCK_AI,USE_GCLOUD_STORAGE=$$USE_GCLOUD_STORAGE,GOOGLE_CLOUD_PROJECT=$$GOOGLE_CLOUD_PROJECT,GOOGLE_CLOUD_LOCATION=$$GOOGLE_CLOUD_LOCATION,GOOGLE_CLOUD_STORAGE_BUCKET=$$GOOGLE_CLOUD_STORAGE_BUCKET,PRODIGI_API_KEY=$$PRODIGI_API_KEY,PRODIGI_API_URL=$$PRODIGI_API_URL,STRIPE_SECRET_KEY=$$STRIPE_SECRET_KEY,STRIPE_WEBHOOK_SECRET=$$STRIPE_WEBHOOK_SECRET \
-       --project $$GOOGLE_CLOUD_PROJECT
+	gcloud run deploy gcards-backend \
+		--source . \
+		--region europe-west1 \
+		--allow-unauthenticated \
+		--min-instances 0 --max-instances 1 \
+		--cpu 1 --memory 256Mi \
+		--set-env-vars $(GCLOUD_ENV_VARS) \
+		--project $$GOOGLE_CLOUD_PROJECT
 
 .PHONY: build run test stop clean all logs status gcloud-deploy
