@@ -30,15 +30,18 @@ const ConfigSchema = z
     PRODIGI_API_URL: z.string(),
     STRIPE_SECRET_KEY: z.string(),
     STRIPE_WEBHOOK_SECRET: z.string(),
+    RESEND_API_KEY: z.string(),
   })
   .superRefine((parsedConfig, ctx) => {
-    const requiresDatabaseToken = parsedConfig.DATABASE_URL.startsWith('libsql://');
+    const requiresDatabaseToken =
+      parsedConfig.DATABASE_URL.startsWith('libsql://');
 
     if (requiresDatabaseToken && !parsedConfig.DATABASE_TOKEN) {
       ctx.addIssue({
-        code: z.ZodIssueCode.custom,
+        code: 'custom',
         path: ['DATABASE_TOKEN'],
-        message: 'DATABASE_TOKEN is required when DATABASE_URL uses the libsql:// protocol',
+        message:
+          'DATABASE_TOKEN is required when DATABASE_URL uses the libsql:// protocol',
       });
     }
   });
