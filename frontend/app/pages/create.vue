@@ -9,6 +9,8 @@ type CurrencyCode = 'GBP' | 'USD' | 'EUR';
 type QuoteResponse = {
   shippingMethod: ShippingMethod;
   currencyCode: CurrencyCode;
+  supplier: string;
+  product: string;
   cost: {
     card: number;
     shipping: number;
@@ -115,6 +117,10 @@ function handleClear() {
 function handleGenerated(payload: { image: string | null; id: string | null }) {
   generatedCard.value = payload.image;
   generatedCardId.value = payload.id;
+}
+
+function handleCardDataUpdate(payload: CardData) {
+  cardData.value = payload;
 }
 
 function handleSendEcard(payload: EcardData) {

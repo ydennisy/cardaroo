@@ -25,6 +25,8 @@ type ShippingMethod =
 type QuoteResponse = {
   shippingMethod: ShippingMethod;
   currencyCode: CurrencyCode;
+  supplier: string;
+  product: string;
   cost: {
     card: number;
     shipping: number;
@@ -38,6 +40,8 @@ type ProdigiQuoteResponse = {
   issues: any;
   quotes: Array<{
     shipmentMethod: ShippingMethod;
+    supplier: string;
+    product: string;
     costSummary: {
       items: { amount: number; currency: CurrencyCode };
       shipping: { amount: number; currency: CurrencyCode };
@@ -85,16 +89,18 @@ class GetQuoteUseCase {
         }
 
         const PROFIT = 1.3;
+        const quoteDetails = quote.quotes[0];
         quotes.push({
           shippingMethod,
           // TODO check values and handle errors
           currencyCode: input.currencyCode,
+          supplier: quoteDetails?.supplier ?? '',
+          product: quoteDetails?.product ?? '',
           cost: {
-            card: Number(quote.quotes[0]?.costSummary.items.amount)! + PROFIT,
-            shipping: Number(quote.quotes[0]?.costSummary.shipping.amount)!,
-            tax: Number(quote.quotes[0]?.costSummary.totalTax.amount)!,
-            total:
-              Number(quote.quotes[0]?.costSummary.totalCost.amount)! + PROFIT,
+            card: Number(quoteDetails?.costSummary.items.amount)! + PROFIT,
+            shipping: Number(quoteDetails?.costSummary.shipping.amount)!,
+            tax: Number(quoteDetails?.costSummary.totalTax.amount)!,
+            total: Number(quoteDetails?.costSummary.totalCost.amount)! + PROFIT,
           },
         });
       } catch (err) {
