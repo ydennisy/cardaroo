@@ -24,7 +24,8 @@ jobs:
           LOG_LEVEL: info
           LOG_PRETTY: false
           FRONTEND_URL: https://kg1-prod-405611.web.app
-          DATABASE_URL: ${{ secrets.DATABASE_URL }}
+          DATABASE_URL: libsql://gcards-ydennisy.aws-eu-west-1.turso.io
+          DATABASE_TOKEN: ${{ secrets.DATABASE_TOKEN }}
           USE_MOCK_AI: false
           USE_GCLOUD_STORAGE: true
           GOOGLE_CLOUD_PROJECT: kg1-prod-405611
