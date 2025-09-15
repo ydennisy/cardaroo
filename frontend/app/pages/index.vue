@@ -35,12 +35,12 @@ const exampleCards = [
       <!-- Hero Section with Examples -->
       <div class="text-center mb-12">
         <h2 class="text-4xl font-bold text-gray-900 mb-4">
-          Create Personalized AI Cards in Seconds
+          Create Personalized Greetings Card in Seconds
         </h2>
         <p class="text-xl text-gray-600 mb-8 max-w-3xl mx-auto">
-          Upload your photo, describe your vision, and watch AI create the
-          perfect greeting card. Send as free e-card or order premium printed
-          cards.
+          Upload a photo, describe your vision, and watch AI create the perfect
+          greeting card. Send as free e-card or order premium printed cards to
+          be delivered to your special someone!
         </p>
 
         <!-- Example Cards Gallery -->

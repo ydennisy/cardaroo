@@ -8,7 +8,7 @@ test.describe('Homepage', () => {
 
     // Check that the page loads and has the main heading
     await expect(page.locator('h2')).toHaveText(
-      'Create Personalized AI Cards in Seconds'
+      'Create Personalized Cards in Seconds'
     );
 
     // Check for the description text
