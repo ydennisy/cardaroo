@@ -3,25 +3,7 @@ import { getLogger } from '../logger.js';
 import { config } from '../config.js';
 import type { Storage } from './ports/storage.js';
 import type { OrdersRepository } from '../repositories/orders-repository.js';
-
-type CurrencyCode = 'GBP' | 'USD' | 'EUR';
-type ShippingMethod =
-  | 'budget'
-  | 'standard'
-  | 'standardplus'
-  | 'express'
-  | 'overnight';
-
-type CreateCheckoutSessionInput = {
-  shippingMethod: ShippingMethod;
-  currencyCode: CurrencyCode;
-  destinationCountryCode: string;
-  cardCost: number;
-  shippingCost: number;
-  taxCost: number;
-  totalCost: number;
-  cardImageId: string;
-};
+import type { ShippingMethod } from '../external/database/schema.js';
 
 type CreateCheckoutSessionResponse = {
   checkoutUrl: string;
@@ -33,7 +15,7 @@ const log = getLogger('create-checkout-session');
 class CreateCheckoutSessionUseCase {
   private stripe: Stripe;
   private storage: Storage;
-  private ordersRepo?: OrdersRepository;
+  private ordersRepo: OrdersRepository | undefined;
 
   constructor(storage: Storage, ordersRepo?: OrdersRepository) {
     this.stripe = new Stripe(config.STRIPE_SECRET_KEY);
@@ -41,67 +23,16 @@ class CreateCheckoutSessionUseCase {
     this.ordersRepo = ordersRepo;
   }
 
-  async execute(
-    input: CreateCheckoutSessionInput
-  ): Promise<CreateCheckoutSessionResponse> {
-    try {
-      const { url } = await this.storage.loadUpscaledImage(input.cardImageId);
-
-      const session = await this.stripe.checkout.sessions.create({
-        payment_method_types: ['card'],
-        line_items: [
-          {
-            price_data: {
-              currency: input.currencyCode.toLowerCase(),
-              product_data: {
-                name: 'Greeting Card + Shipping',
-                description: `Custom greeting card with shipping: ${this.getShippingMethodDisplayName(
-                  input.shippingMethod
-                )}`,
-                images: [url],
-              },
-              unit_amount: Math.round(input.totalCost * 100), // Convert to cents
-            },
-            quantity: 1,
-          },
-        ],
-        mode: 'payment',
-        success_url: `${config.FRONTEND_URL}/success?session_id={CHECKOUT_SESSION_ID}`,
-        cancel_url: `${config.FRONTEND_URL}/cancel`,
-        metadata: {
-          shippingMethod: input.shippingMethod,
-          destinationCountryCode: input.destinationCountryCode,
-          currencyCode: input.currencyCode,
-          imageId: input.cardImageId,
-        },
-     });
-
-      if (!session.url) {
-        throw new Error('Failed to create checkout session URL');
-      }
-
-      return {
-        checkoutUrl: session.url,
-        sessionId: session.id,
-      };
-    } catch (err) {
-      log.error(err, 'Failed to create checkout session');
-
-      if (err instanceof Error) {
-        throw new Error(`Failed to create checkout session: ${err.message}`);
-      }
-
-      throw new Error('Failed to create checkout session');
-    }
-  }
-
   // New API: create checkout session from an existing order
-  async executeForOrder(orderId: string): Promise<CreateCheckoutSessionResponse> {
-    if (!this.ordersRepo) {
+  async executeForOrder(
+    orderId: string
+  ): Promise<CreateCheckoutSessionResponse> {
+    const repo = this.ordersRepo;
+    if (!repo) {
       throw new Error('orders repository not configured');
     }
 
-    const order = await this.ordersRepo.findById(orderId);
+    const order = await repo.findById(orderId);
     if (!order) {
       throw new Error('order not found');
     }
@@ -114,7 +45,7 @@ class CreateCheckoutSessionUseCase {
         line_items: [
           {
             price_data: {
-              currency: order.currencyCode.toLowerCase() as Stripe.Checkout.SessionCreateParams.LineItem.PriceData.Currency,
+              currency: order.currencyCode.toLowerCase(),
               product_data: {
                 name: 'Greeting Card + Shipping',
                 description: `Custom greeting card with shipping: ${this.getShippingMethodDisplayName(
@@ -145,7 +76,7 @@ class CreateCheckoutSessionUseCase {
         throw new Error('failed to create checkout session url');
       }
 
-      await this.ordersRepo.setStripeSession(order.id, session.id);
+      await repo.setStripeSession(order.id, session.id);
 
       return { checkoutUrl: session.url, sessionId: session.id };
     } catch (err) {

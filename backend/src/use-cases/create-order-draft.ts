@@ -1,16 +1,12 @@
 import { randomUUID } from 'node:crypto';
 import { getLogger } from '../logger.js';
 import type { OrdersRepository } from '../repositories/orders-repository.js';
+import type {
+  CurrencyCode,
+  ShippingMethod,
+} from '../external/database/schema.js';
 
 const log = getLogger('create-order-draft');
-
-type CurrencyCode = 'GBP' | 'USD' | 'EUR';
-type ShippingMethod =
-  | 'budget'
-  | 'standard'
-  | 'standardplus'
-  | 'express'
-  | 'overnight';
 
 type CreateOrderDraftInput = {
   cardId: string;
@@ -44,7 +40,9 @@ class CreateOrderDraftUseCase {
     this.repo = repo;
   }
 
-  async execute(input: CreateOrderDraftInput): Promise<CreateOrderDraftResponse> {
+  async execute(
+    input: CreateOrderDraftInput
+  ): Promise<CreateOrderDraftResponse> {
     try {
       const id = randomUUID();
       await this.repo.createDraft({
@@ -69,4 +67,3 @@ class CreateOrderDraftUseCase {
 }
 
 export { CreateOrderDraftUseCase };
-

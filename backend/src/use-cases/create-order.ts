@@ -1,15 +1,9 @@
 import { getLogger } from '../logger.js';
 import { config } from '../config.js';
 import type { Storage } from './ports/storage.js';
+import type { ShippingMethod } from '../external/database/schema.js';
 
 const log = getLogger('create-order');
-
-type ShippingMethod =
-  | 'budget'
-  | 'standard'
-  | 'standardplus'
-  | 'express'
-  | 'overnight';
 
 type CreateOrderInput = {
   shippingMethod: ShippingMethod;

@@ -45,22 +45,7 @@ const getImageParamsSchema = z.object({
   stage: z.enum(['original', 'generated', 'upscaled']),
 });
 
-const createCheckoutSessionSchema = z.object({
-  shippingMethod: z.enum([
-    'budget',
-    'standard',
-    'standardplus',
-    'express',
-    'overnight',
-  ]),
-  currencyCode: z.enum(['GBP', 'USD', 'EUR']),
-  destinationCountryCode: z.string().min(2).max(2),
-  cardCost: z.number().positive(),
-  shippingCost: z.number().nonnegative(),
-  taxCost: z.number().nonnegative(),
-  totalCost: z.number().positive(),
-  cardImageId: z.string(),
-});
+// legacy checkout schema removed; the new flow uses orders endpoints
 
 const createOrderSchema = z.object({
   cardId: z.string().min(1),

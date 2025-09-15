@@ -1,7 +1,8 @@
 import Stripe from 'stripe';
 import { getLogger } from '../logger.js';
 import { config } from '../config.js';
-import { CreateOrderUseCase, type ShippingMethod } from './create-order.js';
+import { CreateOrderUseCase } from './create-order.js';
+import type { ShippingMethod } from '../external/database/schema.js';
 import type { OrdersRepository } from '../repositories/orders-repository.js';
 import type { WebhookEventsRepository } from '../repositories/webhook-events-repository.js';
 
@@ -61,7 +62,9 @@ class HandleCheckoutWebhooks {
       let orderId = orderIdFromMeta;
       if (!orderId) {
         // fallback: try to find by stripe session id
-        const existing = await this.ordersRepo.findByStripeSessionId(session.id);
+        const existing = await this.ordersRepo.findByStripeSessionId(
+          session.id
+        );
         if (existing) orderId = existing.id;
       }
       if (!orderId) {
@@ -88,7 +91,10 @@ class HandleCheckoutWebhooks {
         }
 
         const recipient = {
-          name: `${order.recipientFirstName ?? ''} ${order.recipientLastName ?? ''}`.trim() || 'unknown',
+          name:
+            `${order.recipientFirstName ?? ''} ${
+              order.recipientLastName ?? ''
+            }`.trim() || 'unknown',
           address: {
             line1: order.recipientAddressLine1 ?? '',
             line2: order.recipientAddressLine2 ?? null,
@@ -99,9 +105,7 @@ class HandleCheckoutWebhooks {
           },
         };
 
-        const shippingMethod: ShippingMethod = this.parseShippingMethod(
-          order.shippingMethod
-        );
+        const shippingMethod: ShippingMethod = order.shippingMethod;
 
         const prodigi = await this.createOrderUseCase.execute({
           shippingMethod,
@@ -109,8 +113,13 @@ class HandleCheckoutWebhooks {
           imageId: order.cardId, // uses upscaled image of the card
         });
 
-        const prodigiOrderId = (prodigi as any)?.id ?? 'unknown';
-        await this.ordersRepo.setFulfillment(order.id, prodigiOrderId, 'submitted');
+        const prodigiOrderId =
+          (prodigi as { id?: string } | undefined)?.id ?? 'unknown';
+        await this.ordersRepo.setFulfillment(
+          order.id,
+          prodigiOrderId,
+          'submitted'
+        );
       } catch (err) {
         log.error(err, 'failed to create order');
         await this.ordersRepo.setFulfillmentFailed(orderId);
@@ -129,18 +138,7 @@ class HandleCheckoutWebhooks {
     );
   }
 
-  private parseShippingMethod(value: string): ShippingMethod {
-    const allowed: ShippingMethod[] = [
-      'budget',
-      'standard',
-      'standardplus',
-      'express',
-      'overnight',
-    ];
-    return (allowed as readonly string[]).includes(value)
-      ? (value as ShippingMethod)
-      : 'standard';
-  }
+  // no-op: shipping method validated via db enum
 }
 
 export { HandleCheckoutWebhooks };

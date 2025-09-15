@@ -1,17 +1,47 @@
 import { sqliteTable, text, integer, index } from 'drizzle-orm/sqlite-core';
 
+// enums
+const orderStatusEnum = [
+  'draft',
+  'checkout_created',
+  'paid',
+  'fulfillment_submitted',
+  'fulfillment_failed',
+  'shipped',
+  'canceled',
+] as const;
+
+const shippingMethodEnum = [
+  'budget',
+  'standard',
+  'standardplus',
+  'express',
+  'overnight',
+] as const;
+
+const currencyEnum = ['GBP', 'USD', 'EUR'] as const;
+const prodigiStatusEnum = [
+  'submitted',
+  'accepted',
+  'in_production',
+  'on_hold',
+  'shipped',
+  'cancelled',
+  'failed',
+] as const;
+
 // orders table holds the buyer's selection and the recipient's shipping address
 // amounts are stored in cents for accuracy
 const ordersTable = sqliteTable(
   'orders',
   {
     id: text('id').primaryKey(),
-    status: text('status', { enum: ['draft', 'checkout_created'] }).notNull(), // draft, checkout_created, paid, fulfillment_submitted, fulfillment_failed, shipped, canceled
+    status: text('status', { enum: orderStatusEnum }).notNull(),
 
     cardId: text('card_id').notNull(),
-    shippingMethod: text('shipping_method').notNull(), // budget|standard|standardplus|express|overnight
+    shippingMethod: text('shipping_method', { enum: shippingMethodEnum }).notNull(),
     destinationCountryCode: text('destination_country_code').notNull(),
-    currencyCode: text('currency_code').notNull(), // GBP|USD|EUR
+    currencyCode: text('currency_code', { enum: currencyEnum }).notNull(),
 
     cardCostCents: integer('card_cost_cents').notNull(),
     shippingCostCents: integer('shipping_cost_cents').notNull(),
@@ -32,15 +62,15 @@ const ordersTable = sqliteTable(
     recipientCountryCode: text('recipient_country_code'),
 
     prodigiOrderId: text('prodigi_order_id'),
-    prodigiStatus: text('prodigi_status'),
+    prodigiStatus: text('prodigi_status', { enum: prodigiStatusEnum }),
 
     createdAt: integer('created_at').notNull(), // unix ms
     updatedAt: integer('updated_at').notNull(), // unix ms
   },
-  (t) => [
-    index('idx_orders_stripe_session').on(t.stripeSessionId),
-    index('idx_orders_card_id').on(t.cardId),
-  ]
+  (t) => ({
+    stripeSessionIdx: index('idx_orders_stripe_session').on(t.stripeSessionId),
+    cardIdIdx: index('idx_orders_card_id').on(t.cardId),
+  })
 );
 
 // webhook_events ensures idempotent processing of Stripe events
@@ -54,6 +84,22 @@ const webhookEventsTable = sqliteTable('webhook_events', {
 // Type definitions
 type OrderRecord = typeof ordersTable.$inferSelect;
 type WebhookEventRecord = typeof webhookEventsTable.$inferSelect;
+type OrderStatus = (typeof orderStatusEnum)[number];
+type ShippingMethod = (typeof shippingMethodEnum)[number];
+type CurrencyCode = (typeof currencyEnum)[number];
 
-export { ordersTable, webhookEventsTable };
-export type { OrderRecord, WebhookEventRecord };
+export {
+  ordersTable,
+  webhookEventsTable,
+  orderStatusEnum,
+  shippingMethodEnum,
+  currencyEnum,
+  prodigiStatusEnum,
+};
+export type {
+  OrderRecord,
+  WebhookEventRecord,
+  OrderStatus,
+  ShippingMethod,
+  CurrencyCode,
+};

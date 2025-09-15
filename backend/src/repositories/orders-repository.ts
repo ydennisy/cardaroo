@@ -1,17 +1,12 @@
 import { eq } from 'drizzle-orm';
 import type { DatabaseClient } from '../external/database/client.js';
-import { ordersTable, type OrderRecord } from '../external/database/schema.js';
-
-type ShippingMethod = 'budget' | 'standard' | 'standardplus' | 'express' | 'overnight';
-type CurrencyCode = 'GBP' | 'USD' | 'EUR';
-type OrderStatus =
-  | 'draft'
-  | 'checkout_created'
-  | 'paid'
-  | 'fulfillment_submitted'
-  | 'fulfillment_failed'
-  | 'shipped'
-  | 'canceled';
+import {
+  ordersTable,
+  type OrderRecord,
+  type ShippingMethod,
+  type CurrencyCode,
+  type OrderStatus,
+} from '../external/database/schema.js';
 
 type Recipient = {
   firstName: string;
@@ -102,7 +97,7 @@ class OrdersRepository {
   async setFulfillment(
     orderId: string,
     prodigiOrderId: string,
-    prodigiStatus: string
+    prodigiStatus: 'submitted' | 'accepted' | 'in_production' | 'on_hold' | 'shipped' | 'cancelled' | 'failed'
   ): Promise<void> {
     await this.db
       .update(ordersTable)
@@ -141,4 +136,3 @@ class OrdersRepository {
 
 export { OrdersRepository };
 export type { CreateOrderDraftInput, Recipient, OrderStatus, ShippingMethod, CurrencyCode };
-

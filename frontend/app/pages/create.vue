@@ -189,39 +189,51 @@ function handleSendEcard(payload: EcardData) {
 
 async function handleCheckout(payload: CheckoutData) {
   if (!generatedCardId.value) {
-    throw new Error('missing generated card id');
+    alert('Please generate your card first.');
+    return;
   }
   const { quote, shippingAddress, shippingMethod } = payload;
   try {
-    const response = await fetch(
-      'http://localhost:5555/create-checkout-session',
-      {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
+    // 1) create draft order
+    const orderRes = await fetch('http://localhost:5555/orders', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        cardId: generatedCardId.value,
+        shippingMethod,
+        destinationCountryCode: shippingAddress.country,
+        currencyCode: quote.currencyCode,
+        cardCost: quote.cost.card,
+        shippingCost: quote.cost.shipping,
+        taxCost: quote.cost.tax,
+        totalCost: quote.cost.total,
+        recipient: {
+          firstName: shippingAddress.firstName,
+          lastName: shippingAddress.lastName,
+          addressLine1: shippingAddress.addressLine1,
+          addressLine2: shippingAddress.addressLine2 || undefined,
+          city: shippingAddress.city,
+          stateProvince: shippingAddress.stateProvince || undefined,
+          postalCode: shippingAddress.postalCode,
+          countryCode: shippingAddress.country,
         },
-        body: JSON.stringify({
-          shippingMethod,
-          currencyCode: quote.currencyCode,
-          destinationCountryCode: shippingAddress.country,
-          cardCost: quote.cost.card,
-          shippingCost: quote.cost.shipping,
-          taxCost: quote.cost.tax,
-          totalCost: quote.cost.total,
-          cardImageId: generatedCardId.value,
-          shippingAddress,
-        }),
-      }
-    );
+      }),
+    });
+    const { order } = (await orderRes.json()) as { order?: { id: string } };
+    if (!order?.id) throw new Error('failed to create order');
 
-    const { result } = await response.json();
-    if (!result?.checkoutUrl) {
-      throw new Error('invalid checkout response');
-    }
-    // Redirect to Stripe checkout
+    // 2) create checkout session for the order
+    const checkoutRes = await fetch(
+      `http://localhost:5555/orders/${order.id}/checkout`,
+      { method: 'POST' }
+    );
+    const { result } = (await checkoutRes.json()) as {
+      result?: { checkoutUrl: string };
+    };
+    if (!result?.checkoutUrl) throw new Error('failed to create checkout');
     window.location.href = result.checkoutUrl;
   } catch (err) {
-    console.error('failed to create checkout session', err);
+    console.error('failed to start checkout', err);
     alert('Failed to start checkout. Please try again.');
   }
 }

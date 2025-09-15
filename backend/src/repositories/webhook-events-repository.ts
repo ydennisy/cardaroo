@@ -1,6 +1,9 @@
 import { eq } from 'drizzle-orm';
+import {
+  webhookEventsTable,
+  type WebhookEventRecord,
+} from '../external/database/schema.js';
 import type { DatabaseClient } from '../external/database/client.js';
-import { webhookEventsTable, type WebhookEventRecord } from '../external/database/schema.js';
 
 class WebhookEventsRepository {
   private db: DatabaseClient;
@@ -17,21 +20,23 @@ class WebhookEventsRepository {
     return !!row;
   }
 
-  async markProcessed(id: string, type: string, rawPayload?: string): Promise<WebhookEventRecord> {
+  async markProcessed(
+    id: string,
+    type: string,
+    rawPayload?: string
+  ): Promise<WebhookEventRecord> {
     const now = Date.now();
-    await this.db.insert(webhookEventsTable).values({
-      id,
-      type,
-      createdAt: now,
-      rawPayload: rawPayload ?? null,
-    });
     const [row] = await this.db
-      .select()
-      .from(webhookEventsTable)
-      .where(eq(webhookEventsTable.id, id));
+      .insert(webhookEventsTable)
+      .values({
+        id,
+        type,
+        createdAt: now,
+        rawPayload: rawPayload ?? null,
+      })
+      .returning();
     return row!;
   }
 }
 
 export { WebhookEventsRepository };
-
