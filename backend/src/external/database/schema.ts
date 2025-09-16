@@ -15,9 +15,7 @@ const orderStatusEnum = [
   'shipped',
   'canceled',
 ] as const;
-
 const shippingMethodEnum = shippingMethods;
-
 const currencyEnum = currencyCodes;
 const prodigiStatusEnum = [
   'submitted',
@@ -28,6 +26,7 @@ const prodigiStatusEnum = [
   'cancelled',
   'failed',
 ] as const;
+
 const cardsTable = sqliteTable('cards', {
   id: text('id').primaryKey(),
   description: text('description').notNull(),
