@@ -114,7 +114,7 @@ app.post('/cards', async (c) => {
   }
 });
 
-app.get('/quotes', async (c) => {
+app.get('/api/quotes', async (c) => {
   const query = c.req.query();
   const parsed = getQuoteSchema.safeParse(query);
   if (!parsed.success) {
