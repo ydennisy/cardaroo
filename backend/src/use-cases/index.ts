@@ -1,5 +1,5 @@
 import { config } from '../config.js';
-import { CreateCardUseCase } from './generate-card.js';
+import { CreateCardUseCase } from './create-card.js';
 import { GetQuoteUseCase } from './get-quote.js';
 import { CreateCheckoutSessionUseCase } from './create-checkout-session.js';
 import { HandleStripeWebhooks } from './handle-stripe-webhooks.js';

@@ -75,18 +75,38 @@ class CreateCardUseCase {
   }
 
   private createPrompt(input: Omit<CreateCardInput, 'image'>): string {
-    const details = [
-      ['description', input.description],
-      ['occasion', input.occasion],
-      ['customOccasion', input.customOccasion],
-      ['artStyle', input.artStyle],
-      ['customStyle', input.customStyle],
-    ]
-      .filter(([, v]) => Boolean(v))
-      .map(([k, v]) => `${k}: ${v}`)
-      .join(', ');
+    const occasion = input.customOccasion?.trim()
+      ? input.customOccasion.trim()
+      : input.occasion.trim();
+    const artStyle = input.customStyle?.trim()
+      ? input.customStyle.trim()
+      : input.artStyle.trim();
+    const description = input.description.trim();
 
-    const prompt = `create a greeting card using the uploaded image, use the second image as the scene dimensions, follow these edits: ${details}`;
+    const sections: string[] = [
+      'You are designing the front cover for a printed greeting card.',
+      'Use the first uploaded photo as the visual reference and match the framing of the second image for final dimensions.',
+    ];
+
+    if (occasion) {
+      sections.push(`This card celebrates ${occasion}.`);
+    }
+
+    if (description) {
+      sections.push(`Spotlight this concept: ${description}.`);
+    }
+
+    if (artStyle) {
+      sections.push(
+        `Render the artwork in a ${artStyle} aesthetic with cohesive colors, lighting, and depth.`
+      );
+    }
+
+    sections.push(
+      'Deliver a polished, print-ready card design with thoughtful composition and typography when appropriate.'
+    );
+
+    const prompt = sections.join('\n');
     log.debug({ prompt }, 'generated prompt for ai');
     return prompt;
   }

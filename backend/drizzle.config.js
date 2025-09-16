@@ -9,33 +9,56 @@ const resolverPatchedFlag = Symbol.for('gcards.drizzle.ts-module-resolution');
 // our schema imports like '../../domain/commerce.js' (ESM requirement) but the
 // code lives as TypeScript, so the CLI throws "Cannot find module ...commerce.js"
 if (!globalThis[resolverPatchedFlag]) {
-  const originalResolveFilename = Module._resolveFilename;
+  const buildPatchedResolver = (resolveFn) => {
+    const patched = function (request, parent, isMain, options) {
+      try {
+        return resolveFn.call(this, request, parent, isMain, options);
+      } catch (error) {
+        if (
+          error?.code === 'MODULE_NOT_FOUND' &&
+          typeof request === 'string' &&
+          request.endsWith('.js') &&
+          parent?.filename
+        ) {
+          const parentDir = dirname(parent.filename);
+          const candidateTsPath = resolve(parentDir, request).replace(
+            /\.js$/,
+            '.ts'
+          );
 
-  Module._resolveFilename = function (request, parent, isMain, options) {
-    if (
-      typeof request === 'string' &&
-      request.endsWith('.js') &&
-      request.startsWith('.') &&
-      parent?.filename
-    ) {
-      const parentDir = dirname(parent.filename);
-      const candidateTsPath = resolve(parentDir, request).replace(/\.js$/, '.ts');
+          if (existsSync(candidateTsPath)) {
+            // redirect requests to the actual TypeScript source so imports still match
+            // this keeps drizzle-kit happy without changing the runtime import paths
+            return resolveFn.call(
+              this,
+              candidateTsPath,
+              parent,
+              isMain,
+              options
+            );
+          }
+        }
 
-      if (existsSync(candidateTsPath)) {
-        // redirect requests to the actual TypeScript source so imports still match
-        // this keeps drizzle-kit happy without changing the runtime import paths
-        return originalResolveFilename.call(
-          this,
-          candidateTsPath,
-          parent,
-          isMain,
-          options
-        );
+        throw error;
       }
-    }
+    };
 
-    return originalResolveFilename.call(this, request, parent, isMain, options);
+    Object.defineProperty(patched, resolverPatchedFlag, { value: true });
+    return patched;
   };
+
+  let activeResolver = buildPatchedResolver(Module._resolveFilename);
+
+  Object.defineProperty(Module, '_resolveFilename', {
+    configurable: true,
+    enumerable: false,
+    get() {
+      return activeResolver;
+    },
+    set(nextResolver) {
+      activeResolver = buildPatchedResolver(nextResolver);
+    },
+  });
 
   globalThis[resolverPatchedFlag] = true;
 }
