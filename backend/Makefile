@@ -81,6 +81,22 @@ gcloud-deploy:
 		--allow-unauthenticated \
 		--min-instances 0 --max-instances 1 \
 		--cpu 1 --memory 256Mi \
-		--set-env-vars [$(GCLOUD_ENV_VARS)]
+		--set-env-vars NODE_ENV=$(NODE_ENV) \
+		--set-env-vars PORT=$(PORT) \
+		--set-env-vars LOG_LEVEL=$(LOG_LEVEL) \
+		--set-env-vars LOG_PRETTY=$(LOG_PRETTY) \
+		--set-env-vars FRONTEND_URL=$(FRONTEND_URL) \
+		--set-env-vars DATABASE_URL=$(DATABASE_URL) \
+		--set-env-vars DATABASE_TOKEN=$(DATABASE_TOKEN) \
+		--set-env-vars USE_MOCK_AI=$(USE_MOCK_AI) \
+		--set-env-vars USE_GCLOUD_STORAGE=$(USE_GCLOUD_STORAGE) \
+		--set-env-vars GOOGLE_CLOUD_PROJECT=$(GOOGLE_CLOUD_PROJECT) \
+		--set-env-vars GOOGLE_CLOUD_LOCATION=$(GOOGLE_CLOUD_LOCATION) \
+		--set-env-vars GOOGLE_CLOUD_STORAGE_BUCKET=$(GOOGLE_CLOUD_STORAGE_BUCKET) \
+		--set-env-vars PRODIGI_API_KEY=$(PRODIGI_API_KEY) \
+		--set-env-vars PRODIGI_API_URL=$(PRODIGI_API_URL) \
+		--set-env-vars STRIPE_SECRET_KEY=$(STRIPE_SECRET_KEY) \
+		--set-env-vars STRIPE_WEBHOOK_SECRET=$(STRIPE_WEBHOOK_SECRET) \
+		--set-env-vars RESEND_API_KEY=$(RESEND_API_KEY)
 
 .PHONY: build run test stop clean all logs status gcloud-deploy
