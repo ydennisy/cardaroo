@@ -46,7 +46,11 @@ const handleStripeWebhooks = new HandleStripeWebhooks(
 const getProductDetailsUseCase = new GetProductDetailsUseCase();
 const getImageUseCase = new GetImageUseCase(storage);
 const createOrderDraftUseCase = new CreateOrderDraftUseCase(ordersRepository);
-const sendEcardUseCase = new SendEcardUseCase(storage, mailer, ecardsRepository);
+const sendEcardUseCase = new SendEcardUseCase(
+  storage,
+  mailer,
+  ecardsRepository
+);
 
 export {
   createCardUseCase,

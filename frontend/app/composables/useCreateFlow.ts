@@ -84,7 +84,9 @@ function useCreateFlow() {
   const defaultStep: StepId = stepDefinitions[0].id;
   const queryStep = route.query.step;
   const currentStep = ref<StepId>(
-    typeof queryStep === 'string' && isStepId(queryStep) ? queryStep : defaultStep
+    typeof queryStep === 'string' && isStepId(queryStep)
+      ? queryStep
+      : defaultStep
   );
 
   const uploadedImage = ref<string | null>(null);
@@ -98,7 +100,9 @@ function useCreateFlow() {
   const steps: readonly StepDefinition[] = stepDefinitions;
 
   const getStepClass = (stepId: StepId) => {
-    const currentIndex = steps.findIndex((step) => step.id === currentStep.value);
+    const currentIndex = steps.findIndex(
+      (step) => step.id === currentStep.value
+    );
     const stepIndex = steps.findIndex((step) => step.id === stepId);
 
     if (stepIndex < currentIndex) return 'bg-green-500 text-white';
@@ -107,7 +111,9 @@ function useCreateFlow() {
   };
 
   const nextStep = () => {
-    const currentIndex = steps.findIndex((step) => step.id === currentStep.value);
+    const currentIndex = steps.findIndex(
+      (step) => step.id === currentStep.value
+    );
     if (currentIndex < steps.length - 1) {
       const next = steps[currentIndex + 1];
       if (next) {
@@ -117,7 +123,9 @@ function useCreateFlow() {
   };
 
   const prevStep = () => {
-    const currentIndex = steps.findIndex((step) => step.id === currentStep.value);
+    const currentIndex = steps.findIndex(
+      (step) => step.id === currentStep.value
+    );
     if (currentIndex > 0) {
       const prev = steps[currentIndex - 1];
       if (prev) {
@@ -138,7 +146,10 @@ function useCreateFlow() {
     ecardError.value = null;
   }
 
-  function handleGenerated(payload: { image: string | null; id: string | null }) {
+  function handleGenerated(payload: {
+    image: string | null;
+    id: string | null;
+  }) {
     generatedCard.value = payload.image;
     generatedCardId.value = payload.id;
     ecardStatus.value = 'idle';
@@ -164,7 +175,8 @@ function useCreateFlow() {
 
     if (!generatedCardId.value) {
       ecardStatus.value = 'error';
-      ecardError.value = 'Please generate your card before sending it via email.';
+      ecardError.value =
+        'Please generate your card before sending it via email.';
       return;
     }
 
@@ -205,8 +217,13 @@ function useCreateFlow() {
     } catch (err) {
       console.error('failed to send ecard', err);
       ecardStatus.value = 'error';
-      const fallbackMessage = 'We could not send your e-card. Please try again.';
-      if (err instanceof Error && err.message && err.message !== 'failed to send ecard') {
+      const fallbackMessage =
+        'We could not send your e-card. Please try again.';
+      if (
+        err instanceof Error &&
+        err.message &&
+        err.message !== 'failed to send ecard'
+      ) {
         ecardError.value = err.message;
       } else {
         ecardError.value = fallbackMessage;
@@ -285,7 +302,11 @@ function useCreateFlow() {
   watch(
     () => route.query.step,
     (value) => {
-      if (typeof value === 'string' && isStepId(value) && value !== currentStep.value) {
+      if (
+        typeof value === 'string' &&
+        isStepId(value) &&
+        value !== currentStep.value
+      ) {
         currentStep.value = value;
       }
     }

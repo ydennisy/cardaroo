@@ -23,7 +23,9 @@ const generatedCardId = ref<string | null>(null);
 const errorMessage = ref<string | null>(null);
 const errorCode = ref<string | null>(null);
 
-const isProhibitedContent = computed(() => errorCode.value === 'PROHIBITED_CONTENT');
+const isProhibitedContent = computed(
+  () => errorCode.value === 'PROHIBITED_CONTENT'
+);
 
 const defaultGenerationErrorMessage =
   'We could not generate your card right now. Please try again.';
@@ -119,7 +121,8 @@ const generateCard = async () => {
     const fallbackMessage = defaultGenerationErrorMessage;
     if (e && typeof e === 'object' && 'code' in e) {
       const errWithCode = e as { code?: string | null };
-      errorCode.value = typeof errWithCode.code === 'string' ? errWithCode.code : null;
+      errorCode.value =
+        typeof errWithCode.code === 'string' ? errWithCode.code : null;
     } else {
       errorCode.value = null;
     }
@@ -131,7 +134,8 @@ const generateCard = async () => {
       'message' in e &&
       typeof (e as { message?: unknown }).message === 'string'
     ) {
-      errorMessage.value = ((e as { message?: string }).message as string) || fallbackMessage;
+      errorMessage.value =
+        ((e as { message?: string }).message as string) || fallbackMessage;
     } else {
       errorMessage.value = fallbackMessage;
     }
@@ -210,9 +214,7 @@ const handleChangeImage = () => {
     </div>
 
     <div v-else-if="generatedCard">
-      <h3 class="text-2xl font-bold text-gray-900 mb-6">
-        Your Card is Ready!
-      </h3>
+      <h3 class="text-2xl font-bold text-gray-900 mb-6">Your Card is Ready!</h3>
       <!-- Generated Card Preview -->
       <div class="max-w-md mx-auto mb-6">
         <div class="relative">

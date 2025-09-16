@@ -32,12 +32,11 @@ const addTextOverlay = async (
     throw new Error('image metadata missing dimensions');
   }
 
-  const y =
-    {
-      top: '25%',
-      center: '50%',
-      bottom: '75%',
-    }[position];
+  const y = {
+    top: '25%',
+    center: '50%',
+    bottom: '75%',
+  }[position];
 
   const svg = `<svg width="${width}" height="${height}">
     <style>
@@ -47,7 +46,10 @@ const addTextOverlay = async (
   </svg>`;
 
   const svgBuffer = Buffer.from(svg);
-  const out = await image.composite([{ input: svgBuffer }]).png().toBuffer();
+  const out = await image
+    .composite([{ input: svgBuffer }])
+    .png()
+    .toBuffer();
   return out.toString('base64');
 };
 

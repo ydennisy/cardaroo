@@ -11,4 +11,3 @@ const createStorage = (): Storage => {
 };
 
 export { createStorage };
-

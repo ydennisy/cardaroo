@@ -71,8 +71,7 @@ const isSendingEcard = computed(() => props.ecardStatus === 'loading');
 const hasEcardSuccess = computed(() => props.ecardStatus === 'success');
 const hasEcardError = computed(() => props.ecardStatus === 'error');
 const ecardErrorMessage = computed(
-  () =>
-    props.ecardError ?? 'We could not send your e-card. Please try again.',
+  () => props.ecardError ?? 'We could not send your e-card. Please try again.'
 );
 
 const isEcardFormValid = computed(() => {
@@ -86,7 +85,7 @@ const isEcardFormValid = computed(() => {
 });
 
 const isSendDisabled = computed(
-  () => !isEcardFormValid.value || isSendingEcard.value,
+  () => !isEcardFormValid.value || isSendingEcard.value
 );
 
 const lastSubmittedEcard = ref<EcardData | null>(null);
@@ -268,7 +267,7 @@ watch<[string, string, string]>(
       trimmedFrom !== last.from ||
       trimmedTo !== last.to ||
       trimmedMessage !== last.message;
-  },
+  }
 );
 
 watch(
@@ -278,7 +277,7 @@ watch(
       lastSubmittedEcard.value = null;
       hasEditedSinceSubmit.value = false;
     }
-  },
+  }
 );
 
 watch(selectedOption, (val) => {
@@ -401,11 +400,7 @@ watch(selectedOption, (val) => {
             name="i-heroicons-arrow-path"
             class="mr-2 h-5 w-5 animate-spin"
           />
-          <Icon
-            v-else
-            name="i-heroicons-paper-airplane"
-            class="mr-2"
-          />
+          <Icon v-else name="i-heroicons-paper-airplane" class="mr-2" />
           <span>{{ isSendingEcard ? 'Sending...' : 'Send E-Card' }}</span>
         </UButton>
 

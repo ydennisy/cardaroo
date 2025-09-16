@@ -1,10 +1,7 @@
 import { randomUUID } from 'node:crypto';
 import { getLogger } from '../logger.js';
 import type { OrdersRepository } from '../external/repositories/orders-repository.js';
-import type {
-  CurrencyCode,
-  ShippingMethod,
-} from '../domain/commerce.js';
+import type { CurrencyCode, ShippingMethod } from '../domain/commerce.js';
 
 const log = getLogger('create-order-draft');
 

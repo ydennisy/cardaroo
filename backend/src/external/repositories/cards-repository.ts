@@ -1,8 +1,5 @@
 import { eq } from 'drizzle-orm';
-import {
-  cardsTable,
-  type CardRecord,
-} from '../database/schema.js';
+import { cardsTable, type CardRecord } from '../database/schema.js';
 import type { DatabaseClient } from '../database/client.js';
 
 type CreateCardRecordInput = {

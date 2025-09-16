@@ -5,10 +5,7 @@ import {
   type OrderRecord,
   type OrderStatus,
 } from '../database/schema.js';
-import type {
-  ShippingMethod,
-  CurrencyCode,
-} from '../../domain/commerce.js';
+import type { ShippingMethod, CurrencyCode } from '../../domain/commerce.js';
 
 type Recipient = {
   firstName: string;

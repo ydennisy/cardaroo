@@ -20,7 +20,11 @@ class SendEcardUseCase {
   private mailer: Mailer;
   private ecardsRepository: EcardsRepository;
 
-  constructor(storage: Storage, mailer: Mailer, ecardsRepository: EcardsRepository) {
+  constructor(
+    storage: Storage,
+    mailer: Mailer,
+    ecardsRepository: EcardsRepository
+  ) {
     this.storage = storage;
     this.mailer = mailer;
     this.ecardsRepository = ecardsRepository;

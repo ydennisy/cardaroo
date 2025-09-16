@@ -1,6 +1,8 @@
 # Nuxt Minimal Starter
 
-Look at the [Nuxt documentation](https://nuxt.com/docs/getting-started/introduction) to learn more.
+Look at the
+[Nuxt documentation](https://nuxt.com/docs/getting-started/introduction) to
+learn more.
 
 ## Setup
 
@@ -72,17 +74,23 @@ yarn preview
 bun run preview
 ```
 
-Check out the [deployment documentation](https://nuxt.com/docs/getting-started/deployment) for more information.
+Check out the
+[deployment documentation](https://nuxt.com/docs/getting-started/deployment) for
+more information.
 
 ## API Base URL
 
-- Configure the backend base URL via `runtimeConfig.public.apiBase` using the env var `NUXT_PUBLIC_API_BASE`.
-- For local dev, copy `.env.example` to `.env.local` and set `NUXT_PUBLIC_API_BASE=http://localhost:5555`.
-- For production on Firebase Hosting (static), set `NUXT_PUBLIC_API_BASE` at build time, e.g.:
+- Configure the backend base URL via `runtimeConfig.public.apiBase` using the
+  env var `NUXT_PUBLIC_API_BASE`.
+- For local dev, copy `.env.example` to `.env.local` and set
+  `NUXT_PUBLIC_API_BASE=http://localhost:5555`.
+- For production on Firebase Hosting (static), set `NUXT_PUBLIC_API_BASE` at
+  build time, e.g.:
 
 ```bash
 NUXT_PUBLIC_API_BASE="https://api.example.com" pnpm build
 firebase deploy --only hosting
 ```
 
-- Alternatively, if your backend runs on Cloud Run or Functions, configure a Hosting rewrite to keep FE calls relative to `/api` and avoid CORS.
+- Alternatively, if your backend runs on Cloud Run or Functions, configure a
+  Hosting rewrite to keep FE calls relative to `/api` and avoid CORS.

@@ -2,6 +2,6 @@
 @import '@nuxt/ui';
 
 button,
-[role="button"] {
+[role='button'] {
   @apply cursor-pointer;
 }
