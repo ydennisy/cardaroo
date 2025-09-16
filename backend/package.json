@@ -17,11 +17,6 @@
     "db:studio": "dotenvx run -- drizzle-kit studio"
   },
   "packageManager": "pnpm@10.16.1+sha512.0e155aa2629db8672b49e8475da6226aa4bdea85fdcdfdc15350874946d4f3c91faaf64cbdc4a5d1ab8002f473d5c3fcedcd197989cf0390f9badd3c04678706",
-  "pnpm": {
-    "overrides": {
-      "@libsql/client>@libsql/hrana-client": "^0.8.0"
-    }
-  },
   "dependencies": {
     "@google-cloud/storage": "7.17.1",
     "@google/genai": "1.19.0",

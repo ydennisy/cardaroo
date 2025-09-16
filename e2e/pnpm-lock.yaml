@@ -4,9 +4,6 @@ settings:
   autoInstallPeers: true
   excludeLinksFromLockfile: false
 
-overrides:
-  '@libsql/client>@libsql/hrana-client': ^0.8.0
-
 importers:
 
   .:

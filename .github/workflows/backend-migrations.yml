@@ -11,8 +11,6 @@ on:
 
 jobs:
   migrate:
-    # TODO: remove when ready to automate!
-    if: ${{ github.event_name == 'workflow_dispatch' }}
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
