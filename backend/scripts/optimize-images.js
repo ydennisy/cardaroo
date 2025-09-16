@@ -106,7 +106,7 @@ function formatBytes(bytes) {
   return parseFloat((bytes / Math.pow(k, i)).toFixed(2)) + ' ' + sizes[i];
 }
 
-async function processImages() {
+async function processImages(targetFile = null) {
   try {
     // Process both sample-cards directory and root public directory
     const directories = [
@@ -120,9 +120,14 @@ async function processImages() {
 
     for (const dir of directories) {
       const files = await readdir(dir.path);
-      const imageFiles = files.filter(file =>
+      let imageFiles = files.filter(file =>
         /\.(jpg|jpeg|png)$/i.test(file) && !file.startsWith('.') && file !== 'originals'
       );
+
+      // If a specific file is requested, filter to only that file
+      if (targetFile) {
+        imageFiles = imageFiles.filter(file => file === targetFile);
+      }
 
       if (imageFiles.length === 0) continue;
 
@@ -189,10 +194,17 @@ async function processImages() {
 async function main() {
   console.log('🚀 Starting image optimization...\n');
 
+  // Get target file from command line arguments
+  const targetFile = process.argv[2];
+
+  if (targetFile) {
+    console.log(`🎯 Targeting specific file: ${targetFile}\n`);
+  }
+
   try {
     await ensureBackupDir();
     await backupOriginals();
-    await processImages();
+    await processImages(targetFile);
 
     console.log('\n✅ Image optimization completed successfully!');
     console.log('💡 Original images backed up to sample-cards/originals/');
