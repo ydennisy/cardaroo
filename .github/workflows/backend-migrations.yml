@@ -23,7 +23,7 @@ jobs:
         run: pnpm --filter @gcards/backend install --frozen-lockfile
 
       - name: run migrations
-        run: drizzle-kit migrate
+        run: pnpx drizzle-kit migrate
         working-directory: backend
         env:
           DATABASE_URL: ${{ secrets.DATABASE_URL }}
