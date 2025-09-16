@@ -81,6 +81,6 @@ gcloud-deploy:
 		--allow-unauthenticated \
 		--min-instances 0 --max-instances 1 \
 		--cpu 1 --memory 256Mi \
-		--set-env-vars $(GCLOUD_ENV_VARS)
+		--set-env-vars [$(GCLOUD_ENV_VARS)]
 
 .PHONY: build run test stop clean all logs status gcloud-deploy
