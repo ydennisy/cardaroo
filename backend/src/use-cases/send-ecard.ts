@@ -1,6 +1,8 @@
+import { randomUUID } from 'node:crypto';
 import { getLogger } from '../logger.js';
 import type { Storage } from './ports/storage.js';
 import type { Mailer } from './ports/mailer.js';
+import type { EcardsRepository } from '../external/repositories/ecards-repository.js';
 
 type SendEcardInput = {
   cardId: string;
@@ -16,15 +18,19 @@ const log = getLogger('send-ecard');
 class SendEcardUseCase {
   private storage: Storage;
   private mailer: Mailer;
+  private ecardsRepository: EcardsRepository;
 
-  constructor(storage: Storage, mailer: Mailer) {
+  constructor(storage: Storage, mailer: Mailer, ecardsRepository: EcardsRepository) {
     this.storage = storage;
     this.mailer = mailer;
+    this.ecardsRepository = ecardsRepository;
   }
 
   async execute(input: SendEcardInput): Promise<SendEcardOutput> {
     try {
-      log.info(input, 'sending ecard email');
+      const id = randomUUID();
+
+      log.info({ ...input, id }, 'sending ecard email');
 
       const { image, url } = await this.storage.loadUpscaledImage(input.cardId);
 
@@ -43,7 +49,15 @@ class SendEcardUseCase {
         ],
       });
 
-      log.info(input, 'ecard email sent successfully');
+      await this.ecardsRepository.create({
+        id,
+        cardId: input.cardId,
+        senderEmail: input.from,
+        recipientEmail: input.to,
+        message: input.message,
+      });
+
+      log.info({ ...input, id }, 'ecard email sent successfully');
     } catch (err) {
       log.error(err, 'failed to send ecard');
       throw new Error('failed to send ecard');

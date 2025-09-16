@@ -38,6 +38,21 @@ const cardsTable = sqliteTable('cards', {
   updatedAt: integer('updated_at').notNull(),
 });
 
+const ecardsTable = sqliteTable(
+  'ecards',
+  {
+    id: text('id').primaryKey(),
+    cardId: text('card_id')
+      .notNull()
+      .references(() => cardsTable.id),
+    senderEmail: text('sender_email').notNull(),
+    recipientEmail: text('recipient_email').notNull(),
+    message: text('message').notNull(),
+    sentAt: integer('sent_at').notNull(),
+  },
+  (table) => [index('idx_ecards_card_id').on(table.cardId)]
+);
+
 // orders table holds the buyer's selection and the recipient's shipping address
 // amounts are stored in cents for accuracy
 const ordersTable = sqliteTable(
@@ -97,11 +112,13 @@ const webhookEventsTable = sqliteTable('webhook_events', {
 
 // Type definitions
 type CardRecord = typeof cardsTable.$inferSelect;
+type EcardRecord = typeof ecardsTable.$inferSelect;
 type OrderRecord = typeof ordersTable.$inferSelect;
 type WebhookEventRecord = typeof webhookEventsTable.$inferSelect;
 type OrderStatus = (typeof orderStatusEnum)[number];
 export {
   cardsTable,
+  ecardsTable,
   ordersTable,
   webhookEventsTable,
   orderStatusEnum,
@@ -111,6 +128,7 @@ export {
 };
 export type {
   CardRecord,
+  EcardRecord,
   OrderRecord,
   WebhookEventRecord,
   OrderStatus,

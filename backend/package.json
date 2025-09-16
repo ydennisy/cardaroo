@@ -7,8 +7,11 @@
     "dev": "tsx watch --env-file=.env --clear-screen=false src/server.ts",
     "dev:webhooks": "stripe listen --forward-to localhost:5555/webhooks/stripe",
     "build": "tsc",
+    "format": "prettier --write .",
     "typecheck": "tsc --noEmit",
     "db:reset": "rm dev.db && drizzle-kit push",
+    "db:generate": "dotenvx run -- drizzle-kit generate",
+    "db:migrate": "dotenvx run -- drizzle-kit migrate",
     "db:studio": "dotenvx run -- drizzle-kit studio"
   },
   "packageManager": "pnpm@10.16.1+sha512.0e155aa2629db8672b49e8475da6226aa4bdea85fdcdfdc15350874946d4f3c91faaf64cbdc4a5d1ab8002f473d5c3fcedcd197989cf0390f9badd3c04678706",
@@ -30,6 +33,7 @@
     "@types/node": "24.3.1",
     "drizzle-kit": "0.31.4",
     "pino-pretty": "13.1.1",
+    "prettier": "3.6.2",
     "tsx": "4.20.5",
     "typescript": "5.9.2"
   }
