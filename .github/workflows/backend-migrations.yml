@@ -23,7 +23,7 @@ jobs:
         run: pnpm --filter @gcards/backend install --frozen-lockfile
 
       - name: run migrations
-        run: pnpx drizzle-kit migrate
+        run: pnpm exec drizzle-kit migrate
         working-directory: backend
         env:
           DATABASE_URL: libsql://gcards-ydennisy.aws-eu-west-1.turso.io
