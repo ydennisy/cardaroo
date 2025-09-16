@@ -88,11 +88,11 @@ const createEcardSchema = z.object({
 
 app.use(cors());
 
-app.get('/health', (c) => {
+app.get('/api/health', (c) => {
   return c.json({ status: 'ok', timestamp: new Date().toISOString() });
 });
 
-app.post('/cards', async (c) => {
+app.post('/api/cards', async (c) => {
   const body = await c.req.parseBody();
   const parsed = generateCardSchema.safeParse(body);
   if (!parsed.success) {
@@ -131,7 +131,7 @@ app.get('/api/quotes', async (c) => {
   }
 });
 
-app.post('/ecards', async (c) => {
+app.post('/api/ecards', async (c) => {
   const body = await c.req.json();
   const parsed = createEcardSchema.safeParse(body);
   if (!parsed.success) {
@@ -148,7 +148,7 @@ app.post('/ecards', async (c) => {
 });
 
 // Orders API
-app.post('/orders', async (c) => {
+app.post('/api/orders', async (c) => {
   const body = await c.req.json();
   const parsed = createOrderSchema.safeParse(body);
   if (!parsed.success) {
@@ -185,7 +185,7 @@ app.post('/orders', async (c) => {
   }
 });
 
-app.post('/orders/:id/checkout', async (c) => {
+app.post('/api/orders/:id/checkout', async (c) => {
   const id = c.req.param('id');
   const parsed = z.object({ id: z.string().min(1) }).safeParse({ id });
   if (!parsed.success) {
@@ -201,7 +201,7 @@ app.post('/orders/:id/checkout', async (c) => {
   }
 });
 
-app.get('/orders/:id', async (c) => {
+app.get('/api/orders/:id', async (c) => {
   const id = c.req.param('id');
   const parsed = z.object({ id: z.string().min(1) }).safeParse({ id });
   if (!parsed.success) {
@@ -218,7 +218,7 @@ app.get('/orders/:id', async (c) => {
   }
 });
 
-app.get('/images/:id', async (c) => {
+app.get('/api/images/:id', async (c) => {
   const id = c.req.param('id');
   const stage = c.req.query('stage');
   const parsed = getImageParamsSchema.safeParse({ id, stage });
@@ -242,7 +242,7 @@ app.get('/images/:id', async (c) => {
   }
 });
 
-app.get('/products/:sku', async (c) => {
+app.get('/api/products/:sku', async (c) => {
   const sku = c.req.param('sku');
   const parsed = z.object({ sku: z.string().min(1) }).safeParse({ sku });
   if (!parsed.success) {
@@ -259,7 +259,7 @@ app.get('/products/:sku', async (c) => {
   }
 });
 
-app.post('/webhooks/stripe', async (c) => {
+app.post('/api/webhooks/stripe', async (c) => {
   // Stripe requires an unparsed string to verify the signature
   const payload = await c.req.text();
   const signature = c.req.header('stripe-signature');
