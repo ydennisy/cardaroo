@@ -1,7 +1,10 @@
 import { getLogger } from '../logger.js';
 import { config } from '../config.js';
-
-type CurrencyCode = 'GBP' | 'USD' | 'EUR';
+import {
+  shippingMethods,
+  type CurrencyCode,
+  type ShippingMethod,
+} from '../domain/commerce.js';
 
 type GetQuoteInput = {
   destinationCountryCode: string;
@@ -14,13 +17,6 @@ type QuoteItem = {
   attributes: Record<string, any>;
   assets: { printArea: string }[];
 };
-
-type ShippingMethod =
-  | 'budget'
-  | 'standard'
-  | 'standardplus'
-  | 'express'
-  | 'overnight';
 
 type QuoteResponse = {
   shippingMethod: ShippingMethod;
@@ -64,14 +60,6 @@ const HARDCODED_ITEMS: QuoteItem[] = [
 
 class GetQuoteUseCase {
   async execute(input: GetQuoteInput): Promise<QuoteResponse[]> {
-    const shippingMethods: ShippingMethod[] = [
-      'budget',
-      'standard',
-      'standardplus',
-      'express',
-      'overnight',
-    ];
-
     const PROFIT = 1.3;
 
     const results = await Promise.all(

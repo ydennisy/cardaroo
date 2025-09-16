@@ -1,4 +1,10 @@
 import { sqliteTable, text, integer, index } from 'drizzle-orm/sqlite-core';
+import {
+  shippingMethods,
+  currencyCodes,
+  type ShippingMethod,
+  type CurrencyCode,
+} from '../../domain/commerce.js';
 
 const orderStatusEnum = [
   'draft',
@@ -10,15 +16,9 @@ const orderStatusEnum = [
   'canceled',
 ] as const;
 
-const shippingMethodEnum = [
-  'budget',
-  'standard',
-  'standardplus',
-  'express',
-  'overnight',
-] as const;
+const shippingMethodEnum = shippingMethods;
 
-const currencyEnum = ['GBP', 'USD', 'EUR'] as const;
+const currencyEnum = currencyCodes;
 const prodigiStatusEnum = [
   'submitted',
   'accepted',
@@ -88,9 +88,6 @@ const webhookEventsTable = sqliteTable('webhook_events', {
 type OrderRecord = typeof ordersTable.$inferSelect;
 type WebhookEventRecord = typeof webhookEventsTable.$inferSelect;
 type OrderStatus = (typeof orderStatusEnum)[number];
-type ShippingMethod = (typeof shippingMethodEnum)[number];
-type CurrencyCode = (typeof currencyEnum)[number];
-
 export {
   ordersTable,
   webhookEventsTable,

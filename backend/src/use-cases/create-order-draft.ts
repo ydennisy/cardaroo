@@ -4,7 +4,7 @@ import type { OrdersRepository } from '../external/repositories/orders-repositor
 import type {
   CurrencyCode,
   ShippingMethod,
-} from '../external/database/schema.js';
+} from '../domain/commerce.js';
 
 const log = getLogger('create-order-draft');
 

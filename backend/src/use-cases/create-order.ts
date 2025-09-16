@@ -1,7 +1,7 @@
 import { getLogger } from '../logger.js';
 import { config } from '../config.js';
 import type { Storage } from './ports/storage.js';
-import type { ShippingMethod } from '../external/database/schema.js';
+import type { ShippingMethod } from '../domain/commerce.js';
 
 const log = getLogger('create-order');
 

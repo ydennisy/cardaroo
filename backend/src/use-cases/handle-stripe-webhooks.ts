@@ -2,7 +2,7 @@ import Stripe from 'stripe';
 import { getLogger } from '../logger.js';
 import { config } from '../config.js';
 import { CreateOrderUseCase } from './create-order.js';
-import type { ShippingMethod } from '../external/database/schema.js';
+import type { ShippingMethod } from '../domain/commerce.js';
 import type { OrdersRepository } from '../external/repositories/orders-repository.js';
 import type { WebhookEventsRepository } from '../external/repositories/webhook-events-repository.js';
 

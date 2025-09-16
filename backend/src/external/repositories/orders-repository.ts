@@ -3,10 +3,12 @@ import type { DatabaseClient } from '../database/client.js';
 import {
   ordersTable,
   type OrderRecord,
-  type ShippingMethod,
-  type CurrencyCode,
   type OrderStatus,
 } from '../database/schema.js';
+import type {
+  ShippingMethod,
+  CurrencyCode,
+} from '../../domain/commerce.js';
 
 type Recipient = {
   firstName: string;

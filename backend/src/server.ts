@@ -16,6 +16,7 @@ import {
   ordersRepository,
   sendEcardUseCase,
 } from './use-cases/index.js';
+import { currencyCodes, shippingMethods } from './domain/commerce.js';
 
 import type { ClientErrorStatusCode } from 'hono/utils/http-status';
 import { DomainError, isDomainError, toErrorResponse } from './errors.js';
@@ -49,7 +50,7 @@ const generateCardSchema = z.object({
 
 const getQuoteSchema = z.object({
   destinationCountryCode: z.string().min(2).max(2).default('GB'),
-  currencyCode: z.enum(['GBP', 'USD', 'EUR']).default('GBP'),
+  currencyCode: z.enum(currencyCodes).default(currencyCodes[0]),
 });
 
 const getImageParamsSchema = z.object({
@@ -59,15 +60,9 @@ const getImageParamsSchema = z.object({
 
 const createOrderSchema = z.object({
   cardId: z.string().min(1),
-  shippingMethod: z.enum([
-    'budget',
-    'standard',
-    'standardplus',
-    'express',
-    'overnight',
-  ]),
+  shippingMethod: z.enum(shippingMethods),
   destinationCountryCode: z.string().min(2).max(2),
-  currencyCode: z.enum(['GBP', 'USD', 'EUR']),
+  currencyCode: z.enum(currencyCodes),
   cardCost: z.number().positive(),
   shippingCost: z.number().nonnegative(),
   taxCost: z.number().nonnegative(),
