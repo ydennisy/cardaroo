@@ -99,7 +99,7 @@ app.post('/cards', async (c) => {
     return c.json({ result });
   } catch (err) {
     log.error(err);
-    return c.json({ error: 'failed to create card' }, 500);
+    return c.json({ error: { message: 'failed to generate card' } }, 500);
   }
 });
 
