@@ -43,7 +43,7 @@ const carouselUi = {
       </div>
 
       <!-- Sample Cards Carousel -->
-      <div class="rounded-2xl bg-white/70 p-6 shadow-xl backdrop-blur sm:p-10">
+      <div class="p-6 sm:p-10">
         <UCarousel
           :items="sampleCardImages"
           :autoplay="carouselAutoplay"
