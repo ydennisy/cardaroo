@@ -1,30 +1,65 @@
 <script setup>
-const exampleCards = [
+const carouselItemClass = 'basis-full sm:basis-1/2 lg:basis-1/3 px-2';
+
+const sampleCardImages = [
   {
-    id: 1,
-    title: 'Happy Birthday Sarah!',
-    subtitle: 'Hope your day is amazing',
-    footer: 'Love, Mom & Dad',
-    gradient: 'from-pink-500 to-rose-400',
-    description: 'Colorful birthday theme with balloons',
+    src: '/sample-cards/birthday-balloons.svg',
+    alt: 'Festive birthday greeting card with colorful balloons.',
+    title: 'Birthday Balloons',
+    description:
+      'Bright gradients and balloons capture the excitement of birthday celebrations.',
+    class: carouselItemClass,
   },
   {
-    id: 2,
-    title: 'Congratulations!',
-    subtitle: 'On your graduation',
-    footer: 'So proud of you!',
-    gradient: 'from-blue-500 to-indigo-600',
-    description: 'Elegant celebration design',
+    src: '/sample-cards/anniversary-bouquet.svg',
+    alt: 'Romantic anniversary card with modern floral illustration.',
+    title: 'Anniversary Bouquet',
+    description:
+      'Soft florals and warm tones for celebrating everlasting love.',
+    class: carouselItemClass,
   },
   {
-    id: 3,
-    title: 'Thank You',
-    subtitle: 'For everything you do',
-    footer: 'With gratitude',
-    gradient: 'from-green-500 to-emerald-600',
-    description: 'Heartfelt appreciation card',
+    src: '/sample-cards/thank-you-notes.svg',
+    alt: 'Thank you card with layered notes and green palette.',
+    title: 'Thoughtful Thanks',
+    description:
+      'A handwritten inspired layout that says thank you with heart.',
+    class: carouselItemClass,
+  },
+  {
+    src: '/sample-cards/holiday-cheer.svg',
+    alt: 'Holiday card featuring snowy mountains and moonlit sky.',
+    title: 'Holiday Cheer',
+    description:
+      'Wintry blues and sparkling snow for festive seasonal greetings.',
+    class: carouselItemClass,
+  },
+  {
+    src: '/sample-cards/graduation-stars.svg',
+    alt: 'Graduation card with golden stars over deep blue background.',
+    title: 'Graduation Stars',
+    description: 'Bold contrast and celebratory stars welcome new adventures.',
+    class: carouselItemClass,
+  },
+  {
+    src: '/sample-cards/new-baby-stars.svg',
+    alt: 'New baby card with soft pastel clouds and stars.',
+    title: 'Welcome Little One',
+    description: 'Gentle hues and dreamy shapes celebrate growing families.',
+    class: carouselItemClass,
   },
 ];
+
+const carouselAutoplay = {
+  delay: 4000,
+  stopOnInteraction: false,
+};
+
+const carouselUi = {
+  container: 'gap-4',
+  dots: 'mt-8 flex justify-center gap-2',
+  dot: 'h-2.5 w-2.5 rounded-full bg-gray-300 transition-all duration-300 data-[state=active]:w-6 data-[state=active]:bg-blue-500',
+};
 </script>
 
 <template>
@@ -32,45 +67,55 @@ const exampleCards = [
     <AppHeader />
 
     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
-      <!-- Hero Section with Examples -->
+      <!-- Hero Section -->
       <div class="text-center mb-12">
         <h2 class="text-4xl font-bold text-gray-900 mb-4">
-          Create Personalized Greetings Card in Seconds
+          Create Personalized Greetings Cards in Seconds
         </h2>
         <p class="text-xl text-gray-600 mb-8 max-w-3xl mx-auto">
-          Upload a photo, describe your vision, and watch AI create the perfect
-          greeting card. Send as free e-card or order premium printed cards to
-          be delivered to your special someone!
+          Upload a photo, describe your vision, and create the perfect greetings
+          card. Send as free e-card or order premium printed cards to be
+          delivered to your special someone!
         </p>
+      </div>
 
-        <!-- Example Cards Gallery -->
-        <div class="grid grid-cols-1 md:grid-cols-3 gap-6 mb-8">
-          <div
-            v-for="example in exampleCards"
-            :key="example.id"
-            class="group cursor-pointer"
-          >
-            <div
-              class="bg-white rounded-lg shadow-lg overflow-hidden transform transition-transform group-hover:scale-105"
-            >
-              <div class="h-48 bg-gradient-to-br" :class="example.gradient">
-                <div
-                  class="p-6 h-full flex flex-col justify-between text-white"
-                >
-                  <div>
-                    <h3 class="text-lg font-bold">{{ example.title }}</h3>
-                    <p class="text-sm opacity-90">{{ example.subtitle }}</p>
-                  </div>
-                  <p class="text-xs opacity-75">{{ example.footer }}</p>
-                </div>
+      <!-- Sample Cards Carousel -->
+      <div class="rounded-2xl bg-white/70 p-6 shadow-xl backdrop-blur sm:p-10">
+        <UCarousel
+          :items="sampleCardImages"
+          :autoplay="carouselAutoplay"
+          :ui="carouselUi"
+          loop
+          dots
+          class="w-full"
+        >
+          <template #default="{ item }">
+            <div class="flex h-full flex-col items-center gap-4">
+              <div
+                class="w-full overflow-hidden rounded-2xl shadow-lg ring-1 ring-gray-200/70"
+              >
+                <img
+                  :src="item.src"
+                  :alt="item.alt"
+                  class="h-64 w-full object-cover"
+                  loading="lazy"
+                  decoding="async"
+                />
               </div>
-              <div class="p-3 text-sm text-gray-600">
-                {{ example.description }}
+              <div class="text-center">
+                <h3 class="text-lg font-semibold text-gray-900">
+                  {{ item.title }}
+                </h3>
+                <p class="text-sm text-gray-600">
+                  {{ item.description }}
+                </p>
               </div>
             </div>
-          </div>
-        </div>
+          </template>
+        </UCarousel>
+      </div>
 
+      <div class="mt-12 text-center">
         <NuxtLink to="/create">
           <UButton
             size="xl"

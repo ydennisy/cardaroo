@@ -1,0 +1,30 @@
+<svg width="480" height="320" viewBox="0 0 480 320" fill="none" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <linearGradient id="babyGradient" x1="60" y1="0" x2="420" y2="320" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#E0E7FF" />
+      <stop offset="1" stop-color="#C7D2FE" />
+    </linearGradient>
+    <radialGradient id="cloudGlow" cx="0" cy="0" r="1" gradientTransform="translate(200 160) rotate(90) scale(120)" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#FFFFFF" />
+      <stop offset="1" stop-color="#E0E7FF" stop-opacity="0" />
+    </radialGradient>
+  </defs>
+  <rect x="24" y="24" width="432" height="272" rx="36" fill="url(#babyGradient)" />
+  <circle cx="240" cy="160" r="120" fill="url(#cloudGlow)" opacity="0.8" />
+  <g fill="#F9A8D4" opacity="0.8">
+    <circle cx="180" cy="150" r="32" />
+    <circle cx="232" cy="140" r="36" />
+    <circle cx="280" cy="150" r="28" />
+    <circle cx="212" cy="182" r="30" />
+    <circle cx="260" cy="188" r="26" />
+  </g>
+  <g fill="#F97316" opacity="0.7">
+    <circle cx="140" cy="80" r="6" />
+    <circle cx="180" cy="64" r="5" />
+    <circle cx="220" cy="84" r="6" />
+    <circle cx="260" cy="60" r="5" />
+    <circle cx="300" cy="78" r="6" />
+  </g>
+  <text x="50%" y="70%" text-anchor="middle" font-family="'Inter', 'Helvetica Neue', sans-serif" font-size="32" font-weight="700" fill="#1E1B4B">Welcome Little One</text>
+  <text x="50%" y="80%" text-anchor="middle" font-family="'Inter', 'Helvetica Neue', sans-serif" font-size="18" font-weight="500" fill="#312E81">So loved already</text>
+</svg>
