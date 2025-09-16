@@ -3,49 +3,12 @@ const carouselItemClass = 'basis-full sm:basis-1/2 lg:basis-1/3 px-2';
 
 const sampleCardImages = [
   {
-    src: '/sample-cards/birthday-balloons.svg',
-    alt: 'Festive birthday greeting card with colorful balloons.',
-    title: 'Birthday Balloons',
-    description:
-      'Bright gradients and balloons capture the excitement of birthday celebrations.',
-    class: carouselItemClass,
-  },
-  {
-    src: '/sample-cards/anniversary-bouquet.svg',
-    alt: 'Romantic anniversary card with modern floral illustration.',
-    title: 'Anniversary Bouquet',
-    description:
-      'Soft florals and warm tones for celebrating everlasting love.',
-    class: carouselItemClass,
-  },
-  {
-    src: '/sample-cards/thank-you-notes.svg',
-    alt: 'Thank you card with layered notes and green palette.',
-    title: 'Thoughtful Thanks',
-    description:
-      'A handwritten inspired layout that says thank you with heart.',
-    class: carouselItemClass,
-  },
-  {
-    src: '/sample-cards/holiday-cheer.svg',
-    alt: 'Holiday card featuring snowy mountains and moonlit sky.',
-    title: 'Holiday Cheer',
-    description:
-      'Wintry blues and sparkling snow for festive seasonal greetings.',
-    class: carouselItemClass,
-  },
-  {
-    src: '/sample-cards/graduation-stars.svg',
-    alt: 'Graduation card with golden stars over deep blue background.',
-    title: 'Graduation Stars',
-    description: 'Bold contrast and celebratory stars welcome new adventures.',
-    class: carouselItemClass,
-  },
-  {
-    src: '/sample-cards/new-baby-stars.svg',
-    alt: 'New baby card with soft pastel clouds and stars.',
-    title: 'Welcome Little One',
-    description: 'Gentle hues and dreamy shapes celebrate growing families.',
+    originalSrc: '/sample-cards/james-original.jpg',
+    generatedSrc: '/sample-cards/james-generated.png',
+    originalAlt: 'Original photo of James that inspired the card design',
+    generatedAlt: 'AI-generated greeting card featuring James',
+    title: 'James\'s Custom Card',
+    description: 'From a simple photo to a stunning personalized greeting card',
     class: carouselItemClass,
   },
 ];
@@ -90,23 +53,49 @@ const carouselUi = {
           class="w-full"
         >
           <template #default="{ item }">
-            <div class="flex h-full flex-col items-center gap-4">
-              <div
-                class="w-full overflow-hidden rounded-2xl shadow-lg ring-1 ring-gray-200/70"
-              >
-                <img
-                  :src="item.src"
-                  :alt="item.alt"
-                  class="h-64 w-full object-cover"
-                  loading="lazy"
-                  decoding="async"
-                />
+            <div class="flex h-full flex-col items-center gap-6">
+              <!-- Before & After Layout -->
+              <div class="relative w-full max-w-md">
+                <!-- Main Generated Card -->
+                <div class="relative z-10 overflow-hidden rounded-2xl shadow-xl ring-1 ring-gray-200/70" style="aspect-ratio: 5/7;">
+                  <img
+                    :src="item.generatedSrc"
+                    :alt="item.generatedAlt"
+                    class="h-full w-full object-contain bg-white"
+                    loading="lazy"
+                    decoding="async"
+                  />
+                  <!-- "Generated" Badge -->
+                  <div class="absolute top-3 right-3 rounded-full bg-gradient-to-r from-green-500 to-emerald-500 px-3 py-1 text-xs font-semibold text-white shadow-lg">
+                    Generated
+                  </div>
+                </div>
+
+                <!-- Original Photo - Tilted and Overlapping -->
+                <div class="absolute -bottom-4 -left-4 z-20 transform -rotate-12 transition-transform duration-300 hover:rotate-0 hover:scale-110">
+                  <div class="overflow-hidden rounded-xl shadow-2xl ring-2 ring-white w-20 h-24">
+                    <img
+                      :src="item.originalSrc"
+                      :alt="item.originalAlt"
+                      class="h-full w-full object-cover"
+                      loading="lazy"
+                      decoding="async"
+                    />
+                  </div>
+                  <!-- "Original" Label -->
+                  <div class="absolute -bottom-2 -right-2 rounded-full bg-gradient-to-r from-blue-500 to-purple-500 px-2 py-0.5 text-xs font-semibold text-white shadow-lg">
+                    Original
+                  </div>
+                </div>
+
               </div>
-              <div class="text-center">
-                <h3 class="text-lg font-semibold text-gray-900">
+
+              <!-- Card Info -->
+              <div class="text-center space-y-2">
+                <h3 class="text-xl font-bold text-gray-900">
                   {{ item.title }}
                 </h3>
-                <p class="text-sm text-gray-600">
+                <p class="text-sm text-gray-600 max-w-xs">
                   {{ item.description }}
                 </p>
               </div>
