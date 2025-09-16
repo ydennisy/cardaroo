@@ -10,6 +10,7 @@ interface Props {
 interface Emits {
   (e: 'generated', payload: { image: string | null; id: string | null }): void;
   (e: 'next'): void;
+  (e: 'change-image'): void;
 }
 
 const props = defineProps<Props>();
@@ -19,6 +20,16 @@ const isGenerating = ref(false);
 const generationProgress = ref(0);
 const generatedCard = ref<string | null>(null);
 const generatedCardId = ref<string | null>(null);
+const errorMessage = ref<string | null>(null);
+const errorCode = ref<string | null>(null);
+
+const isProhibitedContent = computed(() => errorCode.value === 'PROHIBITED_CONTENT');
+
+const defaultGenerationErrorMessage =
+  'We could not generate your card right now. Please try again.';
+const prohibitedContentMessage =
+  "We couldn't use that photo because it looks like it features a famous person. " +
+  'Please upload a different image that you have permission to use.';
 
 const generateCard = async () => {
   if (!props.file) return;
@@ -26,6 +37,9 @@ const generateCard = async () => {
   generationProgress.value = 0;
   generatedCard.value = null;
   generatedCardId.value = null;
+  errorMessage.value = null;
+  errorCode.value = null;
+  emit('generated', { image: null, id: null });
 
   const progressInterval = setInterval(() => {
     generationProgress.value = Math.min(generationProgress.value + 5, 90);
@@ -44,7 +58,54 @@ const generateCard = async () => {
       method: 'POST',
       body: formData,
     });
-    const { result } = await response.json();
+    let data: unknown = null;
+    try {
+      data = await response.json();
+    } catch {
+      data = null;
+    }
+
+    if (!response.ok) {
+      let message = defaultGenerationErrorMessage;
+      let code: string | null = null;
+
+      if (typeof data === 'string') {
+        message = data;
+      } else if (data && typeof data === 'object') {
+        const payload = data as Record<string, unknown>;
+        if (typeof payload.error === 'string') {
+          message = payload.error;
+        } else if (payload.error && typeof payload.error === 'object') {
+          const errorPayload = payload.error as Record<string, unknown>;
+          if (typeof errorPayload.code === 'string') {
+            code = errorPayload.code;
+          }
+          if (code === 'PROHIBITED_CONTENT') {
+            message = prohibitedContentMessage;
+          } else if (
+            typeof errorPayload.message === 'string' &&
+            errorPayload.message.trim()
+          ) {
+            message = errorPayload.message;
+          }
+        }
+      }
+
+      const error = new Error(message);
+      (error as { code?: string | null }).code = code;
+      throw error;
+    }
+
+    const resultPayload =
+      data && typeof data === 'object'
+        ? (data as { result?: { image?: string | null; id?: string | null } })
+        : null;
+
+    const result = resultPayload?.result;
+    if (!result || !result.image) {
+      throw new Error(defaultGenerationErrorMessage);
+    }
+
     generatedCard.value = result.image || null;
     generatedCardId.value = result.id || null;
     emit('generated', {
@@ -53,6 +114,27 @@ const generateCard = async () => {
     });
   } catch (e) {
     console.error('generation failed', e);
+    generatedCard.value = null;
+    generatedCardId.value = null;
+    const fallbackMessage = defaultGenerationErrorMessage;
+    if (e && typeof e === 'object' && 'code' in e) {
+      const errWithCode = e as { code?: string | null };
+      errorCode.value = typeof errWithCode.code === 'string' ? errWithCode.code : null;
+    } else {
+      errorCode.value = null;
+    }
+    if (e instanceof Error && e.message) {
+      errorMessage.value = e.message;
+    } else if (
+      e &&
+      typeof e === 'object' &&
+      'message' in e &&
+      typeof (e as { message?: unknown }).message === 'string'
+    ) {
+      errorMessage.value = ((e as { message?: string }).message as string) || fallbackMessage;
+    } else {
+      errorMessage.value = fallbackMessage;
+    }
   } finally {
     clearInterval(progressInterval);
     generationProgress.value = 100;
@@ -70,6 +152,10 @@ onMounted(() => {
 
 const handleNext = () => {
   emit('next');
+};
+
+const handleChangeImage = () => {
+  emit('change-image');
 };
 </script>
 
@@ -89,6 +175,37 @@ const handleNext = () => {
           class="bg-blue-600 h-2 rounded-full transition-all duration-300"
           :style="`width: ${generationProgress}%`"
         ></div>
+      </div>
+    </div>
+
+    <div v-else-if="errorMessage" class="max-w-xl mx-auto">
+      <Icon
+        name="i-heroicons-information-circle"
+        class="mx-auto h-16 w-16 text-amber-500 mb-4"
+      />
+      <h3 class="text-2xl font-bold text-gray-900 mb-4">
+        {{
+          isProhibitedContent
+            ? "We couldn't use that photo"
+            : "We couldn't generate your card"
+        }}
+      </h3>
+      <p class="text-gray-600 mb-6">
+        {{ errorMessage }}
+      </p>
+      <div class="flex flex-col sm:flex-row justify-center gap-4">
+        <UButton
+          v-if="!isProhibitedContent"
+          variant="outline"
+          @click="regenerateCard"
+        >
+          <Icon name="i-heroicons-arrow-path" class="mr-2" />
+          Try again
+        </UButton>
+        <UButton color="primary" @click="handleChangeImage">
+          <Icon name="i-heroicons-photo" class="mr-2" />
+          Choose a different image
+        </UButton>
       </div>
     </div>
 

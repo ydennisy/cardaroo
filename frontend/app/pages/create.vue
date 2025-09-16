@@ -21,6 +21,12 @@ const {
   ecardStatus,
   ecardError,
 } = useCreateFlow();
+
+const handleChangeImageRequest = () => {
+  handleGenerated({ image: null, id: null });
+  handleClear();
+  currentStep.value = 'upload';
+};
 </script>
 
 <template>
@@ -86,6 +92,7 @@ const {
             :card-data="cardData"
             @generated="handleGenerated"
             @next="nextStep"
+            @change-image="handleChangeImageRequest"
           />
         </div>
 
