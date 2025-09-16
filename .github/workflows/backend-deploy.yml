@@ -29,7 +29,6 @@ jobs:
         working-directory: backend
         env:
           NODE_ENV: production
-          PORT: 8080
           LOG_LEVEL: info
           LOG_PRETTY: false
           FRONTEND_URL: https://kg1-prod-405611.web.app
