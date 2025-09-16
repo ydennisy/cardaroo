@@ -23,6 +23,7 @@ jobs:
       - run: pnpm build
 
       - uses: FirebaseExtended/action-hosting-deploy@v0
+        working-directory: backend
         with:
           repoToken: ${{ secrets.GITHUB_TOKEN }}
           firebaseServiceAccount: ${{ secrets.FIREBASE_SERVICE_ACCOUNT_KG1_PROD_405611 }}
