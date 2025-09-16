@@ -1,0 +1,29 @@
+name: "[BACKEND] Run database migrations"
+
+on:
+  push:
+    branches:
+      - main
+    paths:
+      - 'backend/drizzle/**'
+      - '.github/workflows/backend-migrations.yml'
+  workflow_dispatch:
+
+jobs:
+  migrate:
+    # TODO: remove when ready to automate!
+    if: ${{ github.event_name == 'workflow_dispatch' }}
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: pnpm/action-setup@v4
+
+      - name: install dependencies
+        run: pnpm --filter @gcards/backend install --frozen-lockfile
+
+      - name: run migrations
+        run: pnpm --filter @gcards/backend run db:migrate
+        env:
+          DATABASE_URL: ${{ secrets.DATABASE_URL }}
+          DATABASE_TOKEN: ${{ secrets.DATABASE_TOKEN }}
