@@ -34,4 +34,4 @@ jobs:
           firebaseServiceAccount: ${{ secrets.FIREBASE_SERVICE_ACCOUNT_KG1_PROD_405611 }}
           channelId: live
           projectId: kg1-prod-405611
-          entryPoint: frontend
+          # entryPoint: frontend
