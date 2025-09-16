@@ -34,11 +34,50 @@ if (config.LOG_PRETTY) {
   }
 }
 
+type CloudLogSeverity =
+  | 'DEFAULT'
+  | 'DEBUG'
+  | 'INFO'
+  | 'NOTICE'
+  | 'WARNING'
+  | 'ERROR'
+  | 'CRITICAL'
+  | 'ALERT'
+  | 'EMERGENCY';
+
+const severityByPinoLevel = {
+  trace: 'DEBUG',
+  debug: 'DEBUG',
+  info: 'INFO',
+  warn: 'WARNING',
+  error: 'ERROR',
+  fatal: 'CRITICAL',
+  silent: 'DEFAULT',
+} as const satisfies Record<string, CloudLogSeverity>;
+
+const defaultCloudSeverity: CloudLogSeverity = 'DEFAULT';
+
+function mapLevelToSeverity(levelLabel: string): CloudLogSeverity {
+  if (levelLabel in severityByPinoLevel) {
+    return severityByPinoLevel[levelLabel as keyof typeof severityByPinoLevel];
+  }
+
+  return defaultCloudSeverity;
+}
+
 const logger = pino({
   // LOG_LEVEL allows consumers to adjust verbosity (e.g. "debug" in dev).
   // Defaults to "info" so production builds are not overly noisy.
   level: config.LOG_LEVEL ?? 'info',
   transport,
+  formatters: {
+    level(label, number) {
+      return {
+        level: number,
+        severity: mapLevelToSeverity(label),
+      };
+    },
+  },
 });
 
 function getLogger(name: string) {
