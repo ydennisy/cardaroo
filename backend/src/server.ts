@@ -124,6 +124,8 @@ app.get('/api/quotes', async (c) => {
 
   try {
     const quotes = await getQuoteUseCase.execute(parsed.data);
+    // allow CDN caches to serve quotes for four hours while keeping browser caches disabled
+    c.header('Cache-Control', 'public, max-age=0, s-maxage=14400');
     return c.json({ quotes });
   } catch (err) {
     log.error(err);
