@@ -10,7 +10,7 @@ type GetProductDetailsInput = {
 class GetProductDetailsUseCase {
   async execute(input: GetProductDetailsInput): Promise<unknown> {
     try {
-      const url = `https://api.sandbox.prodigi.com/v4.0/products/${encodeURIComponent(
+      const url = `${config.PRODIGI_API_URL}/products/${encodeURIComponent(
         input.sku
       )}`;
 

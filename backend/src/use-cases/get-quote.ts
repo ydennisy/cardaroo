@@ -123,17 +123,14 @@ class GetQuoteUseCase {
       items: HARDCODED_ITEMS,
     };
 
-    const response = await fetch(
-      'https://api.sandbox.prodigi.com/v4.0/quotes',
-      {
-        method: 'POST',
-        headers: {
-          'X-API-Key': config.PRODIGI_API_KEY,
-          'Content-Type': 'application/json',
-        },
-        body: JSON.stringify(payload),
-      }
-    );
+    const response = await fetch(`${config.PRODIGI_API_URL}/quotes`, {
+      method: 'POST',
+      headers: {
+        'X-API-Key': config.PRODIGI_API_KEY,
+        'Content-Type': 'application/json',
+      },
+      body: JSON.stringify(payload),
+    });
 
     if (!response.ok) {
       throw new Error(`HTTP error! status: ${response.status}`);
