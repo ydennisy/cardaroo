@@ -18,7 +18,7 @@ export default defineNuxtConfig({
       routes: ['/'],
     },
   },
-  modules: ['@nuxt/ui'],
+  modules: ['@nuxt/ui', 'nuxt-gtag'],
   // Force a single, light theme across the site.
   // Nuxt UI installs @nuxtjs/color-mode under the hood; configure it here
   // to avoid following system/browser preference during hydration.
@@ -29,4 +29,7 @@ export default defineNuxtConfig({
     disableTransition: true,
   },
   css: ['~/assets/css/main.css'],
+  gtag: {
+    id: 'G-LQ1D20VSJ6',
+  },
 });
