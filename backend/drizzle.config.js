@@ -63,12 +63,30 @@ if (!globalThis[resolverPatchedFlag]) {
   globalThis[resolverPatchedFlag] = true;
 }
 
+const databaseUrl = process.env.DATABASE_URL;
+const databaseToken =
+  process.env.DATABASE_TOKEN ?? process.env.DATABASE_AUTH_TOKEN ?? undefined;
+
+const usesTurso =
+  typeof databaseUrl === 'string' && databaseUrl.startsWith('libsql://');
+
+if (!databaseUrl) {
+  throw new Error('DATABASE_URL is required for drizzle-kit configuration');
+}
+
+if (usesTurso && !databaseToken) {
+  throw new Error(
+    'DATABASE_TOKEN or DATABASE_AUTH_TOKEN is required when DATABASE_URL uses libsql://'
+  );
+}
+
+const dbCredentials = usesTurso
+  ? { url: databaseUrl, authToken: databaseToken }
+  : { url: databaseUrl };
+
 export default defineConfig({
   out: './drizzle',
   schema: './src/external/database/schema.ts',
-  dialect: 'sqlite',
-  dbCredentials: {
-    url: process.env.DATABASE_URL,
-    authToken: process.env.DATABASE_TOKEN,
-  },
+  dialect: usesTurso ? 'turso' : 'sqlite',
+  dbCredentials,
 });

@@ -10,6 +10,7 @@
 - **Typecheck:** `pnpm --filter backend typecheck`.
 - **Migrations:** `pnpm --filter backend db:migrate:remote` loads credentials
   from `.env.remote` (override with `REMOTE_ENV_FILE`) and applies Drizzle
-  migrations to the Turso database.
+  migrations to the Turso database (supports `DATABASE_TOKEN` or
+  `DATABASE_AUTH_TOKEN`).
 - **Deploy:** GitHub Actions calls `make gcloud-deploy` to publish the service
   to Google Cloud Run (`gcards-backend` in project `kg1-prod-405611`).
