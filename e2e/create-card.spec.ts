@@ -17,7 +17,7 @@ test('card creation to checkout flow', async ({ page }) => {
   await page.getByText('Birthday').click();
   await page.getByText('Cartoon').click();
   const [generateRes] = await Promise.all([
-    page.waitForResponse('**/generate-card'),
+    page.waitForResponse('**/cards'),
     page.click('text=Generate Card'),
   ]);
   const { result: card } = await generateRes.json();
@@ -30,7 +30,7 @@ test('card creation to checkout flow', async ({ page }) => {
   await page.getByText('Your Card is Ready!').waitFor();
   await page.click('text=Choose Delivery');
   await page.getByText('Physical Card').click();
-  const quoteRes = await page.waitForResponse('**/get-quote*');
+  const quoteRes = await page.waitForResponse('**/quotes*');
   const { quotes } = await quoteRes.json();
   expect(quotes.length).toBeGreaterThan(0);
   await page.locator('input[type="radio"]').first().check();

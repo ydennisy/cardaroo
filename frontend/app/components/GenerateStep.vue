@@ -54,7 +54,7 @@ const generateCard = async () => {
     formData.append('artStyle', props.cardData.artStyle);
     formData.append('customStyle', props.cardData.customStyle);
 
-    const response = await fetch(apiUrl('/generate-card'), {
+    const response = await fetch(apiUrl('/cards'), {
       method: 'POST',
       body: formData,
     });

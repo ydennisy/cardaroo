@@ -168,7 +168,7 @@ const fetchQuotes = async () => {
   try {
     const response = await fetch(
       apiUrl(
-        `/get-quote?destinationCountryCode=${physicalData.value.country}&currencyCode=${physicalData.value.currency}`
+        `/quotes?destinationCountryCode=${physicalData.value.country}&currencyCode=${physicalData.value.currency}`
       )
     );
     const data = await response.json();
