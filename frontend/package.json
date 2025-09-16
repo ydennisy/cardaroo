@@ -14,7 +14,7 @@
     "repomix": "pnpx repomix"
   },
   "dependencies": {
-    "@nuxt/ui": "3.3.3",
+    "@nuxt/ui": "3.3.4",
     "@stripe/stripe-js": "7.9.0",
     "nuxt": "4.1.2",
     "tailwindcss": "4.1.13",
