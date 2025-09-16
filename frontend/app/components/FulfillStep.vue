@@ -1,11 +1,21 @@
 <script setup lang="ts">
 import { apiUrl } from '~/composables/useApi';
 import type { FormSubmitEvent, FormError } from '@nuxt/ui';
-import type { CheckoutData, CurrencyCode, EcardData, QuoteResponse, ShippingAddress, ShippingMethod } from '~/composables/useCreateFlow';
+import type {
+  CheckoutData,
+  CurrencyCode,
+  EcardData,
+  EcardStatus,
+  QuoteResponse,
+  ShippingAddress,
+  ShippingMethod,
+} from '~/composables/useCreateFlow';
 
 interface Props {
   generatedCardId: string | null;
   generatedCard?: string | null;
+  ecardStatus: EcardStatus;
+  ecardError?: string | null;
 }
 
 interface Emits {
@@ -52,9 +62,35 @@ const currentSubStep = ref<'select-type' | 'shipping-details' | 'address'>(
 
 // E-card state
 const ecardData = ref<EcardData>({
-  email: '',
+  from: '',
+  to: '',
   message: '',
 });
+
+const isSendingEcard = computed(() => props.ecardStatus === 'loading');
+const hasEcardSuccess = computed(() => props.ecardStatus === 'success');
+const hasEcardError = computed(() => props.ecardStatus === 'error');
+const ecardErrorMessage = computed(
+  () =>
+    props.ecardError ?? 'We could not send your e-card. Please try again.',
+);
+
+const isEcardFormValid = computed(() => {
+  const payload = ecardData.value;
+  return (
+    payload.from.trim() &&
+    payload.to.trim() &&
+    payload.message.trim() &&
+    !!props.generatedCardId
+  );
+});
+
+const isSendDisabled = computed(
+  () => !isEcardFormValid.value || isSendingEcard.value,
+);
+
+const lastSubmittedEcard = ref<EcardData | null>(null);
+const hasEditedSinceSubmit = ref(false);
 
 // Physical card state
 const physicalData = ref<PhysicalData>({
@@ -185,9 +221,24 @@ const handleAddressSubmit = (event: FormSubmitEvent<ShippingAddress>) => {
 };
 
 const handleEcardSend = () => {
-  if (ecardData.value.email && ecardData.value.message) {
-    emit('send-ecard', ecardData.value);
+  if (isSendingEcard.value) {
+    return;
   }
+
+  const trimmed = {
+    from: ecardData.value.from.trim(),
+    to: ecardData.value.to.trim(),
+    message: ecardData.value.message.trim(),
+  };
+
+  if (!trimmed.from || !trimmed.to || !trimmed.message) {
+    return;
+  }
+
+  ecardData.value = trimmed;
+  lastSubmittedEcard.value = { ...trimmed };
+  hasEditedSinceSubmit.value = false;
+  emit('send-ecard', trimmed);
 };
 
 const goToAddressStep = () => {
@@ -203,6 +254,33 @@ const backToShipping = () => {
 };
 
 // Watchers
+watch<[string, string, string]>(
+  () => [ecardData.value.from, ecardData.value.to, ecardData.value.message],
+  ([from, to, message]) => {
+    if (!lastSubmittedEcard.value) {
+      return;
+    }
+    const trimmedFrom = from.trim();
+    const trimmedTo = to.trim();
+    const trimmedMessage = message.trim();
+    const last = lastSubmittedEcard.value;
+    hasEditedSinceSubmit.value =
+      trimmedFrom !== last.from ||
+      trimmedTo !== last.to ||
+      trimmedMessage !== last.message;
+  },
+);
+
+watch(
+  () => props.ecardStatus,
+  (status) => {
+    if (status === 'idle') {
+      lastSubmittedEcard.value = null;
+      hasEditedSinceSubmit.value = false;
+    }
+  },
+);
+
 watch(selectedOption, (val) => {
   if (val === 'physical') {
     currentSubStep.value = 'shipping-details';
@@ -275,14 +353,25 @@ watch(selectedOption, (val) => {
 
       <!-- E-Card Form -->
       <div v-if="selectedOption === 'ecard'" class="mt-8 space-y-4">
-        <UFormField label="Recipient Email" required>
-          <UInput
-            v-model="ecardData.email"
-            type="email"
-            placeholder="recipient@example.com"
-            size="lg"
-          />
-        </UFormField>
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+          <UFormField label="Your Email" required>
+            <UInput
+              v-model="ecardData.from"
+              type="email"
+              placeholder="you@example.com"
+              size="lg"
+            />
+          </UFormField>
+
+          <UFormField label="Recipient Email" required>
+            <UInput
+              v-model="ecardData.to"
+              type="email"
+              placeholder="recipient@example.com"
+              size="lg"
+            />
+          </UFormField>
+        </div>
 
         <UFormField
           label="Personal Message"
@@ -305,11 +394,33 @@ watch(selectedOption, (val) => {
           @click="handleEcardSend"
           size="lg"
           class="w-full"
-          :disabled="!ecardData.email || !ecardData.message"
+          :disabled="isSendDisabled"
         >
-          <Icon name="i-heroicons-paper-airplane" class="mr-2" />
-          Send E-Card
+          <Icon
+            v-if="isSendingEcard"
+            name="i-heroicons-arrow-path"
+            class="mr-2 h-5 w-5 animate-spin"
+          />
+          <Icon
+            v-else
+            name="i-heroicons-paper-airplane"
+            class="mr-2"
+          />
+          <span>{{ isSendingEcard ? 'Sending...' : 'Send E-Card' }}</span>
         </UButton>
+
+        <div
+          v-if="hasEcardSuccess && !hasEditedSinceSubmit"
+          class="rounded-lg border border-green-200 bg-green-50 px-4 py-3 text-sm text-green-800"
+        >
+          Your e-card was sent successfully!
+        </div>
+        <div
+          v-else-if="hasEcardError && !hasEditedSinceSubmit"
+          class="rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-800"
+        >
+          {{ ecardErrorMessage }}
+        </div>
       </div>
     </div>
 

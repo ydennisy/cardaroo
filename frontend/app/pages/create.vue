@@ -18,6 +18,8 @@ const {
   handleCardDataUpdate,
   handleSendEcard,
   handleCheckout,
+  ecardStatus,
+  ecardError,
 } = useCreateFlow();
 </script>
 
@@ -92,6 +94,8 @@ const {
           <FulfillStep
             :generated-card-id="generatedCardId"
             :generated-card="generatedCard"
+            :ecard-status="ecardStatus"
+            :ecard-error="ecardError"
             @back="prevStep"
             @checkout="handleCheckout"
             @send-ecard="handleSendEcard"

@@ -58,9 +58,12 @@ type CheckoutData = {
 };
 
 type EcardData = {
-  email: string;
+  from: string;
+  to: string;
   message: string;
 };
+
+type EcardStatus = 'idle' | 'loading' | 'success' | 'error';
 
 const defaultCardData: CardData = {
   description: '',
@@ -89,6 +92,8 @@ function useCreateFlow() {
   const generatedCard = ref<string | null>(null);
   const generatedCardId = ref<string | null>(null);
   const cardData = ref<CardData>({ ...defaultCardData });
+  const ecardStatus = ref<EcardStatus>('idle');
+  const ecardError = ref<string | null>(null);
 
   const steps: readonly StepDefinition[] = stepDefinitions;
 
@@ -129,23 +134,84 @@ function useCreateFlow() {
   function handleClear() {
     uploadedFile.value = null;
     uploadedImage.value = null;
+    ecardStatus.value = 'idle';
+    ecardError.value = null;
   }
 
   function handleGenerated(payload: { image: string | null; id: string | null }) {
     generatedCard.value = payload.image;
     generatedCardId.value = payload.id;
+    ecardStatus.value = 'idle';
+    ecardError.value = null;
   }
 
   function handleCardDataUpdate(payload: CardData) {
     cardData.value = { ...payload };
   }
 
-  function handleSendEcard(payload: EcardData) {
-    if (!payload.email || !payload.message) {
-      throw new Error('invalid e-card payload');
+  async function handleSendEcard(payload: EcardData) {
+    const trimmedPayload = {
+      from: payload.from.trim(),
+      to: payload.to.trim(),
+      message: payload.message.trim(),
+    };
+
+    if (!trimmedPayload.from || !trimmedPayload.to || !trimmedPayload.message) {
+      ecardStatus.value = 'error';
+      ecardError.value = 'Please complete all e-card details before sending.';
+      return;
     }
-    console.log('sending e-card:', payload);
-    alert('E-card sent successfully!');
+
+    if (!generatedCardId.value) {
+      ecardStatus.value = 'error';
+      ecardError.value = 'Please generate your card before sending it via email.';
+      return;
+    }
+
+    ecardStatus.value = 'loading';
+    ecardError.value = null;
+
+    try {
+      const response = await fetch(apiUrl('/ecards'), {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          cardId: generatedCardId.value,
+          from: trimmedPayload.from,
+          to: trimmedPayload.to,
+          message: trimmedPayload.message,
+        }),
+      });
+
+      if (!response.ok) {
+        let message = 'We could not send your e-card. Please try again.';
+        try {
+          const data = await response.json();
+          if (typeof data === 'string') {
+            message = data;
+          } else if (data && typeof data.error === 'string') {
+            message = data.error;
+          }
+        } catch {
+          // ignore json parse errors and use fallback message
+        }
+        if (message === 'failed to send ecard') {
+          message = 'We could not send your e-card. Please try again.';
+        }
+        throw new Error(message);
+      }
+
+      ecardStatus.value = 'success';
+    } catch (err) {
+      console.error('failed to send ecard', err);
+      ecardStatus.value = 'error';
+      const fallbackMessage = 'We could not send your e-card. Please try again.';
+      if (err instanceof Error && err.message && err.message !== 'failed to send ecard') {
+        ecardError.value = err.message;
+      } else {
+        ecardError.value = fallbackMessage;
+      }
+    }
   }
 
   async function handleCheckout(payload: CheckoutData) {
@@ -242,6 +308,8 @@ function useCreateFlow() {
     handleCardDataUpdate,
     handleSendEcard,
     handleCheckout,
+    ecardStatus,
+    ecardError,
   };
 }
 
@@ -256,4 +324,5 @@ export {
   type ShippingMethod,
   type CurrencyCode,
   type EcardData,
+  type EcardStatus,
 };
