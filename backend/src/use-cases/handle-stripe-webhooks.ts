@@ -3,8 +3,8 @@ import { getLogger } from '../logger.js';
 import { config } from '../config.js';
 import { CreateOrderUseCase } from './create-order.js';
 import type { ShippingMethod } from '../external/database/schema.js';
-import type { OrdersRepository } from '../repositories/orders-repository.js';
-import type { WebhookEventsRepository } from '../repositories/webhook-events-repository.js';
+import type { OrdersRepository } from '../external/repositories/orders-repository.js';
+import type { WebhookEventsRepository } from '../external/repositories/webhook-events-repository.js';
 
 const log = getLogger('handle-stripe-webhooks');
 

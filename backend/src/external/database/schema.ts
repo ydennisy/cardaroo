@@ -1,6 +1,5 @@
 import { sqliteTable, text, integer, index } from 'drizzle-orm/sqlite-core';
 
-// enums
 const orderStatusEnum = [
   'draft',
   'checkout_created',
@@ -71,10 +70,10 @@ const ordersTable = sqliteTable(
     createdAt: integer('created_at').notNull(), // unix ms
     updatedAt: integer('updated_at').notNull(), // unix ms
   },
-  (t) => ({
-    stripeSessionIdx: index('idx_orders_stripe_session').on(t.stripeSessionId),
-    cardIdIdx: index('idx_orders_card_id').on(t.cardId),
-  })
+  (t) => [
+    index('idx_orders_stripe_session').on(t.stripeSessionId),
+    index('idx_orders_card_id').on(t.cardId),
+  ]
 );
 
 // webhook_events ensures idempotent processing of Stripe events

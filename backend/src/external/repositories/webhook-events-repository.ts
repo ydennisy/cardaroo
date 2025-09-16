@@ -2,8 +2,8 @@ import { eq } from 'drizzle-orm';
 import {
   webhookEventsTable,
   type WebhookEventRecord,
-} from '../external/database/schema.js';
-import type { DatabaseClient } from '../external/database/client.js';
+} from '../database/schema.js';
+import type { DatabaseClient } from '../database/client.js';
 
 class WebhookEventsRepository {
   private db: DatabaseClient;

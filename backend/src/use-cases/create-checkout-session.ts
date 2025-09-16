@@ -2,7 +2,7 @@ import Stripe from 'stripe';
 import { getLogger } from '../logger.js';
 import { config } from '../config.js';
 import type { Storage } from './ports/storage.js';
-import type { OrdersRepository } from '../repositories/orders-repository.js';
+import type { OrdersRepository } from '../external/repositories/orders-repository.js';
 
 type CreateCheckoutSessionResponse = {
   checkoutUrl: string;

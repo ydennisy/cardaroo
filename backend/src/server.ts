@@ -14,6 +14,7 @@ import {
   getImageUseCase,
   createOrderDraftUseCase,
   ordersRepository,
+  sendEcardUseCase,
 } from './use-cases/index.js';
 
 const app = new Hono();
@@ -72,18 +73,25 @@ const createOrderSchema = z.object({
   }),
 });
 
+const createEcardSchema = z.object({
+  cardId: z.string(),
+  from: z.email(),
+  to: z.email(),
+  message: z.string(),
+});
+
 app.use(cors());
 
 app.get('/health', (c) => {
   return c.json({ status: 'ok', timestamp: new Date().toISOString() });
 });
 
-app.post('/generate-card', async (c) => {
+app.post('/cards', async (c) => {
   const body = await c.req.parseBody();
   const parsed = generateCardSchema.safeParse(body);
   if (!parsed.success) {
     log.error(parsed.error);
-    return c.json('Invalid payload', 400);
+    return c.json('invalid payload', 400);
   }
 
   try {
@@ -91,11 +99,11 @@ app.post('/generate-card', async (c) => {
     return c.json({ result });
   } catch (err) {
     log.error(err);
-    return c.json({ error: 'failed to generate card' }, 500);
+    return c.json({ error: 'failed to create card' }, 500);
   }
 });
 
-app.get('/get-quote', async (c) => {
+app.get('/quotes', async (c) => {
   const query = c.req.query();
   const parsed = getQuoteSchema.safeParse(query);
   if (!parsed.success) {
@@ -112,13 +120,29 @@ app.get('/get-quote', async (c) => {
   }
 });
 
+app.post('/ecards', async (c) => {
+  const body = await c.req.json();
+  const parsed = createEcardSchema.safeParse(body);
+  if (!parsed.success) {
+    log.error(parsed.error);
+    return c.json('invalid payload', 400);
+  }
+
+  try {
+    await sendEcardUseCase.execute(parsed.data);
+    return c.json(undefined, 201);
+  } catch (err) {
+    return c.json('failed to send ecard', 500);
+  }
+});
+
 // Orders API
 app.post('/orders', async (c) => {
   const body = await c.req.json();
   const parsed = createOrderSchema.safeParse(body);
   if (!parsed.success) {
     log.error(parsed.error);
-    return c.json('Invalid payload', 400);
+    return c.json('invalid payload', 400);
   }
 
   try {

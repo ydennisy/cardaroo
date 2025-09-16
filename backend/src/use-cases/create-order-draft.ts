@@ -1,6 +1,6 @@
 import { randomUUID } from 'node:crypto';
 import { getLogger } from '../logger.js';
-import type { OrdersRepository } from '../repositories/orders-repository.js';
+import type { OrdersRepository } from '../external/repositories/orders-repository.js';
 import type {
   CurrencyCode,
   ShippingMethod,

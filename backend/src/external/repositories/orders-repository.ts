@@ -1,12 +1,12 @@
 import { eq } from 'drizzle-orm';
-import type { DatabaseClient } from '../external/database/client.js';
+import type { DatabaseClient } from '../database/client.js';
 import {
   ordersTable,
   type OrderRecord,
   type ShippingMethod,
   type CurrencyCode,
   type OrderStatus,
-} from '../external/database/schema.js';
+} from '../database/schema.js';
 
 type Recipient = {
   firstName: string;
@@ -70,20 +70,18 @@ class OrdersRepository {
     return order!;
   }
 
-  async setStripeSession(
-    orderId: string,
-    sessionId: string
-  ): Promise<void> {
+  async setStripeSession(orderId: string, sessionId: string): Promise<void> {
     await this.db
       .update(ordersTable)
-      .set({ stripeSessionId: sessionId, status: 'checkout_created', updatedAt: Date.now() })
+      .set({
+        stripeSessionId: sessionId,
+        status: 'checkout_created',
+        updatedAt: Date.now(),
+      })
       .where(eq(ordersTable.id, orderId));
   }
 
-  async markPaid(
-    orderId: string,
-    paymentIntentId: string
-  ): Promise<void> {
+  async markPaid(orderId: string, paymentIntentId: string): Promise<void> {
     await this.db
       .update(ordersTable)
       .set({
@@ -104,7 +102,14 @@ class OrdersRepository {
   async setFulfillment(
     orderId: string,
     prodigiOrderId: string,
-    prodigiStatus: 'submitted' | 'accepted' | 'in_production' | 'on_hold' | 'shipped' | 'cancelled' | 'failed'
+    prodigiStatus:
+      | 'submitted'
+      | 'accepted'
+      | 'in_production'
+      | 'on_hold'
+      | 'shipped'
+      | 'cancelled'
+      | 'failed'
   ): Promise<void> {
     await this.db
       .update(ordersTable)
@@ -132,7 +137,9 @@ class OrdersRepository {
     return order;
   }
 
-  async findByStripeSessionId(sessionId: string): Promise<OrderRecord | undefined> {
+  async findByStripeSessionId(
+    sessionId: string
+  ): Promise<OrderRecord | undefined> {
     const [order] = await this.db
       .select()
       .from(ordersTable)
@@ -142,4 +149,10 @@ class OrdersRepository {
 }
 
 export { OrdersRepository };
-export type { CreateOrderDraftInput, Recipient, OrderStatus, ShippingMethod, CurrencyCode };
+export type {
+  CreateOrderDraftInput,
+  Recipient,
+  OrderStatus,
+  ShippingMethod,
+  CurrencyCode,
+};
