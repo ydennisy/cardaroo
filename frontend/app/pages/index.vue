@@ -4,11 +4,47 @@ const carouselItemClass = 'basis-full sm:basis-1/2 lg:basis-1/3 px-2';
 const sampleCardImages = [
   {
     originalSrc: '/sample-cards/james-original.jpg',
-    generatedSrc: '/sample-cards/james-generated.png',
+    generatedSrc: '/sample-cards/james-generated.webp',
     originalAlt: 'Original photo of James that inspired the card design',
     generatedAlt: 'AI-generated greeting card featuring James',
-    title: 'James\'s Custom Card',
-    description: 'From a simple photo to a stunning personalized greeting card',
+    title: 'Happy Birthday',
+    description: 'James loves nothing more than tennis',
+    class: carouselItemClass,
+  },
+  {
+    originalSrc: '/sample-cards/tom-original.jpg',
+    generatedSrc: '/sample-cards/tom-generated.webp',
+    originalAlt: 'Original photo of Tom that inspired the card design',
+    generatedAlt: 'AI-generated greeting card featuring Tom',
+    title: 'Congratulations',
+    description: 'A man who loves his ice cream',
+    class: carouselItemClass,
+  },
+  {
+    originalSrc: '/sample-cards/alex-original.jpg',
+    generatedSrc: '/sample-cards/alex-generated.webp',
+    originalAlt: 'Original photo of Alex that inspired the card design',
+    generatedAlt: 'AI-generated greeting card featuring Alex',
+    title: 'Getting Hitched!',
+    description: 'Loves the white power ranger',
+    class: carouselItemClass,
+  },
+  {
+    originalSrc: '/sample-cards/dennis-original.jpg',
+    generatedSrc: '/sample-cards/dennis-generated.webp',
+    originalAlt: 'Original photo of Dennis that inspired the card design',
+    generatedAlt: 'AI-generated greeting card featuring Dennis',
+    title: 'Merry Christmas',
+    description: 'Who does not love santa?',
+    class: carouselItemClass,
+  },
+  {
+    originalSrc: '/sample-cards/paul-original.jpg',
+    generatedSrc: '/sample-cards/paul-generated.webp',
+    originalAlt: 'Original photo of Paul that inspired the card design',
+    generatedAlt: 'AI-generated greeting card featuring Paul',
+    title: 'Happy Birthday',
+    description: 'West Ham are waiting for your call',
     class: carouselItemClass,
   },
 ];
@@ -42,6 +78,19 @@ const carouselUi = {
         </p>
       </div>
 
+      <!-- CTA Button -->
+      <div class="mb-12 text-center">
+        <NuxtLink to="/create">
+          <UButton
+            size="xl"
+            class="bg-gradient-to-r from-blue-600 to-purple-600"
+          >
+            Start Creating Your Card
+            <Icon name="i-heroicons-arrow-right" class="ml-2" />
+          </UButton>
+        </NuxtLink>
+      </div>
+
       <!-- Sample Cards Carousel -->
       <div class="p-6 sm:p-10">
         <UCarousel
@@ -57,7 +106,10 @@ const carouselUi = {
               <!-- Before & After Layout -->
               <div class="relative w-full max-w-md">
                 <!-- Main Generated Card -->
-                <div class="relative z-10 overflow-hidden rounded-2xl shadow-xl ring-1 ring-gray-200/70" style="aspect-ratio: 5/7;">
+                <div
+                  class="relative z-10 overflow-hidden rounded-2xl shadow-xl ring-1 ring-gray-200/70"
+                  style="aspect-ratio: 5/7"
+                >
                   <img
                     :src="item.generatedSrc"
                     :alt="item.generatedAlt"
@@ -66,14 +118,20 @@ const carouselUi = {
                     decoding="async"
                   />
                   <!-- "Generated" Badge -->
-                  <div class="absolute top-3 right-3 rounded-full bg-gradient-to-r from-green-500 to-emerald-500 px-3 py-1 text-xs font-semibold text-white shadow-lg">
+                  <div
+                    class="absolute top-3 right-3 rounded-full bg-gradient-to-r from-green-500 to-emerald-500 px-3 py-1 text-xs font-semibold text-white shadow-lg"
+                  >
                     Generated
                   </div>
                 </div>
 
                 <!-- Original Photo - Tilted and Overlapping -->
-                <div class="absolute -bottom-4 -left-4 z-20 transform -rotate-12 transition-transform duration-300 hover:rotate-0 hover:scale-110">
-                  <div class="overflow-hidden rounded-xl shadow-2xl ring-2 ring-white w-20 h-24">
+                <div
+                  class="absolute -bottom-4 -left-4 z-20 transform -rotate-12 transition-transform duration-300 hover:rotate-0 hover:scale-110"
+                >
+                  <div
+                    class="overflow-hidden rounded-xl shadow-2xl ring-2 ring-white w-20 h-24"
+                  >
                     <img
                       :src="item.originalSrc"
                       :alt="item.originalAlt"
@@ -83,11 +141,12 @@ const carouselUi = {
                     />
                   </div>
                   <!-- "Original" Label -->
-                  <div class="absolute -bottom-2 -right-2 rounded-full bg-gradient-to-r from-blue-500 to-purple-500 px-2 py-0.5 text-xs font-semibold text-white shadow-lg">
+                  <div
+                    class="absolute -bottom-2 -right-2 rounded-full bg-gradient-to-r from-blue-500 to-purple-500 px-2 py-0.5 text-xs font-semibold text-white shadow-lg"
+                  >
                     Original
                   </div>
                 </div>
-
               </div>
 
               <!-- Card Info -->
@@ -102,18 +161,6 @@ const carouselUi = {
             </div>
           </template>
         </UCarousel>
-      </div>
-
-      <div class="mt-12 text-center">
-        <NuxtLink to="/create">
-          <UButton
-            size="xl"
-            class="bg-gradient-to-r from-blue-600 to-purple-600"
-          >
-            Start Creating Your Card
-            <Icon name="i-heroicons-arrow-right" class="ml-2" />
-          </UButton>
-        </NuxtLink>
       </div>
     </div>
   </div>

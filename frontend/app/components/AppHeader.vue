@@ -7,7 +7,7 @@
           class="flex items-center gap-2 text-2xl font-bold text-gray-900"
         >
           <img
-            src="/cardaroo.png"
+            src="/cardaroo.webp"
             alt="Cardaroo logo"
             class="h-8 w-8 rounded"
             width="32"

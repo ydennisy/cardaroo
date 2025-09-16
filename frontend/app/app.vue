@@ -31,12 +31,12 @@ useSeoMeta({
     'Create custom greetings cards online with Cardaroo. Personalize your design, send digitally, or order premium printed cards delivered worldwide.',
   ogType: 'website',
   ogSiteName: 'Cardaroo',
-  ogImage: '/cardaroo.png',
+  ogImage: '/cardaroo.webp',
   twitterCard: 'summary_large_image',
   twitterTitle: 'Cardaroo | Personalized Greeting Cards in Seconds',
   twitterDescription:
     'Craft one-of-a-kind greeting cards in moments. Upload a photo, describe your style, and share instantly or order a printed keepsake.',
-  twitterImage: '/cardaroo.png',
+  twitterImage: '/cardaroo.webp',
   robots: 'index, follow',
 });
 </script>
