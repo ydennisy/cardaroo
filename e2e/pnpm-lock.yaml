@@ -9,10 +9,10 @@ importers:
   .:
     devDependencies:
       '@playwright/test':
-        specifier: ^1.55.0
+        specifier: 1.55.0
         version: 1.55.0
       '@types/node':
-        specifier: ^24.3.1
+        specifier: 24.3.1
         version: 24.3.1
 
 packages:
