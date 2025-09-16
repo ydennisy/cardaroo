@@ -12,9 +12,6 @@ on:
 jobs:
   deploy:
     runs-on: ubuntu-latest
-    defaults:
-      run:
-        working-directory: frontend
 
     steps:
       - uses: actions/checkout@v4
@@ -22,10 +19,12 @@ jobs:
       - uses: pnpm/action-setup@v4
 
       - name: install deps
-        run: pnpm install --frozen-lockfile --filter frontend
+        run: pnpm --filter frontend install --frozen-lockfile
 
       - name: build
-        run: pnpm generate
+        run: pnpm --filter frontend run generate
+        env:
+          - NUXT_PUBLIC_API_BASE: /api
 
       - name: deploy
         uses: FirebaseExtended/action-hosting-deploy@v0
@@ -34,4 +33,4 @@ jobs:
           firebaseServiceAccount: ${{ secrets.FIREBASE_SERVICE_ACCOUNT_KG1_PROD_405611 }}
           channelId: live
           projectId: kg1-prod-405611
-          # entryPoint: frontend
+          entryPoint: frontend
