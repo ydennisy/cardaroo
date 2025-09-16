@@ -6,7 +6,7 @@ import { z } from 'zod';
 import { getLogger } from './logger.js';
 import { config } from './config.js';
 import {
-  generateCardUseCase,
+  createCardUseCase,
   getQuoteUseCase,
   createCheckoutSessionUseCase,
   handleStripeWebhooks,
@@ -17,8 +17,19 @@ import {
   sendEcardUseCase,
 } from './use-cases/index.js';
 
+import type { ClientErrorStatusCode } from 'hono/utils/http-status';
+import { DomainError, isDomainError, toErrorResponse } from './errors.js';
+
 const app = new Hono();
 const log = getLogger('server');
+
+const domainErrorStatusMap: Record<string, ClientErrorStatusCode> = {
+  PROHIBITED_CONTENT: 422,
+};
+
+const getDomainErrorStatus = (error: DomainError): ClientErrorStatusCode => {
+  return domainErrorStatusMap[error.code] ?? 400;
+};
 
 const generateCardSchema = z.object({
   description: z.string().min(1),
@@ -95,10 +106,15 @@ app.post('/cards', async (c) => {
   }
 
   try {
-    const result = await generateCardUseCase.execute(parsed.data);
+    const result = await createCardUseCase.execute(parsed.data);
     return c.json({ result });
   } catch (err) {
     log.error(err);
+    if (isDomainError(err)) {
+      return c.json(toErrorResponse(err), {
+        status: getDomainErrorStatus(err),
+      });
+    }
     return c.json({ error: { message: 'failed to generate card' } }, 500);
   }
 });

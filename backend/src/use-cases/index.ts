@@ -1,5 +1,5 @@
 import { config } from '../config.js';
-import { GenerateCardUseCase } from './generate-card.js';
+import { CreateCardUseCase } from './generate-card.js';
 import { GetQuoteUseCase } from './get-quote.js';
 import { CreateCheckoutSessionUseCase } from './create-checkout-session.js';
 import { HandleStripeWebhooks } from './handle-stripe-webhooks.js';
@@ -23,7 +23,7 @@ const ordersRepository = new OrdersRepository(db);
 const webhookEventsRepository = new WebhookEventsRepository(db);
 
 // Use cases
-const generateCardUseCase = new GenerateCardUseCase(aiClient, storage);
+const createCardUseCase = new CreateCardUseCase(aiClient, storage);
 const getQuoteUseCase = new GetQuoteUseCase();
 const createCheckoutSessionUseCase = new CreateCheckoutSessionUseCase(
   storage,
@@ -41,7 +41,7 @@ const createOrderDraftUseCase = new CreateOrderDraftUseCase(ordersRepository);
 const sendEcardUseCase = new SendEcardUseCase(storage, mailer);
 
 export {
-  generateCardUseCase,
+  createCardUseCase,
   getQuoteUseCase,
   createCheckoutSessionUseCase,
   handleStripeWebhooks,

@@ -5,9 +5,9 @@ import { extractImageMeta } from '../utils.js';
 import type { AIClient } from '../clients/index.js';
 import type { Storage } from './ports/storage.js';
 
-const log = getLogger('generate-card');
+const log = getLogger('create-card');
 
-interface GenerateCardInput {
+interface CreateCardInput {
   description: string;
   occasion: string;
   artStyle: string;
@@ -16,7 +16,7 @@ interface GenerateCardInput {
   image: File;
 }
 
-class GenerateCardUseCase {
+class CreateCardUseCase {
   private aiClient: AIClient;
   private storage: Storage;
 
@@ -26,48 +26,39 @@ class GenerateCardUseCase {
   }
 
   async execute(
-    input: GenerateCardInput
+    input: CreateCardInput
   ): Promise<{ id: string; image: string; url: string }> {
     const id = randomUUID();
 
-    try {
-      log.info({ id }, 'starting card generation');
+    log.info({ id }, 'starting card creation');
 
-      const originalBuffer = await input.image.arrayBuffer();
-      const originalBase64 = Buffer.from(originalBuffer).toString('base64');
-      const originalImageMeta = await extractImageMeta(originalBase64);
-      await this.storage.saveOriginalImage(id, originalBase64, originalImageMeta);
+    const originalBuffer = await input.image.arrayBuffer();
+    const originalBase64 = Buffer.from(originalBuffer).toString('base64');
+    const originalImageMeta = await extractImageMeta(originalBase64);
+    await this.storage.saveOriginalImage(id, originalBase64, originalImageMeta);
 
-      const prompt = this.createPrompt(input);
-      const generated = await this.aiClient.generateContent({
-        prompt,
-        image: input.image,
-      });
-      log.info({ id }, 'card generation completed successfully');
-      const generatedImageMeta = await extractImageMeta(generated.image);
-      await this.storage.saveGeneratedImage(
-        id,
-        generated.image,
-        generatedImageMeta
-      );
+    const prompt = this.createPrompt(input);
+    const generated = await this.aiClient.generateContent({
+      prompt,
+      image: input.image,
+    });
+    log.info({ id }, 'card creation completed successfully');
+    const generatedImageMeta = await extractImageMeta(generated.image);
+    await this.storage.saveGeneratedImage(
+      id,
+      generated.image,
+      generatedImageMeta
+    );
 
-      const upscaled = await this.aiClient.upscaleImage(generated.image);
-      const upscaledImageMeta = await extractImageMeta(upscaled.image);
-      await this.storage.saveUpscaledImage(
-        id,
-        upscaled.image,
-        upscaledImageMeta
-      );
-      const { url } = await this.storage.loadUpscaledImage(id);
+    const upscaled = await this.aiClient.upscaleImage(generated.image);
+    const upscaledImageMeta = await extractImageMeta(upscaled.image);
+    await this.storage.saveUpscaledImage(id, upscaled.image, upscaledImageMeta);
+    const { url } = await this.storage.loadUpscaledImage(id);
 
-      return { id, image: upscaled.image, url };
-    } catch (err) {
-      log.error({ id, err }, 'failed to generate card');
-      throw new Error('failed to generate card');
-    }
+    return { id, image: upscaled.image, url };
   }
 
-  private createPrompt(input: Omit<GenerateCardInput, 'image'>): string {
+  private createPrompt(input: Omit<CreateCardInput, 'image'>): string {
     const details = [
       ['description', input.description],
       ['occasion', input.occasion],
@@ -85,4 +76,4 @@ class GenerateCardUseCase {
   }
 }
 
-export { GenerateCardUseCase };
+export { CreateCardUseCase };

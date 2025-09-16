@@ -8,6 +8,7 @@ import type {
   UpscaleImageOutput,
 } from './ai-client.js';
 import { createSceneryImage } from '../utils.js';
+import { ProhibitedContentError } from '../errors.js';
 
 const log = getLogger('google-ai-client');
 
@@ -32,41 +33,43 @@ class GoogleAIClient implements AIClient {
     // This is used to coerce the model into creating an image of the correct dimensions
     const sceneryImage = await createSceneryImage();
 
-    try {
-      const result = await this.llm.models.generateContent({
-        model: 'gemini-2.5-flash-image-preview',
-        contents: [
-          {
-            role: 'user',
-            parts: [
-              { text: prompt },
-              { inlineData: { data: base64Image, mimeType: input.image.type } },
-              {
-                inlineData: {
-                  data: sceneryImage.base64,
-                  mimeType: sceneryImage.mime,
-                },
+    const result = await this.llm.models.generateContent({
+      model: 'gemini-2.5-flash-image-preview',
+      contents: [
+        {
+          role: 'user',
+          parts: [
+            { text: prompt },
+            { inlineData: { data: base64Image, mimeType: input.image.type } },
+            {
+              inlineData: {
+                data: sceneryImage.base64,
+                mimeType: sceneryImage.mime,
               },
-            ],
-          },
-        ],
-        config: {
-          responseModalities: [Modality.IMAGE, Modality.TEXT],
+            },
+          ],
         },
-      });
+      ],
+      config: {
+        responseModalities: [Modality.IMAGE, Modality.TEXT],
+      },
+    });
 
-      const image = result.data;
-      if (!image) {
-        log.error({ text: result.text }, 'no image was produced from the api');
-        throw new Error('no image was produced from the api');
-      }
-
-      log.info('successfully generated image via google genai');
-      return { image };
-    } catch (err) {
-      log.error(err, 'failed to generate content via google genai');
-      throw new Error('failed to generate card image');
+    if (
+      result.candidates?.some((c) => c.finishReason === 'PROHIBITED_CONTENT')
+    ) {
+      log.error('generation blocked due to prohibited content');
+      throw new ProhibitedContentError();
     }
+
+    const image = result.data;
+    if (!image) {
+      log.error({ text: result.text }, 'no image was produced from the api');
+      throw new Error('no image was produced from the api');
+    }
+
+    log.info('successfully generated image via google genai');
+    return { image };
   }
 
   async upscaleImage(image: string): Promise<UpscaleImageOutput> {
