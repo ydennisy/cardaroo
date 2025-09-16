@@ -1,0 +1,52 @@
+import { eq } from 'drizzle-orm';
+import {
+  cardsTable,
+  type CardRecord,
+} from '../database/schema.js';
+import type { DatabaseClient } from '../database/client.js';
+
+type CreateCardRecordInput = {
+  id: string;
+  description: string;
+  occasion: string;
+  customOccasion?: string | null;
+  artStyle: string;
+  customStyle?: string | null;
+};
+
+class CardsRepository {
+  private db: DatabaseClient;
+
+  constructor(db: DatabaseClient) {
+    this.db = db;
+  }
+
+  async create(input: CreateCardRecordInput): Promise<CardRecord> {
+    const now = Date.now();
+    const [record] = await this.db
+      .insert(cardsTable)
+      .values({
+        id: input.id,
+        description: input.description,
+        occasion: input.occasion,
+        customOccasion: input.customOccasion ?? null,
+        artStyle: input.artStyle,
+        customStyle: input.customStyle ?? null,
+        createdAt: now,
+        updatedAt: now,
+      })
+      .returning();
+    return record!;
+  }
+
+  async findById(id: string): Promise<CardRecord | undefined> {
+    const [record] = await this.db
+      .select()
+      .from(cardsTable)
+      .where(eq(cardsTable.id, id));
+    return record;
+  }
+}
+
+export { CardsRepository };
+export type { CreateCardRecordInput };

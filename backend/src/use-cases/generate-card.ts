@@ -4,6 +4,7 @@ import { getLogger } from '../logger.js';
 import { extractImageMeta } from '../utils.js';
 import type { AIClient } from '../clients/index.js';
 import type { Storage } from './ports/storage.js';
+import type { CardsRepository } from '../external/repositories/cards-repository.js';
 
 const log = getLogger('create-card');
 
@@ -19,10 +20,16 @@ interface CreateCardInput {
 class CreateCardUseCase {
   private aiClient: AIClient;
   private storage: Storage;
+  private cardsRepository: CardsRepository;
 
-  constructor(aiClient: AIClient, storage: Storage) {
+  constructor(
+    aiClient: AIClient,
+    storage: Storage,
+    cardsRepository: CardsRepository
+  ) {
     this.aiClient = aiClient;
     this.storage = storage;
+    this.cardsRepository = cardsRepository;
   }
 
   async execute(
@@ -54,6 +61,15 @@ class CreateCardUseCase {
     const upscaledImageMeta = await extractImageMeta(upscaled.image);
     await this.storage.saveUpscaledImage(id, upscaled.image, upscaledImageMeta);
     const { url } = await this.storage.loadUpscaledImage(id);
+
+    await this.cardsRepository.create({
+      id,
+      description: input.description,
+      occasion: input.occasion,
+      customOccasion: input.customOccasion ?? null,
+      artStyle: input.artStyle,
+      customStyle: input.customStyle ?? null,
+    });
 
     return { id, image: upscaled.image, url };
   }

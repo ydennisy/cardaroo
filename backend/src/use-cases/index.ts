@@ -12,6 +12,7 @@ import { CreateOrderDraftUseCase } from './create-order-draft.js';
 import { createDatabaseClient } from '../external/database/client.js';
 import { OrdersRepository } from '../external/repositories/orders-repository.js';
 import { WebhookEventsRepository } from '../external/repositories/webhook-events-repository.js';
+import { CardsRepository } from '../external/repositories/cards-repository.js';
 import { SendEcardUseCase } from './send-ecard.js';
 import { ResendMailer } from '../external/email/resend-mailer.js';
 
@@ -20,10 +21,15 @@ const storage = createStorage();
 const db = createDatabaseClient(config.DATABASE_URL, config.DATABASE_TOKEN);
 const mailer = new ResendMailer(config.RESEND_API_KEY, 'hello@cardaroo.shop');
 const ordersRepository = new OrdersRepository(db);
+const cardsRepository = new CardsRepository(db);
 const webhookEventsRepository = new WebhookEventsRepository(db);
 
 // Use cases
-const createCardUseCase = new CreateCardUseCase(aiClient, storage);
+const createCardUseCase = new CreateCardUseCase(
+  aiClient,
+  storage,
+  cardsRepository
+);
 const getQuoteUseCase = new GetQuoteUseCase();
 const createCheckoutSessionUseCase = new CreateCheckoutSessionUseCase(
   storage,

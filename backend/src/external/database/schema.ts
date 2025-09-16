@@ -28,6 +28,16 @@ const prodigiStatusEnum = [
   'cancelled',
   'failed',
 ] as const;
+const cardsTable = sqliteTable('cards', {
+  id: text('id').primaryKey(),
+  description: text('description').notNull(),
+  occasion: text('occasion').notNull(),
+  customOccasion: text('custom_occasion'),
+  artStyle: text('art_style').notNull(),
+  customStyle: text('custom_style'),
+  createdAt: integer('created_at').notNull(),
+  updatedAt: integer('updated_at').notNull(),
+});
 
 // orders table holds the buyer's selection and the recipient's shipping address
 // amounts are stored in cents for accuracy
@@ -37,7 +47,9 @@ const ordersTable = sqliteTable(
     id: text('id').primaryKey(),
     status: text('status', { enum: orderStatusEnum }).notNull(),
 
-    cardId: text('card_id').notNull(),
+    cardId: text('card_id')
+      .notNull()
+      .references(() => cardsTable.id),
     shippingMethod: text('shipping_method', {
       enum: shippingMethodEnum,
     }).notNull(),
@@ -85,10 +97,12 @@ const webhookEventsTable = sqliteTable('webhook_events', {
 });
 
 // Type definitions
+type CardRecord = typeof cardsTable.$inferSelect;
 type OrderRecord = typeof ordersTable.$inferSelect;
 type WebhookEventRecord = typeof webhookEventsTable.$inferSelect;
 type OrderStatus = (typeof orderStatusEnum)[number];
 export {
+  cardsTable,
   ordersTable,
   webhookEventsTable,
   orderStatusEnum,
@@ -97,6 +111,7 @@ export {
   prodigiStatusEnum,
 };
 export type {
+  CardRecord,
   OrderRecord,
   WebhookEventRecord,
   OrderStatus,
