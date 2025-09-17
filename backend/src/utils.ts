@@ -1,6 +1,8 @@
 import sharp from 'sharp';
 
-const createSceneryImage = async () => {
+type SceneryImage = { base64: string; mime: string };
+
+const createSceneryImageDefaultFactory = async (): Promise<SceneryImage> => {
   const height = 1024; // 7-side
   const width = Math.round((height * 5) / 7); // 731
 
@@ -18,6 +20,38 @@ const createSceneryImage = async () => {
 
   const base64 = buffer.toString('base64');
   return { base64, mime };
+};
+
+type CreateSceneryImageFactory = () => Promise<SceneryImage>;
+
+// Allow tests to swap out the expensive Sharp pipeline while production uses the
+// default factory. The resolved data is cached via a shared promise so the
+// underlying image generation only runs once per process.
+let createSceneryImageFactory: CreateSceneryImageFactory =
+  createSceneryImageDefaultFactory;
+let createSceneryImagePromise: Promise<SceneryImage> | undefined;
+
+const createSceneryImage = async (): Promise<SceneryImage> => {
+  // Reuse an existing promise when available and reset the cache if the
+  // pipeline rejects. This prevents multiple invocations from triggering
+  // separate Sharp work while still surfacing the original error.
+  if (!createSceneryImagePromise) {
+    createSceneryImagePromise = createSceneryImageFactory().catch((error) => {
+      createSceneryImagePromise = undefined;
+      throw error;
+    });
+  }
+
+  return createSceneryImagePromise;
+};
+
+const __setCreateSceneryImageFactory = (
+  factory?: CreateSceneryImageFactory
+) => {
+  // Changing the factory should invalidate any previously cached promise so
+  // tests can assert the fresh behavior exposed by the injected implementation.
+  createSceneryImagePromise = undefined;
+  createSceneryImageFactory = factory ?? createSceneryImageDefaultFactory;
 };
 
 const addTextOverlay = async (
@@ -84,4 +118,9 @@ const extractImageMeta = async (b64: string) => {
   return JSON.stringify(meta, null, 2);
 };
 
-export { createSceneryImage, extractImageMeta, addTextOverlay };
+export {
+  createSceneryImage,
+  extractImageMeta,
+  addTextOverlay,
+  __setCreateSceneryImageFactory,
+};

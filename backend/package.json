@@ -8,6 +8,7 @@
     "dev:webhooks": "stripe listen --forward-to localhost:5555/webhooks/stripe",
     "build": "tsc",
     "format": "prettier --write .",
+    "test": "vitest run",
     "typecheck": "tsc --noEmit",
     "optimize:images": "node scripts/optimize-images.js",
     "db:reset": "rm dev.db && drizzle-kit push",
@@ -38,6 +39,7 @@
     "pino-pretty": "13.1.1",
     "prettier": "3.6.2",
     "tsx": "4.20.5",
-    "typescript": "5.9.2"
+    "typescript": "5.9.2",
+    "vitest": "3.2.4"
   }
 }
