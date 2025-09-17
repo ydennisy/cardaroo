@@ -87,40 +87,74 @@ const addTextOverlay = async (
   return out.toString('base64');
 };
 
-const extractImageMeta = async (b64: string) => {
-  if (typeof b64 !== 'string' || b64.trim() === '') {
+const toImageBuffer = (input: string): Buffer => {
+  if (typeof input !== 'string' || input.trim() === '') {
     throw new TypeError('input must be a non-empty base64 string or data URL.');
   }
 
-  const s = b64.trim();
-
-  let buf;
-
-  // data URL?
-  if (s.startsWith('data:')) {
-    const m = /^data:([^;]+);base64,(.*)$/i.exec(s);
-    if (!m) throw new Error('invalid data URL missing `;base64,` or payload');
-    // const mime = m[1]; // string (not undefined after the guard)
-    const payload = m[2]; // string (not undefined after the guard)
+  const value = input.trim();
+  if (value.startsWith('data:')) {
+    const match = /^data:([^;]+);base64,(.*)$/i.exec(value);
+    if (!match) {
+      throw new Error('invalid data URL missing `;base64,` or payload');
+    }
+    const payload = match[2];
     if (!payload) {
       throw new Error(
         'payload in provided data URL is undefined, expected a string'
       );
     }
-    buf = Buffer.from(payload.replace(/\s/g, ''), 'base64');
-    // return { buffer, mime };
+    return Buffer.from(payload.replace(/\s/g, ''), 'base64');
   }
 
-  // raw base64
-  buf = Buffer.from(s.replace(/\s/g, ''), 'base64');
+  return Buffer.from(value.replace(/\s/g, ''), 'base64');
+};
 
-  const meta = await sharp(buf).metadata();
+const extractImageMeta = async (b64: string) => {
+  const buffer = toImageBuffer(b64);
+  const meta = await sharp(buffer).metadata();
   return JSON.stringify(meta, null, 2);
+};
+
+const gcd = (a: number, b: number): number => {
+  return b === 0 ? a : gcd(b, a % b);
+};
+
+const formatAspectRatioLabel = (width: number, height: number): string => {
+  const safeWidth = Math.max(Math.round(width), 1);
+  const safeHeight = Math.max(Math.round(height), 1);
+  const divisor = gcd(safeWidth, safeHeight);
+  return `${safeWidth / divisor}:${safeHeight / divisor}`;
+};
+
+const describeImage = async (b64: string) => {
+  const buffer = toImageBuffer(b64);
+  const metadata = await sharp(buffer).metadata();
+  const width = metadata.width ?? null;
+  const height = metadata.height ?? null;
+  const sizeBytes = buffer.byteLength;
+  const pixels = width && height ? width * height : null;
+  const aspectRatio =
+    width && height ? Number((width / height).toFixed(3)) : null;
+  const aspectRatioLabel =
+    width && height ? formatAspectRatioLabel(width, height) : null;
+
+  return {
+    format: metadata.format ?? null,
+    width,
+    height,
+    sizeBytes,
+    megabytes: Number((sizeBytes / (1024 * 1024)).toFixed(2)),
+    pixels,
+    aspectRatio,
+    aspectRatioLabel,
+  };
 };
 
 export {
   createSceneryImage,
   extractImageMeta,
   addTextOverlay,
+  describeImage,
   __setCreateSceneryImageFactory,
 };
