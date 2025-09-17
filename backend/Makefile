@@ -61,7 +61,7 @@ gcloud-deploy:
 		--region europe-west1 \
 		--allow-unauthenticated \
 		--min-instances 0 --max-instances 1 \
-		--cpu 1 --memory 256Mi \
+		--cpu 1 --memory 512Mi \
 		--set-env-vars NODE_ENV=$(NODE_ENV) \
 		--set-env-vars LOG_LEVEL=$(LOG_LEVEL) \
 		--set-env-vars LOG_PRETTY=$(LOG_PRETTY) \
