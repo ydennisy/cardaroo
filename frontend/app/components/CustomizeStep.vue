@@ -146,14 +146,25 @@ const handleBack = () => {
                 @click="cardData.occasion = occasion.value"
               >
                 <div
-                  class="aspect-square rounded-lg border-2 transition-all duration-200 flex items-center justify-center text-xs font-medium"
+                  class="relative aspect-square rounded-lg border-2 transition-all duration-200 overflow-hidden"
                   :class="
                     cardData.occasion === occasion.value
-                      ? 'border-blue-500 bg-blue-50 text-blue-700'
-                      : 'border-gray-200 hover:border-gray-300 bg-white text-gray-700'
+                      ? 'border-blue-500'
+                      : 'border-gray-200 hover:border-blue-400'
                   "
                 >
-                  <span>{{ occasion.label }}</span>
+                  <img
+                    :src="`/occasion-banners/occasion-${occasion.value}.webp`"
+                    :alt="`${occasion.label} occasion example`"
+                    class="w-full h-full object-cover"
+                  />
+                  <div
+                    class="absolute inset-0 bg-gradient-to-t from-black/60 to-transparent flex items-end justify-center p-2"
+                  >
+                    <span class="text-white text-xs font-medium text-center">{{
+                      occasion.label
+                    }}</span>
+                  </div>
                 </div>
               </div>
               <div
@@ -165,7 +176,7 @@ const handleBack = () => {
                   :class="
                     cardData.occasion === 'custom'
                       ? 'border-blue-500 bg-blue-50 text-blue-700'
-                      : 'border-gray-200 hover:border-gray-300 bg-white text-gray-700'
+                      : 'border-gray-200 hover:border-blue-400 bg-white text-gray-700'
                   "
                 >
                   <span>Custom</span>
