@@ -1,7 +1,6 @@
 import { File } from 'node:buffer';
 import { serve } from '@hono/node-server';
 import { Hono } from 'hono';
-import { basicAuth } from 'hono/basic-auth';
 import { cors } from 'hono/cors';
 import { z } from 'zod';
 import { getLogger } from './logger.js';
@@ -21,9 +20,9 @@ import {
   listCardsUseCase,
 } from './use-cases/index.js';
 import { currencyCodes, shippingMethods } from './domain/commerce.js';
-
-import type { ClientErrorStatusCode } from 'hono/utils/http-status';
 import { DomainError, isDomainError, toErrorResponse } from './errors.js';
+import type { ClientErrorStatusCode } from 'hono/utils/http-status';
+import type { MiddlewareHandler } from 'hono';
 
 const app = new Hono();
 const log = getLogger('server');
@@ -101,14 +100,45 @@ app.use(
   })
 );
 
-app.use(
-  '/api/admin/*',
-  basicAuth({
-    username: config.ADMIN_USERNAME,
-    password: config.ADMIN_PASSWORD,
-    // realm: 'Cardaroo Admin',
-  })
-);
+const unauthorizedResponse = (c: Parameters<MiddlewareHandler>[0]) => {
+  return c.json({ error: 'unauthorized' }, 401);
+};
+
+const adminAuth: MiddlewareHandler = async (c, next) => {
+  const header = c.req.header('Authorization');
+
+  if (!header?.startsWith('Basic ')) {
+    return unauthorizedResponse(c);
+  }
+
+  const encoded = header.slice('Basic '.length);
+
+  let decoded: string;
+  try {
+    decoded = Buffer.from(encoded, 'base64').toString('utf8');
+  } catch {
+    return unauthorizedResponse(c);
+  }
+
+  const separatorIndex = decoded.indexOf(':');
+  if (separatorIndex < 0) {
+    return unauthorizedResponse(c);
+  }
+
+  const username = decoded.slice(0, separatorIndex);
+  const password = decoded.slice(separatorIndex + 1);
+
+  if (
+    username !== config.ADMIN_USERNAME ||
+    password !== config.ADMIN_PASSWORD
+  ) {
+    return unauthorizedResponse(c);
+  }
+
+  return next();
+};
+
+app.use('/api/admin/*', adminAuth);
 
 app.get('/api/admin/cards', async (c) => {
   try {
