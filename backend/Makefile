@@ -77,6 +77,8 @@ gcloud-deploy:
 		--set-env-vars PRODIGI_API_URL=$(PRODIGI_API_URL) \
 		--set-env-vars STRIPE_SECRET_KEY=$(STRIPE_SECRET_KEY) \
 		--set-env-vars STRIPE_WEBHOOK_SECRET=$(STRIPE_WEBHOOK_SECRET) \
-		--set-env-vars RESEND_API_KEY=$(RESEND_API_KEY)
+		--set-env-vars RESEND_API_KEY=$(RESEND_API_KEY) \
+		--set-env-vars ADMIN_USERNAME=$(ADMIN_USERNAME) \
+		--set-env-vars ADMIN_PASSWORD=$(ADMIN_PASSWORD)
 
 .PHONY: build run test stop clean all logs status gcloud-deploy
