@@ -13,9 +13,9 @@ const isActive = (to: string) => {
 </script>
 
 <template>
-  <div class="min-h-screen bg-gray-50">
+  <div class="min-h-screen bg-gray-50 flex flex-col">
     <AppHeader />
-    <UContainer class="py-10 space-y-8">
+    <UContainer class="py-10 space-y-8 flex-grow">
       <nav class="flex flex-wrap gap-2">
         <NuxtLink
           v-for="link in links"

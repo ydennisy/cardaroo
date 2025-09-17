@@ -74,13 +74,13 @@ const errorMessage = computed(() => {
 
 <template>
   <div
-    class="min-h-screen bg-gradient-to-br from-indigo-50 via-purple-50 to-pink-50"
+    class="min-h-screen bg-gradient-to-br from-indigo-50 via-purple-50 to-pink-50 flex flex-col"
   >
     <!-- Header -->
     <AppHeader />
 
     <!-- Content -->
-    <UContainer class="py-12">
+    <UContainer class="py-12 flex-grow">
       <div class="flex justify-center">
         <UCard class="max-w-3xl w-full shadow-xl">
           <!-- Loading State -->

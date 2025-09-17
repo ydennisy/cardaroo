@@ -21,10 +21,10 @@ onMounted(() => {
 </script>
 
 <template>
-  <div class="min-h-screen bg-gradient-to-br from-green-50 to-blue-50">
+  <div class="min-h-screen bg-gradient-to-br from-green-50 to-blue-50 flex flex-col">
     <AppHeader />
 
-    <div class="max-w-2xl mx-auto px-4 sm:px-6 lg:px-8 py-16">
+    <div class="max-w-2xl mx-auto px-4 sm:px-6 lg:px-8 py-16 flex-grow">
       <div class="bg-white rounded-xl shadow-lg p-8 text-center">
         <!-- Success Icon -->
         <div

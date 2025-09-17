@@ -35,10 +35,10 @@ const handleCustomizeRequest = () => {
 </script>
 
 <template>
-  <div class="min-h-screen bg-gradient-to-br from-blue-50 to-purple-50">
+  <div class="min-h-screen bg-gradient-to-br from-blue-50 to-purple-50 flex flex-col">
     <AppHeader />
 
-    <div class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+    <div class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-8 flex-grow">
       <!-- Progress Steps -->
       <div class="mb-8">
         <div class="flex items-center justify-center space-x-4">

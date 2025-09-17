@@ -1,5 +1,8 @@
 <template>
-  <div class="container mx-auto max-w-4xl px-6 py-12">
+  <div class="min-h-screen bg-gradient-to-br from-blue-50 to-purple-50 flex flex-col">
+    <AppHeader />
+
+    <div class="container mx-auto max-w-4xl px-6 py-12 flex-grow">
     <h1 class="mb-8 text-4xl font-bold text-gray-900">Privacy Policy</h1>
 
     <div class="prose prose-lg max-w-none">
@@ -228,6 +231,9 @@
         </p>
       </section>
     </div>
+    </div>
+
+    <AppFooter />
   </div>
 </template>
 

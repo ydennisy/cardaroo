@@ -62,10 +62,10 @@ const carouselUi = {
 </script>
 
 <template>
-  <div class="min-h-screen bg-gradient-to-br from-blue-50 to-purple-50">
+  <div class="min-h-screen bg-gradient-to-br from-blue-50 to-purple-50 flex flex-col">
     <AppHeader />
 
-    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 flex-grow">
       <!-- Hero Section -->
       <div class="text-center mb-12">
         <h2 class="text-4xl font-bold text-gray-900 mb-4">

@@ -27,10 +27,10 @@ function optIn() {
 </script>
 
 <template>
-  <div class="min-h-screen bg-gradient-to-br from-blue-50 to-purple-50">
+  <div class="min-h-screen bg-gradient-to-br from-blue-50 to-purple-50 flex flex-col">
     <AppHeader />
 
-    <div class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
+    <div class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-12 flex-grow">
       <div class="bg-white rounded-xl shadow-lg p-8">
         <div class="max-w-2xl mx-auto">
           <!-- Header -->
