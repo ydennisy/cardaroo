@@ -1,7 +1,14 @@
 @import 'tailwindcss';
 @import '@nuxt/ui';
 
-button,
-[role='button'] {
+button:not(:disabled):not([aria-disabled='true']),
+[role='button']:not([aria-disabled='true']):not([data-disabled='true']) {
   @apply cursor-pointer;
+}
+
+button:disabled,
+button[aria-disabled='true'],
+[role='button'][aria-disabled='true'],
+[role='button'][data-disabled='true'] {
+  @apply cursor-not-allowed;
 }
