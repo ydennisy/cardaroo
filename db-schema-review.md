@@ -58,9 +58,9 @@
   capturing email, current status, provider message ID, delivered/failed
   timestamps. That keeps future feature work additive.
 
-### 5. Webhook events offer limited observability (`webhook_events`)
+### 5. Webhook events offer limited observability (`stripe_webhook_events`, `prodigi_webhook_events`)
 
-- Table acts purely as an idempotency log with `id`, `type`, `created_at`, and
+- Tables act purely as an idempotency log with `id`, `type`, `created_at`, and
   `raw_payload`.
 - Impact: no ability to audit processing outcome, correlate to orders, or
   implement safe retries.
