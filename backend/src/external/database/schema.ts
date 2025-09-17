@@ -102,9 +102,16 @@ const ordersTable = sqliteTable(
   ]
 );
 
-// webhook_events ensures idempotent processing of Stripe events
-const webhookEventsTable = sqliteTable('webhook_events', {
+// stripe_webhook_events ensures idempotent processing of Stripe events
+const stripeWebhookEventsTable = sqliteTable('stripe_webhook_events', {
   id: text('id').primaryKey(), // Stripe event id
+  type: text('type').notNull(),
+  createdAt: integer('created_at').notNull(),
+  rawPayload: text('raw_payload'),
+});
+
+const prodigiWebhookEventsTable = sqliteTable('prodigi_webhook_events', {
+  id: text('id').primaryKey(),
   type: text('type').notNull(),
   createdAt: integer('created_at').notNull(),
   rawPayload: text('raw_payload'),
@@ -114,13 +121,15 @@ const webhookEventsTable = sqliteTable('webhook_events', {
 type CardRecord = typeof cardsTable.$inferSelect;
 type EcardRecord = typeof ecardsTable.$inferSelect;
 type OrderRecord = typeof ordersTable.$inferSelect;
-type WebhookEventRecord = typeof webhookEventsTable.$inferSelect;
+type StripeWebhookEventRecord = typeof stripeWebhookEventsTable.$inferSelect;
+type ProdigiWebhookEventRecord = typeof prodigiWebhookEventsTable.$inferSelect;
 type OrderStatus = (typeof orderStatusEnum)[number];
 export {
   cardsTable,
   ecardsTable,
   ordersTable,
-  webhookEventsTable,
+  stripeWebhookEventsTable,
+  prodigiWebhookEventsTable,
   orderStatusEnum,
   shippingMethodEnum,
   currencyEnum,
@@ -130,7 +139,8 @@ export type {
   CardRecord,
   EcardRecord,
   OrderRecord,
-  WebhookEventRecord,
+  StripeWebhookEventRecord,
+  ProdigiWebhookEventRecord,
   OrderStatus,
   ShippingMethod,
   CurrencyCode,

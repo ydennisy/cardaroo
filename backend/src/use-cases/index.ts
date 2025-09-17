@@ -3,6 +3,7 @@ import { CreateCardUseCase } from './create-card.js';
 import { GetQuoteUseCase } from './get-quote.js';
 import { CreateCheckoutSessionUseCase } from './create-checkout-session.js';
 import { HandleStripeWebhooks } from './handle-stripe-webhooks.js';
+import { HandleProdigiWebhooks } from './handle-prodigi-webhooks.js';
 import { GetProductDetailsUseCase } from './get-product-details.js';
 import { createAIClient } from '../clients/index.js';
 import { createStorage } from '../external/index.js';
@@ -11,7 +12,8 @@ import { CreateOrderUseCase } from './create-order.js';
 import { CreateOrderDraftUseCase } from './create-order-draft.js';
 import { createDatabaseClient } from '../external/database/client.js';
 import { OrdersRepository } from '../external/repositories/orders-repository.js';
-import { WebhookEventsRepository } from '../external/repositories/webhook-events-repository.js';
+import { StripeWebhookEventsRepository } from '../external/repositories/stripe-webhook-events-repository.js';
+import { ProdigiWebhookEventsRepository } from '../external/repositories/prodigi-webhook-events-repository.js';
 import { CardsRepository } from '../external/repositories/cards-repository.js';
 import { EcardsRepository } from '../external/repositories/ecards-repository.js';
 import { SendEcardUseCase } from './send-ecard.js';
@@ -24,7 +26,8 @@ const db = createDatabaseClient(config.DATABASE_URL, config.DATABASE_TOKEN);
 const mailer = new ResendMailer(config.RESEND_API_KEY, 'hello@cardaroo.shop');
 const ordersRepository = new OrdersRepository(db);
 const cardsRepository = new CardsRepository(db);
-const webhookEventsRepository = new WebhookEventsRepository(db);
+const stripeWebhookEventsRepository = new StripeWebhookEventsRepository(db);
+const prodigiWebhookEventsRepository = new ProdigiWebhookEventsRepository(db);
 const ecardsRepository = new EcardsRepository(db);
 
 // Use cases
@@ -42,7 +45,10 @@ const createOrderUseCase = new CreateOrderUseCase(storage, mailer);
 const handleStripeWebhooks = new HandleStripeWebhooks(
   createOrderUseCase,
   ordersRepository,
-  webhookEventsRepository
+  stripeWebhookEventsRepository
+);
+const handleProdigiWebhooks = new HandleProdigiWebhooks(
+  prodigiWebhookEventsRepository
 );
 const getProductDetailsUseCase = new GetProductDetailsUseCase();
 const getImageUseCase = new GetImageUseCase(storage);
@@ -55,6 +61,7 @@ export {
   getQuoteUseCase,
   createCheckoutSessionUseCase,
   handleStripeWebhooks,
+  handleProdigiWebhooks,
   createOrderUseCase,
   getProductDetailsUseCase,
   getImageUseCase,

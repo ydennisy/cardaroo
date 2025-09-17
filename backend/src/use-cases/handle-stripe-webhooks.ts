@@ -3,7 +3,7 @@ import { getLogger } from '../logger.js';
 import { config } from '../config.js';
 import { CreateOrderUseCase } from './create-order.js';
 import type { OrdersRepository } from '../external/repositories/orders-repository.js';
-import type { WebhookEventsRepository } from '../external/repositories/webhook-events-repository.js';
+import type { StripeWebhookEventsRepository } from '../external/repositories/stripe-webhook-events-repository.js';
 
 const log = getLogger('handle-stripe-webhooks');
 
@@ -11,12 +11,12 @@ class HandleStripeWebhooks {
   private stripe: Stripe;
   private createOrderUseCase: CreateOrderUseCase;
   private ordersRepo: OrdersRepository;
-  private eventsRepo: WebhookEventsRepository;
+  private eventsRepo: StripeWebhookEventsRepository;
 
   constructor(
     createOrderUseCase: CreateOrderUseCase,
     ordersRepo: OrdersRepository,
-    eventsRepo: WebhookEventsRepository
+    eventsRepo: StripeWebhookEventsRepository
   ) {
     this.stripe = new Stripe(config.STRIPE_SECRET_KEY);
     this.createOrderUseCase = createOrderUseCase;

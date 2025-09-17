@@ -1,37 +1,37 @@
 import { eq } from 'drizzle-orm';
 import {
-  webhookEventsTable,
-  type WebhookEventRecord,
+  prodigiWebhookEventsTable,
+  type ProdigiWebhookEventRecord,
 } from '../database/schema.js';
 import type { DatabaseClient } from '../database/client.js';
 
-class WebhookEventsRepository {
+class ProdigiWebhookEventsRepository {
   private db: DatabaseClient;
 
   constructor(db: DatabaseClient) {
     this.db = db;
   }
 
-  async isProcessed(id: string): Promise<boolean> {
+  async isStored(id: string): Promise<boolean> {
     const [row] = await this.db
-      .select({ id: webhookEventsTable.id })
-      .from(webhookEventsTable)
-      .where(eq(webhookEventsTable.id, id));
+      .select({ id: prodigiWebhookEventsTable.id })
+      .from(prodigiWebhookEventsTable)
+      .where(eq(prodigiWebhookEventsTable.id, id));
     return !!row;
   }
 
-  async markProcessed(
+  async store(
     id: string,
     type: string,
+    createdAt: number,
     rawPayload?: string
-  ): Promise<WebhookEventRecord> {
-    const now = Date.now();
+  ): Promise<ProdigiWebhookEventRecord> {
     const [row] = await this.db
-      .insert(webhookEventsTable)
+      .insert(prodigiWebhookEventsTable)
       .values({
         id,
         type,
-        createdAt: now,
+        createdAt,
         rawPayload: rawPayload ?? null,
       })
       .returning();
@@ -39,4 +39,4 @@ class WebhookEventsRepository {
   }
 }
 
-export { WebhookEventsRepository };
+export { ProdigiWebhookEventsRepository };

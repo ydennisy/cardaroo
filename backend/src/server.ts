@@ -10,6 +10,7 @@ import {
   getQuoteUseCase,
   createCheckoutSessionUseCase,
   handleStripeWebhooks,
+  handleProdigiWebhooks,
   getProductDetailsUseCase,
   getImageUseCase,
   createOrderDraftUseCase,
@@ -283,6 +284,38 @@ app.get('/api/products/:sku', async (c) => {
   } catch (err) {
     log.error(err);
     return c.json({ error: 'failed to get product details' }, 500);
+  }
+});
+
+app.post('/api/webhooks/prodigi', async (c) => {
+  let rawPayload: string;
+  try {
+    rawPayload = await c.req.text();
+  } catch (err) {
+    log.error(err);
+    return c.json({ error: 'invalid payload' }, 400);
+  }
+
+  let event: unknown;
+  try {
+    event = JSON.parse(rawPayload);
+  } catch (err) {
+    log.error(err);
+    return c.json({ error: 'invalid payload' }, 400);
+  }
+
+  try {
+    const result = await handleProdigiWebhooks.execute({ event, rawPayload });
+    if (result === 'stored') {
+      return c.json(undefined, 200);
+    }
+    if (result === 'duplicate') {
+      return c.json({ status: 'already_processed' }, 200);
+    }
+    return c.json({ error: 'invalid event' }, 400);
+  } catch (err) {
+    log.error(err);
+    return c.json({ error: 'failed to handle prodigi webhook' }, 500);
   }
 });
 
