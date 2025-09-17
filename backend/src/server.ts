@@ -1,6 +1,7 @@
 import { File } from 'node:buffer';
 import { serve } from '@hono/node-server';
 import { Hono } from 'hono';
+import { basicAuth } from 'hono/basic-auth';
 import { cors } from 'hono/cors';
 import { z } from 'zod';
 import { getLogger } from './logger.js';
@@ -17,6 +18,7 @@ import {
   ordersRepository,
   sendEcardUseCase,
   getEcardUseCase,
+  listCardsUseCase,
 } from './use-cases/index.js';
 import { currencyCodes, shippingMethods } from './domain/commerce.js';
 
@@ -92,7 +94,28 @@ const getEcardParamsSchema = z.object({
   id: z.string().min(1),
 });
 
-app.use(cors());
+app.use(
+  cors({ origin: '*', allowHeaders: ['Content-Type', 'Authorization'] })
+);
+
+app.use(
+  '/api/admin/*',
+  basicAuth({
+    username: config.ADMIN_USERNAME,
+    password: config.ADMIN_PASSWORD,
+    realm: 'Cardaroo Admin',
+  })
+);
+
+app.get('/api/admin/cards', async (c) => {
+  try {
+    const cards = await listCardsUseCase.execute();
+    return c.json({ cards });
+  } catch (err) {
+    log.error(err);
+    return c.json({ error: 'failed to load admin cards' }, 500);
+  }
+});
 
 app.get('/api/health', (c) => {
   return c.json({ status: 'ok', timestamp: new Date().toISOString() });

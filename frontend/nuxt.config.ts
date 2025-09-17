@@ -11,6 +11,7 @@ export default defineNuxtConfig({
   },
 
   routeRules: {
+    '/admin/**': { prerender: false },
     '/ecards/**': { prerender: false },
     '/**': { prerender: true },
   },

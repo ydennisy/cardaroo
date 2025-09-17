@@ -2,6 +2,7 @@ import { randomUUID } from 'node:crypto';
 import { File } from 'node:buffer';
 import { getLogger } from '../logger.js';
 import { extractImageMeta } from '../utils.js';
+import { buildCardPrompt } from '../domain/prompt.js';
 import type { AIClient } from '../clients/index.js';
 import type { Storage } from './ports/storage.js';
 import type { CardsRepository } from '../external/repositories/cards-repository.js';
@@ -44,7 +45,14 @@ class CreateCardUseCase {
     const originalImageMeta = await extractImageMeta(originalBase64);
     await this.storage.saveOriginalImage(id, originalBase64, originalImageMeta);
 
-    const prompt = this.createPrompt(input);
+    const prompt = buildCardPrompt({
+      description: input.description,
+      occasion: input.occasion,
+      customOccasion: input.customOccasion ?? null,
+      artStyle: input.artStyle,
+      customStyle: input.customStyle ?? null,
+    });
+    log.debug({ prompt }, 'generated prompt for ai');
     const generated = await this.aiClient.generateContent({
       prompt,
       image: input.image,
@@ -74,42 +82,6 @@ class CreateCardUseCase {
     return { id, image: upscaled.image, url };
   }
 
-  private createPrompt(input: Omit<CreateCardInput, 'image'>): string {
-    const occasion = input.customOccasion?.trim()
-      ? input.customOccasion.trim()
-      : input.occasion.trim();
-    const artStyle = input.customStyle?.trim()
-      ? input.customStyle.trim()
-      : input.artStyle.trim();
-    const description = input.description.trim();
-
-    const sections: string[] = [
-      'You are designing the front cover for a printed greeting card.',
-      'Use the first uploaded photo as the visual reference and match the framing of the second image for final dimensions.',
-    ];
-
-    if (occasion) {
-      sections.push(`This card celebrates ${occasion}.`);
-    }
-
-    if (description) {
-      sections.push(`Spotlight this concept: ${description}.`);
-    }
-
-    if (artStyle) {
-      sections.push(
-        `Render the artwork in a ${artStyle} aesthetic with cohesive colors, lighting, and depth.`
-      );
-    }
-
-    sections.push(
-      'Deliver a polished, print-ready card design with thoughtful composition and typography when appropriate.'
-    );
-
-    const prompt = sections.join('\n');
-    log.debug({ prompt }, 'generated prompt for ai');
-    return prompt;
-  }
 }
 
 export { CreateCardUseCase };

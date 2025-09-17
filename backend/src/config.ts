@@ -12,6 +12,12 @@ const booleanStringSchema = z.string().transform((value) => {
 
 const optionalStringSchema = z.string().trim().min(1).optional();
 
+const adminCredentialSchema = z
+  .string()
+  .optional()
+  .transform((value) => (value ?? 'admin').trim())
+  .refine((value) => value.length > 0, 'admin credential must not be empty');
+
 const ConfigSchema = z
   .object({
     NODE_ENV: z.enum(['development', 'production', 'test']),
@@ -31,6 +37,8 @@ const ConfigSchema = z
     STRIPE_SECRET_KEY: z.string(),
     STRIPE_WEBHOOK_SECRET: z.string(),
     RESEND_API_KEY: z.string(),
+    ADMIN_USERNAME: adminCredentialSchema,
+    ADMIN_PASSWORD: adminCredentialSchema,
   })
   .superRefine((parsedConfig, ctx) => {
     const requiresDatabaseToken =

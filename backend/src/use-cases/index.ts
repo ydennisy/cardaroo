@@ -19,6 +19,7 @@ import { EcardsRepository } from '../external/repositories/ecards-repository.js'
 import { SendEcardUseCase } from './send-ecard.js';
 import { GetEcardUseCase } from './get-ecard.js';
 import { ResendMailer } from '../external/email/resend-mailer.js';
+import { ListCardsUseCase } from './list-cards.js';
 
 const aiClient = createAIClient();
 const storage = createStorage();
@@ -55,6 +56,7 @@ const getImageUseCase = new GetImageUseCase(storage);
 const createOrderDraftUseCase = new CreateOrderDraftUseCase(ordersRepository);
 const sendEcardUseCase = new SendEcardUseCase(mailer, ecardsRepository);
 const getEcardUseCase = new GetEcardUseCase(ecardsRepository, storage);
+const listCardsUseCase = new ListCardsUseCase(cardsRepository, storage);
 
 export {
   createCardUseCase,
@@ -69,4 +71,5 @@ export {
   ordersRepository,
   sendEcardUseCase,
   getEcardUseCase,
+  listCardsUseCase,
 };
