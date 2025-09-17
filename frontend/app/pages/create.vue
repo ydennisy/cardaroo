@@ -27,6 +27,11 @@ const handleChangeImageRequest = () => {
   handleClear();
   currentStep.value = 'upload';
 };
+
+const handleCustomizeRequest = () => {
+  handleGenerated({ image: null, id: null });
+  currentStep.value = 'customize';
+};
 </script>
 
 <template>
@@ -93,6 +98,7 @@ const handleChangeImageRequest = () => {
             @generated="handleGenerated"
             @next="nextStep"
             @change-image="handleChangeImageRequest"
+            @customize="handleCustomizeRequest"
           />
         </div>
 

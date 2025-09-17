@@ -11,6 +11,7 @@ interface Emits {
   (e: 'generated', payload: { image: string | null; id: string | null }): void;
   (e: 'next'): void;
   (e: 'change-image'): void;
+  (e: 'customize'): void;
 }
 
 const props = defineProps<Props>();
@@ -150,6 +151,10 @@ const regenerateCard = () => {
   generateCard();
 };
 
+const handleCustomize = () => {
+  emit('customize');
+};
+
 onMounted(() => {
   generateCard();
 });
@@ -246,9 +251,9 @@ const handleChangeImage = () => {
         </div>
       </div>
       <div class="flex justify-center space-x-4">
-        <UButton variant="outline" @click="regenerateCard">
-          <Icon name="i-heroicons-arrow-path" class="mr-2" />
-          Regenerate
+        <UButton variant="outline" @click="handleCustomize">
+          <Icon name="i-heroicons-pencil-square" class="mr-2" />
+          Customise
         </UButton>
         <UButton @click="handleNext" size="lg">
           Choose Delivery
