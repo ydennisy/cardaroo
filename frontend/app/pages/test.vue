@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { apiUrl } from '~/composables/useApi';
+import { apiUrl } from '~/composables/use-api';
 const imageOptions = [
   {
     label: 'Sample 1',

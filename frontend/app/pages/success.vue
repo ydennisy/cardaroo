@@ -1,6 +1,23 @@
 <script setup lang="ts">
 const route = useRoute();
-const sessionId = route.query.session_id as string;
+const { gtag } = useGtag();
+
+const cardId = computed(() => {
+  const value = route.query.card_id;
+  return typeof value === 'string' ? value : null;
+});
+
+const sessionId = computed(() => {
+  const value = route.query.session_id;
+  return typeof value === 'string' ? value : null;
+});
+
+onMounted(() => {
+  gtag('event', 'purchase_complete', {
+    card_id: cardId.value,
+    session_id: sessionId.value,
+  });
+});
 </script>
 
 <template>

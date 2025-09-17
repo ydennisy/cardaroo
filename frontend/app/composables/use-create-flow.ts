@@ -1,5 +1,5 @@
 import { ref, watch } from 'vue';
-import { apiUrl } from '~/composables/useApi';
+import { apiUrl } from '~/composables/use-api';
 
 const stepDefinitions = [
   { id: 'upload', label: 'Upload' },
@@ -150,10 +150,12 @@ function useCreateFlow() {
     image: string | null;
     id: string | null;
   }) {
+    const { gtag } = useGtag();
     generatedCard.value = payload.image;
     generatedCardId.value = payload.id;
     ecardStatus.value = 'idle';
     ecardError.value = null;
+    gtag('event', 'card_generated', { card_id: generatedCardId.value });
   }
 
   function handleCardDataUpdate(payload: CardData) {
@@ -161,6 +163,7 @@ function useCreateFlow() {
   }
 
   async function handleSendEcard(payload: EcardData) {
+    const { gtag } = useGtag();
     const trimmedPayload = {
       from: payload.from.trim(),
       to: payload.to.trim(),
@@ -207,11 +210,10 @@ function useCreateFlow() {
         } catch {
           // ignore json parse errors and use fallback message
         }
-        if (message === 'failed to send ecard') {
-          message = 'We could not send your e-card. Please try again.';
-        }
         throw new Error(message);
       }
+
+      gtag('event', 'ecard_sent', { card_id: generatedCardId.value });
 
       ecardStatus.value = 'success';
     } catch (err) {
@@ -334,16 +336,16 @@ function useCreateFlow() {
   };
 }
 
-export {
-  useCreateFlow,
-  type StepDefinition,
-  type StepId,
-  type CardData,
-  type ShippingAddress,
-  type CheckoutData,
-  type QuoteResponse,
-  type ShippingMethod,
-  type CurrencyCode,
-  type EcardData,
-  type EcardStatus,
+export { useCreateFlow };
+export type {
+  StepDefinition,
+  StepId,
+  CardData,
+  ShippingAddress,
+  CheckoutData,
+  QuoteResponse,
+  ShippingMethod,
+  CurrencyCode,
+  EcardData,
+  EcardStatus,
 };

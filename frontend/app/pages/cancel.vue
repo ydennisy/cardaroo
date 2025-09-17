@@ -1,3 +1,19 @@
+<script setup lang="ts">
+const route = useRoute();
+const { gtag } = useGtag();
+
+const cardId = computed(() => {
+  const value = route.query.card_id;
+  return typeof value === 'string' ? value : null;
+});
+
+onMounted(() => {
+  gtag('event', 'purchase_cancelled', {
+    card_id: cardId.value,
+  });
+});
+</script>
+
 <template>
   <div class="min-h-screen bg-gradient-to-br from-red-50 to-orange-50">
     <AppHeader />
@@ -78,10 +94,10 @@
           <p class="text-sm text-gray-500">
             Having trouble with payment? Contact us at
             <a
-              href="mailto:support@gcards.com"
+              href="mailto:hello@cardaroo.shop"
               class="text-blue-600 hover:underline"
             >
-              support@gcards.com
+              hello@cardaroo.shop
             </a>
           </p>
         </div>

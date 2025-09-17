@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { useCreateFlow } from '~/composables/useCreateFlow';
+import { useCreateFlow } from '~/composables/use-create-flow';
 
 const {
   steps,

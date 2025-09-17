@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { apiUrl } from '~/composables/useApi';
+import { apiUrl } from '~/composables/use-api';
 import type { FormSubmitEvent, FormError } from '@nuxt/ui';
 import type {
   CheckoutData,
@@ -9,7 +9,7 @@ import type {
   QuoteResponse,
   ShippingAddress,
   ShippingMethod,
-} from '~/composables/useCreateFlow';
+} from '~/composables/use-create-flow';
 
 interface Props {
   generatedCardId: string | null;

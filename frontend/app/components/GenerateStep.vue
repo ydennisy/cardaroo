@@ -1,6 +1,6 @@
 <script setup lang="ts">
-import { apiUrl } from '~/composables/useApi';
-import type { CardData } from '~/composables/useCreateFlow';
+import { apiUrl } from '~/composables/use-api';
+import type { CardData } from '~/composables/use-create-flow';
 
 interface Props {
   file: File | null;

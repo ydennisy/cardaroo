@@ -49,8 +49,8 @@ class CreateCheckoutSessionUseCase {
           },
         ],
         mode: 'payment',
-        success_url: `${config.FRONTEND_URL}/success?session_id={CHECKOUT_SESSION_ID}`,
-        cancel_url: `${config.FRONTEND_URL}/cancel`,
+        success_url: `${config.FRONTEND_URL}/success?session_id={CHECKOUT_SESSION_ID}&card_id=${order.cardId}`,
+        cancel_url: `${config.FRONTEND_URL}/cancel?card_id=${order.cardId}`,
         metadata: {
           orderId: order.id,
           cardId: order.cardId,

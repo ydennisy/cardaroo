@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import type { CardData } from '~/composables/useCreateFlow';
+import type { CardData } from '~/composables/use-create-flow';
 
 interface Props {
   uploadedImage: string | null;
