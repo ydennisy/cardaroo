@@ -31,7 +31,7 @@ jobs:
           NODE_ENV: production
           LOG_LEVEL: info
           LOG_PRETTY: false
-          FRONTEND_URL: https://kg1-prod-405611.web.app
+          FRONTEND_URL: https://cardaroo.shop
           DATABASE_URL: libsql://gcards-ydennisy.aws-eu-west-1.turso.io
           DATABASE_TOKEN: ${{ secrets.DATABASE_TOKEN }}
           USE_MOCK_AI: false
