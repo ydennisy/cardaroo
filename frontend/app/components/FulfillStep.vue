@@ -344,7 +344,7 @@ watch(selectedOption, (val) => {
             <div
               class="bg-purple-100 text-purple-800 text-sm font-medium px-3 py-1 rounded-full inline-block"
             >
-              From £4.99
+              From £2.99
             </div>
           </div>
         </div>
@@ -359,6 +359,7 @@ watch(selectedOption, (val) => {
               type="email"
               placeholder="you@example.com"
               size="lg"
+              class="w-full"
             />
           </UFormField>
 
@@ -368,6 +369,7 @@ watch(selectedOption, (val) => {
               type="email"
               placeholder="recipient@example.com"
               size="lg"
+              class="w-full"
             />
           </UFormField>
         </div>
@@ -375,12 +377,15 @@ watch(selectedOption, (val) => {
         <UFormField
           label="Personal Message"
           description="Add a heartfelt message to go with your card"
+          required
         >
           <UTextarea
             v-model="ecardData.message"
             placeholder="Wishing you a wonderful day..."
             :rows="4"
             :maxlength="500"
+            class="w-full"
+            autoresize
           />
           <template #help>
             <span class="text-xs"
