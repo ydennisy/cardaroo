@@ -1,3 +1,4 @@
+import { eq } from 'drizzle-orm';
 import { ecardsTable, type EcardRecord } from '../database/schema.js';
 import type { DatabaseClient } from '../database/client.js';
 
@@ -30,6 +31,15 @@ class EcardsRepository {
       .returning();
 
     return record!;
+  }
+
+  async findById(id: string): Promise<EcardRecord | undefined> {
+    const [record] = await this.db
+      .select()
+      .from(ecardsTable)
+      .where(eq(ecardsTable.id, id));
+
+    return record;
   }
 }
 

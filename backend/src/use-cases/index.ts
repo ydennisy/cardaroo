@@ -15,6 +15,7 @@ import { WebhookEventsRepository } from '../external/repositories/webhook-events
 import { CardsRepository } from '../external/repositories/cards-repository.js';
 import { EcardsRepository } from '../external/repositories/ecards-repository.js';
 import { SendEcardUseCase } from './send-ecard.js';
+import { GetEcardUseCase } from './get-ecard.js';
 import { ResendMailer } from '../external/email/resend-mailer.js';
 
 const aiClient = createAIClient();
@@ -46,11 +47,8 @@ const handleStripeWebhooks = new HandleStripeWebhooks(
 const getProductDetailsUseCase = new GetProductDetailsUseCase();
 const getImageUseCase = new GetImageUseCase(storage);
 const createOrderDraftUseCase = new CreateOrderDraftUseCase(ordersRepository);
-const sendEcardUseCase = new SendEcardUseCase(
-  storage,
-  mailer,
-  ecardsRepository
-);
+const sendEcardUseCase = new SendEcardUseCase(mailer, ecardsRepository);
+const getEcardUseCase = new GetEcardUseCase(ecardsRepository, storage);
 
 export {
   createCardUseCase,
@@ -63,4 +61,5 @@ export {
   createOrderDraftUseCase,
   ordersRepository,
   sendEcardUseCase,
+  getEcardUseCase,
 };

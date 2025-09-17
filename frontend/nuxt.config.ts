@@ -9,6 +9,7 @@ export default defineNuxtConfig({
     },
   },
   routeRules: {
+    '/ecards/**': { prerender: false },
     '/**': { prerender: true },
   },
   nitro: {

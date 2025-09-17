@@ -15,6 +15,7 @@ import {
   createOrderDraftUseCase,
   ordersRepository,
   sendEcardUseCase,
+  getEcardUseCase,
 } from './use-cases/index.js';
 import { currencyCodes, shippingMethods } from './domain/commerce.js';
 
@@ -86,6 +87,10 @@ const createEcardSchema = z.object({
   message: z.string(),
 });
 
+const getEcardParamsSchema = z.object({
+  id: z.string().min(1),
+});
+
 app.use(cors());
 
 app.get('/api/health', (c) => {
@@ -146,6 +151,26 @@ app.post('/api/ecards', async (c) => {
     return c.json(undefined, 201);
   } catch (err) {
     return c.json('failed to send ecard', 500);
+  }
+});
+
+app.get('/api/ecards/:id', async (c) => {
+  const id = c.req.param('id');
+  const parsed = getEcardParamsSchema.safeParse({ id });
+  if (!parsed.success) {
+    log.error(parsed.error);
+    return c.json('invalid parameters', 400);
+  }
+
+  try {
+    const ecard = await getEcardUseCase.execute({ id: parsed.data.id });
+    if (!ecard) {
+      return c.json({ error: 'ecard not found' }, 404);
+    }
+    return c.json({ ecard });
+  } catch (err) {
+    log.error(err);
+    return c.json({ error: 'failed to get ecard' }, 500);
   }
 });
 
