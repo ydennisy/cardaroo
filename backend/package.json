@@ -11,6 +11,7 @@
     "test": "vitest run",
     "typecheck": "tsc --noEmit",
     "optimize:images": "node scripts/optimize-images.js",
+    "generate:style-examples": "tsx --env-file=.env scripts/generate-style-examples.ts",
     "db:reset": "rm dev.db && drizzle-kit push",
     "db:generate": "dotenvx run -- drizzle-kit generate",
     "db:migrate": "dotenvx run -- drizzle-kit migrate",

@@ -6,6 +6,7 @@ data
 repomix-output.xml
 *.db
 .firebase
+assets/
 
 # bmad
 .bmad-core

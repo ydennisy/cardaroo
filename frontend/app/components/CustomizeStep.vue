@@ -86,7 +86,7 @@ const handleBack = () => {
         <div class="lg:col-span-2">
           <UFormField
             label="Personalization Details"
-            description="Tell us about the person and what they love - we'll use this to make the card uniquely theirs"
+            description="Tell us about your vision to make this card uniquely theirs"
           >
             <UTextarea
               v-model="cardData.description"
@@ -94,6 +94,7 @@ const handleBack = () => {
               :rows="6"
               :maxlength="500"
               class="w-full"
+              autoresize
             />
             <p class="text-xs text-gray-500 mt-1">
               {{ cardData.description.length }}/500 characters
@@ -180,6 +181,7 @@ const handleBack = () => {
             <UInput
               v-model="cardData.customOccasion"
               placeholder="Enter custom occasion"
+              class="w-full"
             />
           </UFormField>
         </div>
@@ -198,14 +200,25 @@ const handleBack = () => {
                 @click="cardData.artStyle = style.value"
               >
                 <div
-                  class="aspect-square rounded-lg border-2 transition-all duration-200 flex items-center justify-center text-xs font-medium"
+                  class="relative aspect-square rounded-lg border-2 transition-all duration-200 overflow-hidden"
                   :class="
                     cardData.artStyle === style.value
-                      ? 'border-purple-500 bg-purple-50 text-purple-700'
-                      : 'border-gray-200 hover:border-gray-300 bg-white text-gray-700'
+                      ? 'border-purple-500'
+                      : 'border-gray-200 hover:border-purple-400'
                   "
                 >
-                  <span>{{ style.label }}</span>
+                  <img
+                    :src="`/style-examples/style-${style.value}.webp`"
+                    :alt="`${style.label} style example`"
+                    class="w-full h-full object-cover"
+                  />
+                  <div
+                    class="absolute inset-0 bg-gradient-to-t from-black/60 to-transparent flex items-end justify-center p-2"
+                  >
+                    <span class="text-white text-xs font-medium text-center">{{
+                      style.label
+                    }}</span>
+                  </div>
                 </div>
               </div>
               <div
@@ -233,6 +246,7 @@ const handleBack = () => {
             <UInput
               v-model="cardData.customStyle"
               placeholder="Describe your preferred style"
+              class="w-full"
             />
           </UFormField>
         </div>

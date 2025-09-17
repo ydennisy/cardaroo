@@ -81,7 +81,6 @@ class CreateCardUseCase {
 
     return { id, image: upscaled.image, url };
   }
-
 }
 
 export { CreateCardUseCase };

@@ -18,14 +18,14 @@ const SETTINGS = {
     width: 600,
     height: 840, // Maintains 5:7 aspect ratio
     quality: 80,
-    format: 'webp'
+    format: 'webp',
   },
   original: {
     width: 300,
     height: 400,
     quality: 85,
-    format: 'jpeg'
-  }
+    format: 'jpeg',
+  },
 };
 
 async function ensureBackupDir() {
@@ -41,8 +41,8 @@ async function ensureBackupDir() {
 async function backupOriginals() {
   try {
     const files = await readdir(FRONTEND_IMAGES_DIR);
-    const imageFiles = files.filter(file =>
-      /\.(jpg|jpeg|png)$/i.test(file) && !file.startsWith('.')
+    const imageFiles = files.filter(
+      (file) => /\.(jpg|jpeg|png)$/i.test(file) && !file.startsWith('.')
     );
 
     console.log(`📦 Backing up ${imageFiles.length} original images...`);
@@ -69,11 +69,10 @@ async function optimizeImage(inputPath, outputPath, isGenerated = true) {
   const settings = isGenerated ? SETTINGS.generated : SETTINGS.original;
 
   try {
-    let pipeline = sharp(inputPath)
-      .resize(settings.width, settings.height, {
-        fit: 'inside',
-        withoutEnlargement: true
-      });
+    let pipeline = sharp(inputPath).resize(settings.width, settings.height, {
+      fit: 'inside',
+      withoutEnlargement: true,
+    });
 
     if (settings.format === 'webp') {
       pipeline = pipeline.webp({ quality: settings.quality });
@@ -85,12 +84,15 @@ async function optimizeImage(inputPath, outputPath, isGenerated = true) {
 
     const inputStats = await stat(inputPath);
     const outputStats = await stat(outputPath);
-    const savings = ((inputStats.size - outputStats.size) / inputStats.size * 100).toFixed(1);
+    const savings = (
+      ((inputStats.size - outputStats.size) / inputStats.size) *
+      100
+    ).toFixed(1);
 
     return {
       originalSize: inputStats.size,
       optimizedSize: outputStats.size,
-      savings: parseFloat(savings)
+      savings: parseFloat(savings),
     };
   } catch (error) {
     console.error(`Error optimizing ${inputPath}:`, error);
@@ -111,7 +113,7 @@ async function processImages(targetFile = null) {
     // Process both sample-cards directory and root public directory
     const directories = [
       { path: FRONTEND_IMAGES_DIR, name: 'sample-cards' },
-      { path: FRONTEND_PUBLIC_DIR, name: 'public root' }
+      { path: FRONTEND_PUBLIC_DIR, name: 'public root' },
     ];
 
     let totalOriginalSize = 0;
@@ -120,18 +122,23 @@ async function processImages(targetFile = null) {
 
     for (const dir of directories) {
       const files = await readdir(dir.path);
-      let imageFiles = files.filter(file =>
-        /\.(jpg|jpeg|png)$/i.test(file) && !file.startsWith('.') && file !== 'originals'
+      let imageFiles = files.filter(
+        (file) =>
+          /\.(jpg|jpeg|png)$/i.test(file) &&
+          !file.startsWith('.') &&
+          file !== 'originals'
       );
 
       // If a specific file is requested, filter to only that file
       if (targetFile) {
-        imageFiles = imageFiles.filter(file => file === targetFile);
+        imageFiles = imageFiles.filter((file) => file === targetFile);
       }
 
       if (imageFiles.length === 0) continue;
 
-      console.log(`🎨 Processing ${imageFiles.length} images in ${dir.name}...`);
+      console.log(
+        `🎨 Processing ${imageFiles.length} images in ${dir.name}...`
+      );
 
       for (const file of imageFiles) {
         const inputPath = join(dir.path, file);
@@ -141,7 +148,9 @@ async function processImages(targetFile = null) {
 
         // Only process sample card images or cardaroo.png
         if (!isGenerated && !isOriginal && !isCardaroo) {
-          console.log(`  ⏭️  Skipping ${file} (not a sample card image or cardaroo)`);
+          console.log(
+            `  ⏭️  Skipping ${file} (not a sample card image or cardaroo)`
+          );
           continue;
         }
 
@@ -157,13 +166,19 @@ async function processImages(targetFile = null) {
         const outputPath = join(dir.path, outputFile);
 
         try {
-          const result = await optimizeImage(inputPath, outputPath, isGenerated || isCardaroo);
+          const result = await optimizeImage(
+            inputPath,
+            outputPath,
+            isGenerated || isCardaroo
+          );
           totalOriginalSize += result.originalSize;
           totalOptimizedSize += result.optimizedSize;
           processedCount++;
 
           console.log(`  ✓ ${file} → ${outputFile}`);
-          console.log(`    ${formatBytes(result.originalSize)} → ${formatBytes(result.optimizedSize)} (${result.savings}% smaller)`);
+          console.log(
+            `    ${formatBytes(result.originalSize)} → ${formatBytes(result.optimizedSize)} (${result.savings}% smaller)`
+          );
 
           // If we processed an original photo, rename the optimized file back to original name
           if (isOriginal && outputFile.includes('.optimized.')) {
@@ -177,14 +192,18 @@ async function processImages(targetFile = null) {
       }
     }
 
-    const totalSavings = ((totalOriginalSize - totalOptimizedSize) / totalOriginalSize * 100).toFixed(1);
+    const totalSavings = (
+      ((totalOriginalSize - totalOptimizedSize) / totalOriginalSize) *
+      100
+    ).toFixed(1);
 
     console.log('\n📊 Optimization Summary:');
     console.log(`   Processed: ${processedCount} images`);
     console.log(`   Original total: ${formatBytes(totalOriginalSize)}`);
     console.log(`   Optimized total: ${formatBytes(totalOptimizedSize)}`);
-    console.log(`   Total savings: ${totalSavings}% (${formatBytes(totalOriginalSize - totalOptimizedSize)})`);
-
+    console.log(
+      `   Total savings: ${totalSavings}% (${formatBytes(totalOriginalSize - totalOptimizedSize)})`
+    );
   } catch (error) {
     console.error('Error processing images:', error);
     throw error;
@@ -208,8 +227,9 @@ async function main() {
 
     console.log('\n✅ Image optimization completed successfully!');
     console.log('💡 Original images backed up to sample-cards/originals/');
-    console.log('💡 Don\'t forget to update your carousel to use .webp extensions for generated cards');
-
+    console.log(
+      "💡 Don't forget to update your carousel to use .webp extensions for generated cards"
+    );
   } catch (error) {
     console.error('\n❌ Image optimization failed:', error);
     process.exit(1);

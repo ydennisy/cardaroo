@@ -16,9 +16,10 @@ class HandleProdigiWebhooks {
     this.eventsRepo = eventsRepo;
   }
 
-  async execute(
-    input: { event: unknown; rawPayload: string }
-  ): Promise<'stored' | 'duplicate' | 'invalid'> {
+  async execute(input: {
+    event: unknown;
+    rawPayload: string;
+  }): Promise<'stored' | 'duplicate' | 'invalid'> {
     const parsed = this.parseEvent(input.event);
     if (!parsed) {
       log.warn('invalid prodigi webhook event received');
