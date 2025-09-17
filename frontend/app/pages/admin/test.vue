@@ -1,4 +1,13 @@
 <script setup lang="ts">
+definePageMeta({
+  layout: 'admin',
+  ssr: false,
+});
+
+useHead({
+  title: 'Admin · Test tools',
+});
+
 import { apiUrl } from '~/composables/use-api';
 const imageOptions = [
   {
@@ -100,57 +109,76 @@ const generateCard = async () => {
 </script>
 
 <template>
-  <div class="min-h-screen bg-gray-50">
-    <AppHeader />
-    <div class="max-w-xl mx-auto p-4 space-y-6">
-      <!-- Image Selection -->
-      <UFormField label="Select image">
-        <USelect
-          v-model="selectedImageUrl"
-          :items="imageOptions"
-          placeholder="Choose image"
-        />
-      </UFormField>
-      <!-- Image Comparison -->
-      <div class="flex justify-center gap-4">
-        <div class="text-center">
-          <h3 class="mb-2 text-sm font-medium text-gray-700">Original</h3>
-          <div
-            class="w-64 h-64 flex items-center justify-center bg-gray-200 rounded"
-          >
-            <img
-              v-if="uploadedImage"
-              :src="uploadedImage"
-              alt="Uploaded"
-              class="max-h-full max-w-full rounded shadow"
-            />
+  <div class="space-y-6">
+    <UCard class="max-w-3xl">
+      <template #header>
+        <div class="space-y-1">
+          <h1 class="text-xl font-semibold text-gray-900">
+            Image generation sandbox
+          </h1>
+          <p class="text-sm text-gray-500">
+            Quickly try prompts and sample photos without leaving the admin area.
+          </p>
+        </div>
+      </template>
+
+      <div class="space-y-6">
+        <UFormField label="Select sample image">
+          <USelect
+            v-model="selectedImageUrl"
+            :items="imageOptions"
+            placeholder="Choose image"
+          />
+        </UFormField>
+
+        <div class="grid gap-4 md:grid-cols-2">
+          <div class="text-center space-y-3">
+            <h3 class="text-sm font-medium text-gray-700">Original</h3>
+            <div
+              class="aspect-square w-full max-w-sm mx-auto flex items-center justify-center bg-gray-100 rounded-lg border border-gray-200"
+            >
+              <img
+                v-if="uploadedImage"
+                :src="uploadedImage"
+                alt="Uploaded"
+                class="max-h-full max-w-full rounded shadow"
+              />
+              <p v-else class="text-xs text-gray-500">Choose a sample image</p>
+            </div>
+          </div>
+
+          <div class="text-center space-y-3">
+            <h3 class="text-sm font-medium text-gray-700">Generated</h3>
+            <div
+              class="aspect-square w-full max-w-sm mx-auto flex items-center justify-center bg-gray-100 rounded-lg border border-gray-200"
+            >
+              <img
+                v-if="generatedCard"
+                :src="`data:image/png;base64,${generatedCard}`"
+                alt="Generated card"
+                class="max-h-full max-w-full rounded shadow"
+              />
+              <p v-else class="text-xs text-gray-500">
+                Generate to preview the AI output
+              </p>
+            </div>
           </div>
         </div>
-        <div class="text-center">
-          <h3 class="mb-2 text-sm font-medium text-gray-700">Generated</h3>
-          <div
-            class="w-64 h-64 flex items-center justify-center bg-gray-200 rounded"
+
+        <div class="flex items-center justify-center gap-4">
+          <UButton
+            @click="generateCard"
+            :loading="isGenerating"
+            :disabled="!uploadedFile"
           >
-            <img
-              v-if="generatedCard"
-              :src="`data:image/png;base64,${generatedCard}`"
-              alt="Generated card"
-              class="max-h-full max-w-full rounded shadow"
-            />
-          </div>
+            <Icon name="i-heroicons-sparkles" class="mr-2" />
+            Generate
+          </UButton>
+          <span v-if="timer > 0 || isGenerating" class="text-sm text-gray-600">
+            {{ timer }}s
+          </span>
         </div>
       </div>
-      <!-- Action Button -->
-      <div class="flex items-center justify-center space-x-4">
-        <UButton
-          @click="generateCard"
-          :loading="isGenerating"
-          :disabled="!uploadedFile"
-        >
-          Go
-        </UButton>
-        <span v-if="timer > 0 || isGenerating">{{ timer }}s</span>
-      </div>
-    </div>
+    </UCard>
   </div>
 </template>

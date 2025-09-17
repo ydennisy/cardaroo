@@ -1,4 +1,4 @@
-import { eq } from 'drizzle-orm';
+import { desc, eq } from 'drizzle-orm';
 import { cardsTable, type CardRecord } from '../database/schema.js';
 import type { DatabaseClient } from '../database/client.js';
 
@@ -42,6 +42,14 @@ class CardsRepository {
       .from(cardsTable)
       .where(eq(cardsTable.id, id));
     return record;
+  }
+
+  async findAll(): Promise<CardRecord[]> {
+    const records = await this.db
+      .select()
+      .from(cardsTable)
+      .orderBy(desc(cardsTable.createdAt));
+    return records;
   }
 }
 

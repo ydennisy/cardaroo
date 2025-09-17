@@ -8,7 +8,7 @@
     "module": "nodenext",
     "target": "esnext",
     "lib": ["esnext"],
-    "types": ["node"],
+    "types": ["node", "vitest"],
 
     // Other Outputs
     "sourceMap": true,
