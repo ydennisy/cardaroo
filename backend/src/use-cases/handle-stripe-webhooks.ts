@@ -2,7 +2,6 @@ import Stripe from 'stripe';
 import { getLogger } from '../logger.js';
 import { config } from '../config.js';
 import { CreateOrderUseCase } from './create-order.js';
-import type { ShippingMethod } from '../domain/commerce.js';
 import type { OrdersRepository } from '../external/repositories/orders-repository.js';
 import type { WebhookEventsRepository } from '../external/repositories/webhook-events-repository.js';
 
@@ -140,28 +139,26 @@ class HandleStripeWebhooks {
           return;
         }
 
-        const recipient = {
-          name:
-            `${order.recipientFirstName ?? ''} ${
-              order.recipientLastName ?? ''
-            }`.trim() || 'unknown',
-          // TODO: do not allow nullable address values, unless they are optional
-          address: {
-            line1: order.recipientAddressLine1 ?? '',
-            line2: order.recipientAddressLine2 ?? null,
-            postalOrZipCode: order.recipientPostalCode ?? '',
-            countryCode: order.recipientCountryCode ?? '',
-            townOrCity: order.recipientCity ?? '',
-            stateOrCounty: order.recipientStateOrCounty ?? null,
-          },
-        };
-
-        const shippingMethod: ShippingMethod = order.shippingMethod;
-
         const prodigi = await this.createOrderUseCase.execute({
-          shippingMethod,
-          recipient,
-          imageId: order.cardId, // uses upscaled image of the card
+          orderId: order.id,
+          cardId: order.cardId,
+          shippingMethod: order.shippingMethod,
+          currencyCode: order.currencyCode,
+          cardCostCents: order.cardCostCents,
+          shippingCostCents: order.shippingCostCents,
+          taxCostCents: order.taxCostCents,
+          totalCostCents: order.totalCostCents,
+          buyerEmail: order.buyerEmail ?? null,
+          recipient: {
+            firstName: order.recipientFirstName ?? null,
+            lastName: order.recipientLastName ?? null,
+            addressLine1: order.recipientAddressLine1 ?? null,
+            addressLine2: order.recipientAddressLine2 ?? null,
+            city: order.recipientCity ?? null,
+            stateOrCounty: order.recipientStateOrCounty ?? null,
+            postalCode: order.recipientPostalCode ?? null,
+            countryCode: order.recipientCountryCode ?? null,
+          },
         });
 
         const prodigiOrderId = prodigi.id;

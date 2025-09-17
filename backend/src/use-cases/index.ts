@@ -38,7 +38,7 @@ const createCheckoutSessionUseCase = new CreateCheckoutSessionUseCase(
   storage,
   ordersRepository
 );
-const createOrderUseCase = new CreateOrderUseCase(storage);
+const createOrderUseCase = new CreateOrderUseCase(storage, mailer);
 const handleStripeWebhooks = new HandleStripeWebhooks(
   createOrderUseCase,
   ordersRepository,
