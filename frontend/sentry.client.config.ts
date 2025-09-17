@@ -1,9 +1,11 @@
 import * as Sentry from '@sentry/nuxt';
 
+const dsn = process.env.NUXT_PUBLIC_SENTRY_DSN;
+const environment = process.env.NUXT_PUBLIC_NODE_ENV;
+
 Sentry.init({
-  // If set up, you can use your runtime config here
-  // dsn: useRuntimeConfig().public.sentry.dsn,
-  dsn: 'https://99f7293caddd7f59dd5af86861bd7757@o4510034387140608.ingest.de.sentry.io/4510034392776784',
+  dsn,
+  environment,
 
   // We recommend adjusting this value in production, or using tracesSampler
   // for finer control

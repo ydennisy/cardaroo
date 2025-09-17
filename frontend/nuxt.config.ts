@@ -8,6 +8,7 @@ export default defineNuxtConfig({
       apiBase: '',
       nodeEnv: '',
       gtagId: '',
+      sentryDsn: '',
     },
   },
 
