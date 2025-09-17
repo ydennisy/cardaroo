@@ -31,11 +31,11 @@ class SendEcardUseCase {
       log.info({ ...input, id }, 'sending ecard email');
 
       const viewUrl = new URL(`/ecards/${id}`, config.FRONTEND_URL).toString();
-      const storeUrl = 'https://carderoo.shop';
+      const storeUrl = 'https://cardaroo.shop';
 
       await this.mailer.sendEmail({
         to: input.to,
-        subject: "You've received a Carderoo e-card!",
+        subject: "You've received a Cardaroo e-card!",
         html: this.buildHtml({
           message: input.message,
           sender: input.from,
@@ -83,11 +83,11 @@ class SendEcardUseCase {
 
     return [
       '<div style="font-family: Arial, sans-serif; line-height: 1.6; color: #1f2937;">',
-      '<h1 style="font-size: 24px; margin-bottom: 16px;">You\'ve received a Carderoo e-card!</h1>',
+      '<h1 style="font-size: 24px; margin-bottom: 16px;">You\'ve received a Cardaroo e-card!</h1>',
       `<p style="margin-bottom: 16px;"><strong>${safeSender}</strong> wanted to brighten your day with a custom card.</p>`,
       `<p style="margin-bottom: 16px;">${safeMessage}</p>`,
       `<p style="margin-top: 16px;">View your card: <a href="${safeViewUrl}" style="color: #2563eb;">Open e-card</a></p>`,
-      `<p style="margin-top: 16px; font-size: 14px; color: #6b7280;">Carderoo creates bespoke greetings cards. <a href="${safeStoreUrl}" style="color: #2563eb;">Create yours at carderoo.shop</a>.</p>`,
+      `<p style="margin-top: 16px; font-size: 14px; color: #6b7280;">Cardaroo creates bespoke greetings cards. <a href="${safeStoreUrl}" style="color: #2563eb;">Create yours at cardaroo.shop</a>.</p>`,
       '</div>',
     ].join('');
   }
@@ -106,7 +106,7 @@ class SendEcardUseCase {
     const normalizedMessage = message.replace(/\r?\n/g, '\n');
 
     return [
-      "You've received a Carderoo e-card!",
+      "You've received a Cardaroo e-card!",
       '',
       `${sender} wanted to brighten your day with a custom card.`,
       '',
@@ -114,7 +114,7 @@ class SendEcardUseCase {
       '',
       `View your card: ${viewUrl}`,
       '',
-      `Create your own at Carderoo: ${storeUrl}`,
+      `Create your own at Cardaroo: ${storeUrl}`,
       '',
     ].join('\n');
   }

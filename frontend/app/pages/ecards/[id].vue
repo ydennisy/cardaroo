@@ -14,7 +14,7 @@ const route = useRoute();
 const router = useRouter();
 
 const id = computed(() => route.params.id as string);
-const storeUrl = 'https://carderoo.shop';
+const storeUrl = 'https://cardaroo.shop';
 
 const fetchKey = `ecard-${id.value}`;
 
@@ -47,7 +47,7 @@ const sentAtLabel = computed(() => {
 const sentSubtitle = computed(() => {
   return sentAtLabel.value
     ? `Sent on ${sentAtLabel.value}`
-    : 'Sent with love from Carderoo';
+    : 'Sent with love from Cardaroo';
 });
 
 const handleCreateCard = () => {
@@ -90,7 +90,7 @@ const errorMessage = computed(() => {
               class="h-10 w-10 mx-auto text-purple-400 animate-bounce"
             />
             <p class="text-lg text-gray-600">
-              Getting your Carderoo e-card ready...
+              Getting your Cardaroo e-card ready...
             </p>
           </div>
 
@@ -109,7 +109,7 @@ const errorMessage = computed(() => {
                 Design your own card
               </UButton>
               <UButton variant="outline" :href="storeUrl" target="_blank">
-                Visit carderoo.shop
+                Visit cardaroo.shop
               </UButton>
             </div>
           </div>
@@ -119,11 +119,8 @@ const errorMessage = computed(() => {
             <!-- Hero -->
             <section>
               <h1 class="text-3xl font-bold text-gray-900 text-center">
-                You've received a Carderoo e-card!
+                You've received a Cardaroo e-card!
               </h1>
-              <p class="mt-2 text-center text-gray-600">
-                {{ sentSubtitle }}
-              </p>
             </section>
 
             <!-- Card Image -->
@@ -134,7 +131,7 @@ const errorMessage = computed(() => {
               <img
                 :src="imageSrc"
                 alt="Personalized greetings card"
-                class="w-full h-auto object-cover"
+                class="w-full max-h-[500px] object-contain mx-auto"
               />
             </section>
 
@@ -163,6 +160,16 @@ const errorMessage = computed(() => {
                     {{ ecard.to }}
                   </span>
                 </div>
+                <div
+                  class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2"
+                >
+                  <span class="text-sm uppercase tracking-wide text-purple-500">
+                    Sent
+                  </span>
+                  <span class="text-base font-medium text-gray-900">
+                    {{ sentAtLabel || 'with love from Cardaroo' }}
+                  </span>
+                </div>
               </div>
               <div class="mt-6">
                 <h2 class="text-lg font-semibold text-gray-900 mb-3">
@@ -182,21 +189,21 @@ const errorMessage = computed(() => {
                 Feeling inspired?
               </h2>
               <p class="text-gray-600 max-w-2xl mx-auto">
-                Carderoo makes it easy to create heartfelt, one-of-a-kind
+                Cardaroo makes it easy to create heartfelt, one-of-a-kind
                 greetings cards. Craft your own in minutes and share the joy.
               </p>
               <div class="flex flex-col sm:flex-row gap-4 justify-center">
-                <UButton size="lg" color="primary" @click="handleCreateCard">
-                  <Icon name="i-heroicons-sparkles" class="mr-2" />
-                  Create your own card
-                </UButton>
                 <UButton
                   size="lg"
                   variant="outline"
                   :href="storeUrl"
                   target="_blank"
                 >
-                  Explore carderoo.shop
+                  Explore cardaroo.shop
+                </UButton>
+                <UButton size="lg" color="primary" @click="handleCreateCard">
+                  <Icon name="i-heroicons-sparkles" class="mr-2" />
+                  Create your own card
                 </UButton>
               </div>
             </section>
@@ -214,7 +221,7 @@ const errorMessage = computed(() => {
                 Design your own card
               </UButton>
               <UButton variant="outline" :href="storeUrl" target="_blank">
-                Visit carderoo.shop
+                Visit cardaroo.shop
               </UButton>
             </div>
           </div>

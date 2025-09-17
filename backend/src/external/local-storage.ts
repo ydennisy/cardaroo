@@ -13,7 +13,7 @@ class LocalStorage implements Storage {
   constructor() {
     this.basePath = resolve(process.cwd(), 'data');
     void fs.mkdir(this.basePath, { recursive: true });
-    this.publicUrlBase = `http://localhost:${config.PORT}`;
+    this.publicUrlBase = `http://localhost:${config.PORT}/api`;
   }
 
   private async toBuffer(image: ImageInput): Promise<Buffer> {
