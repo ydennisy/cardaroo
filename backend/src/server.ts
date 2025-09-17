@@ -106,7 +106,7 @@ app.use(
   basicAuth({
     username: config.ADMIN_USERNAME,
     password: config.ADMIN_PASSWORD,
-    realm: 'Cardaroo Admin',
+    // realm: 'Cardaroo Admin',
   })
 );
 
