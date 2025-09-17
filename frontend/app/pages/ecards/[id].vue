@@ -228,5 +228,7 @@ const errorMessage = computed(() => {
         </UCard>
       </div>
     </UContainer>
+
+    <AppFooter />
   </div>
 </template>

@@ -5,8 +5,9 @@ export default defineNuxtConfig({
 
   runtimeConfig: {
     public: {
-      // Set via env: NUXT_PUBLIC_API_BASE
       apiBase: '',
+      nodeEnv: '',
+      gtagId: '',
     },
   },
 
@@ -39,7 +40,22 @@ export default defineNuxtConfig({
   css: ['~/assets/css/main.css'],
 
   gtag: {
-    id: 'G-LQ1D20VSJ6',
+    // No ID passed in here, it is injected from .env
+    enabled: false,
+    // Default deny via Consent Mode v2
+    initCommands: [
+      [
+        'consent',
+        'default',
+        {
+          analytics_storage: 'denied',
+          ad_storage: 'denied',
+          ad_personalization: 'denied',
+          ad_user_data: 'denied',
+          wait_for_update: 500,
+        },
+      ],
+    ],
   },
 
   sentry: {

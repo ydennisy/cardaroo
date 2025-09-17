@@ -163,5 +163,7 @@ const carouselUi = {
         </UCarousel>
       </div>
     </div>
+
+    <AppFooter />
   </div>
 </template>

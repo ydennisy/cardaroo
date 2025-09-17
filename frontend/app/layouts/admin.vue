@@ -33,5 +33,7 @@ const isActive = (to: string) => {
       </nav>
       <slot />
     </UContainer>
+
+    <AppFooter />
   </div>
 </template>

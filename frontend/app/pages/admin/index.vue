@@ -135,17 +135,13 @@ const updatedAtDisplay = computed(() => {
 const occasionDisplay = computed(() => {
   if (!currentCard.value) return '';
   const custom = currentCard.value.customOccasion?.trim();
-  return custom && custom.length > 0
-    ? custom
-    : currentCard.value.occasion;
+  return custom && custom.length > 0 ? custom : currentCard.value.occasion;
 });
 
 const artStyleDisplay = computed(() => {
   if (!currentCard.value) return '';
   const custom = currentCard.value.customStyle?.trim();
-  return custom && custom.length > 0
-    ? custom
-    : currentCard.value.artStyle;
+  return custom && custom.length > 0 ? custom : currentCard.value.artStyle;
 });
 
 const orderedStages = computed(() => {
@@ -223,9 +219,7 @@ const fetchCards = async (creds: Credentials): Promise<boolean> => {
     return true;
   } catch (error) {
     authError.value =
-      error instanceof Error
-        ? error.message
-        : 'Failed to load admin cards';
+      error instanceof Error ? error.message : 'Failed to load admin cards';
     return false;
   } finally {
     isLoading.value = false;
@@ -293,7 +287,8 @@ const formatDimensions = (meta: AdminCardImageMeta) => {
 };
 
 const formatAspectRatioValue = (meta: AdminCardImageMeta) => {
-  const decimal = meta.aspectRatio !== null ? meta.aspectRatio.toFixed(3) : null;
+  const decimal =
+    meta.aspectRatio !== null ? meta.aspectRatio.toFixed(3) : null;
   if (meta.aspectRatioLabel && decimal) {
     return `${meta.aspectRatioLabel} (${decimal})`;
   }
@@ -398,7 +393,9 @@ onMounted(async () => {
             class="flex flex-col gap-3 md:flex-row md:items-start md:justify-between"
           >
             <div class="space-y-1">
-              <h1 class="text-xl font-semibold text-gray-900">Cards overview</h1>
+              <h1 class="text-xl font-semibold text-gray-900">
+                Cards overview
+              </h1>
               <p class="text-sm text-gray-500">
                 Browse generated images, prompts, and metadata.
               </p>
@@ -432,7 +429,9 @@ onMounted(async () => {
           >
             <div>
               <p class="text-sm text-gray-600">Total cards</p>
-              <p class="text-2xl font-semibold text-gray-900">{{ cards.length }}</p>
+              <p class="text-2xl font-semibold text-gray-900">
+                {{ cards.length }}
+              </p>
             </div>
 
             <div class="flex flex-col gap-3 md:flex-row md:items-center">
@@ -444,11 +443,19 @@ onMounted(async () => {
               />
 
               <div class="flex gap-2">
-                <UButton variant="outline" @click="selectPrevious" :disabled="!hasPrevious">
+                <UButton
+                  variant="outline"
+                  @click="selectPrevious"
+                  :disabled="!hasPrevious"
+                >
                   <Icon name="i-heroicons-arrow-left" class="mr-2" />
                   Previous
                 </UButton>
-                <UButton variant="outline" @click="selectNext" :disabled="!hasNext">
+                <UButton
+                  variant="outline"
+                  @click="selectNext"
+                  :disabled="!hasNext"
+                >
                   Next
                   <Icon name="i-heroicons-arrow-right" class="ml-2" />
                 </UButton>
@@ -484,14 +491,18 @@ onMounted(async () => {
               <h2 class="text-lg font-semibold text-gray-900">Card details</h2>
               <p class="text-sm text-gray-500">
                 Created {{ createdAtDisplay }}
-                <span v-if="updatedAtDisplay">· Updated {{ updatedAtDisplay }}</span>
+                <span v-if="updatedAtDisplay"
+                  >· Updated {{ updatedAtDisplay }}</span
+                >
               </p>
             </div>
           </template>
 
           <div class="grid gap-4 sm:grid-cols-2">
             <div>
-              <p class="text-xs font-semibold uppercase tracking-wide text-gray-500">
+              <p
+                class="text-xs font-semibold uppercase tracking-wide text-gray-500"
+              >
                 Card ID
               </p>
               <p class="font-mono text-sm text-gray-900 break-all">
@@ -500,17 +511,24 @@ onMounted(async () => {
             </div>
 
             <div>
-              <p class="text-xs font-semibold uppercase tracking-wide text-gray-500">
+              <p
+                class="text-xs font-semibold uppercase tracking-wide text-gray-500"
+              >
                 Occasion
               </p>
               <p class="text-sm text-gray-900">{{ occasionDisplay }}</p>
-              <p v-if="currentCard?.customOccasion" class="text-xs text-gray-500">
+              <p
+                v-if="currentCard?.customOccasion"
+                class="text-xs text-gray-500"
+              >
                 Base occasion: {{ currentCard.occasion }}
               </p>
             </div>
 
             <div>
-              <p class="text-xs font-semibold uppercase tracking-wide text-gray-500">
+              <p
+                class="text-xs font-semibold uppercase tracking-wide text-gray-500"
+              >
                 Art style
               </p>
               <p class="text-sm text-gray-900">{{ artStyleDisplay }}</p>
@@ -520,7 +538,9 @@ onMounted(async () => {
             </div>
 
             <div>
-              <p class="text-xs font-semibold uppercase tracking-wide text-gray-500">
+              <p
+                class="text-xs font-semibold uppercase tracking-wide text-gray-500"
+              >
                 Description
               </p>
               <p class="text-sm text-gray-900 whitespace-pre-line">
@@ -534,7 +554,9 @@ onMounted(async () => {
           <template #header>
             <div class="flex items-center justify-between">
               <h2 class="text-lg font-semibold text-gray-900">Prompt</h2>
-              <span class="text-xs font-medium uppercase tracking-wide text-gray-500">
+              <span
+                class="text-xs font-medium uppercase tracking-wide text-gray-500"
+              >
                 Generated
               </span>
             </div>
@@ -542,7 +564,8 @@ onMounted(async () => {
 
           <pre
             class="whitespace-pre-wrap rounded-lg border border-gray-200 bg-gray-50 p-4 font-mono text-sm text-gray-900"
-          >{{ currentCard?.prompt }}</pre>
+            >{{ currentCard?.prompt }}</pre
+          >
         </UCard>
 
         <div class="grid gap-6 lg:grid-cols-3">
@@ -553,7 +576,9 @@ onMounted(async () => {
                   {{ stageLabels[stage.stage] }} image
                 </h3>
                 <span class="text-xs uppercase text-gray-500">
-                  {{ stage.meta.format ? stage.meta.format.toUpperCase() : '—' }}
+                  {{
+                    stage.meta.format ? stage.meta.format.toUpperCase() : '—'
+                  }}
                 </span>
               </div>
             </template>

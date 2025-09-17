@@ -117,7 +117,8 @@ const generateCard = async () => {
             Image generation sandbox
           </h1>
           <p class="text-sm text-gray-500">
-            Quickly try prompts and sample photos without leaving the admin area.
+            Quickly try prompts and sample photos without leaving the admin
+            area.
           </p>
         </div>
       </template>
