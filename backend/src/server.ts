@@ -95,7 +95,10 @@ const getEcardParamsSchema = z.object({
 });
 
 app.use(
-  cors({ origin: '*', allowHeaders: ['Content-Type', 'Authorization'] })
+  cors({
+    origin: config.FRONTEND_URL,
+    allowHeaders: ['Content-Type', 'Authorization'],
+  })
 );
 
 app.use(

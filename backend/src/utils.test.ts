@@ -1,9 +1,6 @@
 import { afterEach, describe, expect, it } from 'vitest';
 
-import {
-  createSceneryImage,
-  __setCreateSceneryImageFactory,
-} from './utils.js';
+import { createSceneryImage, __setCreateSceneryImageFactory } from './utils.js';
 
 type SceneryImage = Awaited<ReturnType<typeof createSceneryImage>>;
 
