@@ -15,6 +15,7 @@ and must be adhered to at all times.
 ### Testing
 
 - run `pnpm typecheck` for checking and fixing types first
+- run `pnpm test` for running tests
 
 ### Code Style
 
@@ -35,6 +36,7 @@ and must be adhered to at all times.
 - commit using the format: `feat(mcp): adds new endpoint to list bidders`
 - possible options: **chore**, feat, docs, refactor, fix
 - always add the project/package inside of parentheses, eg: `feat(mcp): ...`
+- always run `pnpm format` before finishing your work
 
 ### Frontend (/frontend)
 

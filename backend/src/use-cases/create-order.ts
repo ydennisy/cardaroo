@@ -128,7 +128,10 @@ class CreateOrderUseCase {
   private async sendReceiptEmail(input: CreateOrderInput): Promise<void> {
     const buyerEmail = this.compact(input.buyerEmail);
     if (!buyerEmail) {
-      log.warn({ orderId: input.orderId }, 'skipping receipt email without buyer email');
+      log.warn(
+        { orderId: input.orderId },
+        'skipping receipt email without buyer email'
+      );
       return;
     }
 
@@ -148,7 +151,10 @@ class CreateOrderUseCase {
   private buildHtml(input: CreateOrderInput): string {
     const currency = input.currencyCode;
     const cardAmount = this.formatCurrency(input.cardCostCents, currency);
-    const shippingAmount = this.formatCurrency(input.shippingCostCents, currency);
+    const shippingAmount = this.formatCurrency(
+      input.shippingCostCents,
+      currency
+    );
     const taxAmount = this.formatCurrency(input.taxCostCents, currency);
     const totalAmount = this.formatCurrency(input.totalCostCents, currency);
 
@@ -156,7 +162,9 @@ class CreateOrderUseCase {
       shippingMethodLabels[input.shippingMethod] ?? input.shippingMethod
     );
 
-    const shippingAddressLines = this.buildShippingAddressLines(input.recipient);
+    const shippingAddressLines = this.buildShippingAddressLines(
+      input.recipient
+    );
     const shippingAddressHtml = shippingAddressLines.length
       ? shippingAddressLines
           .map((line) => `<div>${this.escapeHtml(line)}</div>`)
@@ -198,9 +206,13 @@ class CreateOrderUseCase {
     lines.push('');
     lines.push('Receipt summary:');
     lines.push(`  Card: ${this.formatCurrency(input.cardCostCents, currency)}`);
-    lines.push(`  Shipping: ${this.formatCurrency(input.shippingCostCents, currency)}`);
+    lines.push(
+      `  Shipping: ${this.formatCurrency(input.shippingCostCents, currency)}`
+    );
     lines.push(`  Tax: ${this.formatCurrency(input.taxCostCents, currency)}`);
-    lines.push(`  Total: ${this.formatCurrency(input.totalCostCents, currency)}`);
+    lines.push(
+      `  Total: ${this.formatCurrency(input.totalCostCents, currency)}`
+    );
     lines.push('');
 
     const shippingMethodLabel =
@@ -218,7 +230,9 @@ class CreateOrderUseCase {
     }
 
     lines.push('');
-    lines.push('Thank you for choosing Cardaroo – we hope the recipient loves their card!');
+    lines.push(
+      'Thank you for choosing Cardaroo – we hope the recipient loves their card!'
+    );
 
     return lines.join('\n');
   }
