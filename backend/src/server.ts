@@ -93,6 +93,11 @@ const getEcardParamsSchema = z.object({
   id: z.string().min(1),
 });
 
+const listAdminCardsSchema = z.object({
+  offset: z.coerce.number().int().min(0).default(0),
+  limit: z.coerce.number().int().min(1).max(10).default(1),
+});
+
 app.use(
   cors({
     origin: config.FRONTEND_URL,
@@ -141,9 +146,16 @@ const adminAuth: MiddlewareHandler = async (c, next) => {
 app.use('/api/admin/*', adminAuth);
 
 app.get('/api/admin/cards', async (c) => {
+  const query = c.req.query();
+  const parsed = listAdminCardsSchema.safeParse(query);
+  if (!parsed.success) {
+    log.error(parsed.error);
+    return c.json({ error: 'invalid query parameters' }, 400);
+  }
+
   try {
-    const cards = await listCardsUseCase.execute();
-    return c.json({ cards });
+    const result = await listCardsUseCase.execute(parsed.data);
+    return c.json(result);
   } catch (err) {
     log.error(err);
     return c.json({ error: 'failed to load admin cards' }, 500);

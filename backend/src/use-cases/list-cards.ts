@@ -29,6 +29,16 @@ type AdminCard = {
   stages: AdminCardStage[];
 };
 
+type ListCardsInput = {
+  offset?: number;
+  limit?: number;
+};
+
+type ListCardsResult = {
+  totalCount: number;
+  cards: AdminCard[];
+};
+
 class ListCardsUseCase {
   private cardsRepository: CardsRepository;
   private storage: Storage;
@@ -38,11 +48,18 @@ class ListCardsUseCase {
     this.storage = storage;
   }
 
-  async execute(): Promise<AdminCard[]> {
-    const cards = await this.cardsRepository.findAll();
+  async execute(input: ListCardsInput = {}): Promise<ListCardsResult> {
+    const offset = Math.max(0, input.offset ?? 0);
+    const rawLimit = input.limit ?? 1;
+    const limit = Math.min(Math.max(1, rawLimit), 10);
+
+    const [records, totalCount] = await Promise.all([
+      this.cardsRepository.findPage(offset, limit),
+      this.cardsRepository.countAll(),
+    ]);
 
     const results = [] as AdminCard[];
-    for (const card of cards) {
+    for (const card of records) {
       const prompt = buildCardPrompt({
         description: card.description,
         occasion: card.occasion,
@@ -71,7 +88,7 @@ class ListCardsUseCase {
       });
     }
 
-    return results;
+    return { totalCount, cards: results };
   }
 
   private async loadStage(id: string, stage: Stage): Promise<AdminCardStage> {
@@ -103,4 +120,4 @@ class ListCardsUseCase {
 }
 
 export { ListCardsUseCase };
-export type { AdminCard, AdminCardStage };
+export type { AdminCard, AdminCardStage, ListCardsInput, ListCardsResult };

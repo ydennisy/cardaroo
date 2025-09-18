@@ -1,4 +1,4 @@
-import { desc, eq } from 'drizzle-orm';
+import { count, desc, eq } from 'drizzle-orm';
 import { cardsTable, type CardRecord } from '../database/schema.js';
 import type { DatabaseClient } from '../database/client.js';
 
@@ -44,11 +44,25 @@ class CardsRepository {
     return record;
   }
 
-  async findAll(): Promise<CardRecord[]> {
+  async countAll(): Promise<number> {
+    const [result] = await this.db.select({ value: count() }).from(cardsTable);
+    const total = result?.value ?? 0;
+    return typeof total === 'number' ? total : Number(total);
+  }
+
+  async findPage(offset: number, limit: number): Promise<CardRecord[]> {
+    const safeOffset = Math.max(0, offset);
+    const safeLimit = Math.max(0, limit);
+    if (safeLimit === 0) {
+      return [];
+    }
+
     const records = await this.db
       .select()
       .from(cardsTable)
-      .orderBy(desc(cardsTable.createdAt));
+      .orderBy(desc(cardsTable.createdAt))
+      .limit(safeLimit)
+      .offset(safeOffset);
     return records;
   }
 }

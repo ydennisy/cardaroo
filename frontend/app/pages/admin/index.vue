@@ -43,6 +43,7 @@ type AdminCard = {
 };
 
 type AdminCardsResponse = {
+  totalCount: number;
   cards: AdminCard[];
 };
 
@@ -53,9 +54,10 @@ type Credentials = {
 
 const STORAGE_KEY = 'cardaroo-admin-auth';
 
-const cards = ref<AdminCard[]>([]);
+const totalCards = ref(0);
+const cardCache = ref<Record<number, AdminCard>>({});
 const credentials = ref<Credentials | null>(null);
-const selectedCardId = ref<string | undefined>(undefined);
+const currentIndex = ref(0);
 const isLoading = ref(false);
 const authError = ref<string | null>(null);
 const isVerifyingStoredCredentials = ref(true);
@@ -78,46 +80,22 @@ const formatDate = (value: number) => {
   return dateFormatter.format(new Date(value));
 };
 
-const cardOptions = computed(() =>
-  cards.value.map((card) => ({
-    label: `${formatDate(card.createdAt)} · ${card.description}`,
-    value: card.id,
-  }))
-);
-
 const currentCard = computed<AdminCard | null>(() => {
-  if (cards.value.length === 0) {
+  if (totalCards.value === 0) {
     return null;
   }
-
-  if (!selectedCardId.value) {
-    return cards.value[0] ?? null;
-  }
-
-  const match = cards.value.find((card) => card.id === selectedCardId.value);
-  return match ?? cards.value[0] ?? null;
-});
-
-const currentIndex = computed(() => {
-  if (!selectedCardId.value) {
-    return cards.value.length > 0 ? 0 : -1;
-  }
-  return cards.value.findIndex((card) => card.id === selectedCardId.value);
+  return cardCache.value[currentIndex.value] ?? null;
 });
 
 const hasPrevious = computed(() => currentIndex.value > 0);
-const hasNext = computed(
-  () => currentIndex.value >= 0 && currentIndex.value < cards.value.length - 1
-);
+const hasNext = computed(() => currentIndex.value < totalCards.value - 1);
 
 const positionLabel = computed(() => {
-  if (cards.value.length === 0) {
+  if (totalCards.value === 0) {
     return '0 / 0';
   }
-  if (currentIndex.value < 0) {
-    return `0 / ${cards.value.length}`;
-  }
-  return `${currentIndex.value + 1} / ${cards.value.length}`;
+  const position = Math.min(currentIndex.value + 1, totalCards.value);
+  return `${position} / ${totalCards.value}`;
 });
 
 const createdAtDisplay = computed(() =>
@@ -176,12 +154,33 @@ const clearStoredCredentials = () => {
   }
 };
 
-const fetchCards = async (creds: Credentials): Promise<boolean> => {
+const resetAdminState = () => {
+  totalCards.value = 0;
+  cardCache.value = {};
+  currentIndex.value = 0;
+};
+
+type FetchAdminCardResult =
+  | { ok: true; card: AdminCard | null; totalCount: number }
+  | { ok: false; unauthorized: boolean };
+
+type LoadCardResult = 'loaded' | 'empty' | 'out-of-range' | 'error';
+
+const fetchAdminCard = async (
+  index: number,
+  creds: Credentials
+): Promise<FetchAdminCardResult> => {
   isLoading.value = true;
   authError.value = null;
 
   try {
-    const response = await fetch(apiUrl('/admin/cards'), {
+    const safeIndex = Math.max(0, index);
+    const params = new URLSearchParams({
+      offset: safeIndex.toString(),
+      limit: '1',
+    });
+
+    const response = await fetch(apiUrl(`/admin/cards?${params.toString()}`), {
       headers: {
         Authorization: toBasicAuthHeader(creds),
       },
@@ -191,9 +190,8 @@ const fetchCards = async (creds: Credentials): Promise<boolean> => {
       authError.value = 'Invalid credentials. Please try again.';
       clearStoredCredentials();
       credentials.value = null;
-      cards.value = [];
-      selectedCardId.value = undefined;
-      return false;
+      resetAdminState();
+      return { ok: false, unauthorized: true };
     }
 
     if (!response.ok) {
@@ -201,28 +199,94 @@ const fetchCards = async (creds: Credentials): Promise<boolean> => {
     }
 
     const data = (await response.json()) as AdminCardsResponse;
-    const nextCards = data.cards ?? [];
-    const previousId = selectedCardId.value;
-    cards.value = nextCards;
-
-    if (nextCards.length === 0) {
-      selectedCardId.value = undefined;
-    } else if (previousId && nextCards.some((card) => card.id === previousId)) {
-      selectedCardId.value = previousId;
-    } else {
-      const fallbackCard = nextCards[0];
-      selectedCardId.value = fallbackCard ? fallbackCard.id : undefined;
-    }
+    const totalCount = data.totalCount ?? 0;
+    totalCards.value = totalCount;
 
     credentials.value = creds;
     persistCredentials(creds);
-    return true;
+
+    cardCache.value = {};
+
+    if (totalCount === 0) {
+      return { ok: true, card: null, totalCount };
+    }
+
+    const card = data.cards?.[0] ?? null;
+
+    if (card && safeIndex < totalCount) {
+      cardCache.value = {
+        [safeIndex]: card,
+      };
+    }
+
+    return { ok: true, card: card ?? null, totalCount };
   } catch (error) {
     authError.value =
       error instanceof Error ? error.message : 'Failed to load admin cards';
-    return false;
+    return { ok: false, unauthorized: false };
   } finally {
     isLoading.value = false;
+  }
+};
+
+const loadCardWithStoredCredentials = async (
+  index: number,
+  options: { force?: boolean } = {}
+): Promise<LoadCardResult> => {
+  if (index < 0) {
+    return 'out-of-range';
+  }
+
+  if (!options.force && cardCache.value[index]) {
+    return 'loaded';
+  }
+
+  const creds = credentials.value;
+  if (!creds) {
+    authError.value = 'Sign in to view admin data.';
+    return 'error';
+  }
+
+  const result = await fetchAdminCard(index, creds);
+  if (!result.ok) {
+    return 'error';
+  }
+
+  if (result.totalCount === 0) {
+    return 'empty';
+  }
+
+  if (index >= result.totalCount) {
+    return 'out-of-range';
+  }
+
+  return result.card ? 'loaded' : 'error';
+};
+
+const ensureCurrentIndexWithinBounds = async () => {
+  if (totalCards.value === 0) {
+    currentIndex.value = 0;
+    return;
+  }
+
+  if (currentIndex.value < 0) {
+    currentIndex.value = 0;
+    if (!cardCache.value[0]) {
+      await loadCardWithStoredCredentials(0, { force: true });
+    }
+  }
+
+  if (currentIndex.value >= totalCards.value) {
+    const fallbackIndex = totalCards.value - 1;
+    currentIndex.value = fallbackIndex;
+    if (!cardCache.value[fallbackIndex]) {
+      const status = await loadCardWithStoredCredentials(fallbackIndex, {
+        force: true,
+      });
+      if (status === 'empty') {
+        currentIndex.value = 0;
+      }
+    }
   }
 };
 
@@ -236,16 +300,17 @@ const login = async () => {
   }
 
   const creds = { username, password } satisfies Credentials;
-  const ok = await fetchCards(creds);
-  if (ok) {
+  resetAdminState();
+  const result = await fetchAdminCard(0, creds);
+  if (result.ok) {
+    await ensureCurrentIndexWithinBounds();
     form.password = '';
   }
 };
 
 const logout = () => {
   credentials.value = null;
-  cards.value = [];
-  selectedCardId.value = undefined;
+  resetAdminState();
   form.password = '';
   clearStoredCredentials();
 };
@@ -255,23 +320,73 @@ const refresh = async () => {
     authError.value = 'Sign in to refresh admin data.';
     return;
   }
-  await fetchCards(credentials.value);
+
+  const index = currentIndex.value;
+  const result = await fetchAdminCard(index, credentials.value);
+  if (!result.ok) {
+    return;
+  }
+
+  if (result.totalCount === 0) {
+    currentIndex.value = 0;
+    return;
+  }
+
+  if (!result.card) {
+    const fallbackIndex = Math.min(result.totalCount - 1, index);
+    if (fallbackIndex >= 0) {
+      const status = await loadCardWithStoredCredentials(fallbackIndex, {
+        force: true,
+      });
+      if (status === 'loaded') {
+        currentIndex.value = fallbackIndex;
+        return;
+      }
+
+      if (status === 'empty') {
+        currentIndex.value = 0;
+        return;
+      }
+    }
+    await ensureCurrentIndexWithinBounds();
+    return;
+  }
+
+  await ensureCurrentIndexWithinBounds();
 };
 
-const selectPrevious = () => {
+const selectPrevious = async () => {
   if (!hasPrevious.value) return;
-  const previous = cards.value[currentIndex.value - 1];
-  if (previous) {
-    selectedCardId.value = previous.id;
+  const targetIndex = currentIndex.value - 1;
+  const status = await loadCardWithStoredCredentials(targetIndex);
+  if (status === 'loaded') {
+    currentIndex.value = targetIndex;
+    return;
   }
+
+  if (status === 'empty') {
+    currentIndex.value = 0;
+    return;
+  }
+
+  await ensureCurrentIndexWithinBounds();
 };
 
-const selectNext = () => {
+const selectNext = async () => {
   if (!hasNext.value) return;
-  const next = cards.value[currentIndex.value + 1];
-  if (next) {
-    selectedCardId.value = next.id;
+  const targetIndex = currentIndex.value + 1;
+  const status = await loadCardWithStoredCredentials(targetIndex);
+  if (status === 'loaded') {
+    currentIndex.value = targetIndex;
+    return;
   }
+
+  if (status === 'empty') {
+    currentIndex.value = 0;
+    return;
+  }
+
+  await ensureCurrentIndexWithinBounds();
 };
 
 const imageSrc = (stage: AdminCardStage) => {
@@ -319,7 +434,11 @@ onMounted(async () => {
       try {
         const parsed = JSON.parse(stored) as Credentials;
         if (parsed?.username && parsed?.password) {
-          await fetchCards(parsed);
+          resetAdminState();
+          const result = await fetchAdminCard(0, parsed);
+          if (result.ok) {
+            await ensureCurrentIndexWithinBounds();
+          }
         }
       } catch {
         clearStoredCredentials();
@@ -430,23 +549,25 @@ onMounted(async () => {
             <div>
               <p class="text-sm text-gray-600">Total cards</p>
               <p class="text-2xl font-semibold text-gray-900">
-                {{ cards.length }}
+                {{ totalCards }}
               </p>
             </div>
 
-            <div class="flex flex-col gap-3 md:flex-row md:items-center">
-              <USelect
-                v-model="selectedCardId"
-                :items="cardOptions"
-                placeholder="Select a card"
-                class="md:min-w-[320px]"
-              />
+            <div
+              class="flex flex-col gap-3 md:flex-row md:items-center md:justify-end"
+            >
+              <p
+                v-if="totalCards"
+                class="text-sm text-gray-500 md:mr-2 md:text-right"
+              >
+                Viewing {{ positionLabel }}
+              </p>
 
               <div class="flex gap-2">
                 <UButton
                   variant="outline"
                   @click="selectPrevious"
-                  :disabled="!hasPrevious"
+                  :disabled="!hasPrevious || isLoading"
                 >
                   <Icon name="i-heroicons-arrow-left" class="mr-2" />
                   Previous
@@ -454,7 +575,7 @@ onMounted(async () => {
                 <UButton
                   variant="outline"
                   @click="selectNext"
-                  :disabled="!hasNext"
+                  :disabled="!hasNext || isLoading"
                 >
                   Next
                   <Icon name="i-heroicons-arrow-right" class="ml-2" />
@@ -462,10 +583,6 @@ onMounted(async () => {
               </div>
             </div>
           </div>
-
-          <p v-if="cards.length" class="text-sm text-gray-500">
-            Viewing {{ positionLabel }}
-          </p>
         </div>
       </UCard>
 
@@ -474,14 +591,21 @@ onMounted(async () => {
         class="flex items-center gap-3 rounded-lg border border-gray-200 bg-white p-4 text-gray-600"
       >
         <Icon name="i-heroicons-arrow-path" class="h-5 w-5 animate-spin" />
-        <span>Loading cards…</span>
+        <span>Loading admin data…</span>
       </div>
 
       <div
-        v-else-if="cards.length === 0"
+        v-else-if="totalCards === 0"
         class="rounded-lg border border-dashed border-gray-300 bg-white p-8 text-center text-gray-600"
       >
         <p>No cards found yet. Generate a card to see it listed here.</p>
+      </div>
+
+      <div
+        v-else-if="!currentCard"
+        class="rounded-lg border border-dashed border-gray-300 bg-white p-8 text-center text-gray-600"
+      >
+        <p>Unable to load this card. Try refreshing.</p>
       </div>
 
       <template v-else>
