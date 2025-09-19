@@ -1,12 +1,4 @@
 <script setup lang="ts">
-interface BlogPost {
-  image?: string;
-  imageAlt?: string;
-  tags?: string[];
-  date?: string;
-  description?: string;
-}
-
 const route = useRoute();
 
 const slugParam = computed(() => {
@@ -19,7 +11,7 @@ if (!slugParam.value) {
 }
 
 const { data: post } = await useAsyncData(route.path, () =>
-  queryCollection('content').path(route.path).first()
+  queryCollection('blog').path(route.path).first()
 );
 
 if (!post.value) {
@@ -82,7 +74,7 @@ useSeoMeta({
             </UBadge>
           </div>
 
-          <h1 class="text-4xl font-bold text-gray-900">{{ post.title }}</h1>
+          <h1 class="text-4xl font-bold text-gray-900">{{ post?.title }}</h1>
           <p class="text-lg text-gray-600">
             {{ safeDescription }}
           </p>
@@ -94,6 +86,7 @@ useSeoMeta({
         <!-- Article Body -->
         <section class="bg-white rounded-3xl shadow-sm p-8">
           <ContentRenderer
+            v-if="post"
             :value="post"
             class="space-y-6 text-left text-gray-700 leading-relaxed"
           />

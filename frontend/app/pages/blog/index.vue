@@ -1,17 +1,9 @@
 <script setup lang="ts">
-interface BlogPost {
-  image?: string;
-  imageAlt?: string;
-  tags?: string[];
-  date?: string;
-  description?: string;
-}
-
 const { data: posts } = await useAsyncData('blog-posts', () =>
-  queryCollection('content').all()
+  queryCollection('blog').all()
 );
 
-const blogPosts = computed<BlogPost[]>(() => posts.value ?? []);
+const blogPosts = computed(() => posts.value ?? []);
 
 const { formatBlogDate } = useBlogDate();
 
@@ -51,7 +43,6 @@ useSeoMeta({
               v-for="post in blogPosts"
               :key="post.path"
               class="h-full flex flex-col overflow-hidden"
-              :ui="{ base: 'flex flex-col h-full overflow-hidden' }"
             >
               <template #header>
                 <NuxtLink
