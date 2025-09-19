@@ -2,10 +2,26 @@ import { ref, watch } from 'vue';
 import { apiUrl } from '~/composables/use-api';
 
 const stepDefinitions = [
-  { id: 'upload', label: 'Upload' },
-  { id: 'customize', label: 'Customize' },
-  { id: 'generate', label: 'Generate' },
-  { id: 'fulfill', label: 'Send' },
+  {
+    id: 'upload',
+    label: 'Upload',
+    description: 'upload an image or inspiration to start your card',
+  },
+  {
+    id: 'customize',
+    label: 'Customize',
+    description: 'fine-tune the prompts and card messaging',
+  },
+  {
+    id: 'generate',
+    label: 'Generate',
+    description: 'generate AI artwork and review the results',
+  },
+  {
+    id: 'fulfill',
+    label: 'Send',
+    description: 'send an e-card or checkout a printed card',
+  },
 ] as const;
 
 type StepDefinition = (typeof stepDefinitions)[number];
@@ -98,17 +114,6 @@ function useCreateFlow() {
   const ecardError = ref<string | null>(null);
 
   const steps: readonly StepDefinition[] = stepDefinitions;
-
-  const getStepClass = (stepId: StepId) => {
-    const currentIndex = steps.findIndex(
-      (step) => step.id === currentStep.value
-    );
-    const stepIndex = steps.findIndex((step) => step.id === stepId);
-
-    if (stepIndex < currentIndex) return 'bg-green-500 text-white';
-    if (stepIndex === currentIndex) return 'bg-blue-600 text-white';
-    return 'bg-gray-200 text-gray-500';
-  };
 
   const nextStep = () => {
     const currentIndex = steps.findIndex(
@@ -322,7 +327,6 @@ function useCreateFlow() {
     generatedCard,
     generatedCardId,
     cardData,
-    getStepClass,
     nextStep,
     prevStep,
     handleUpload,

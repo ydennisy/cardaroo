@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { useCreateFlow } from '~/composables/use-create-flow';
+import { useMediaQuery } from '@vueuse/core';
 
 const {
   steps,
@@ -9,7 +9,6 @@ const {
   generatedCard,
   generatedCardId,
   cardData,
-  getStepClass,
   nextStep,
   prevStep,
   handleUpload,
@@ -21,6 +20,38 @@ const {
   ecardStatus,
   ecardError,
 } = useCreateFlow();
+
+const isMobile = useMediaQuery('(max-width: 640px)');
+
+const stepperItems = computed(() =>
+  steps.map((step) => ({
+    value: step.id,
+    title: step.label,
+    description: step.description,
+  }))
+);
+
+const stepperOrientation = computed(() =>
+  isMobile.value ? 'vertical' : 'horizontal'
+);
+
+const stepperSize = computed(() => (isMobile.value ? 'sm' : 'md'));
+
+const stepperUi = computed(() =>
+  isMobile.value
+    ? {
+        wrapper: 'items-start text-left gap-1',
+        title: 'text-base font-semibold text-slate-800',
+        description: 'text-sm text-slate-500',
+        separator: 'hidden',
+      }
+    : {
+        wrapper: 'items-center text-center gap-1',
+        title: 'text-sm font-semibold text-slate-700',
+        description: 'text-xs text-slate-500',
+        separator: 'hidden sm:block',
+      }
+);
 
 const handleChangeImageRequest = () => {
   handleGenerated({ image: null, id: null });
@@ -35,39 +66,23 @@ const handleCustomizeRequest = () => {
 </script>
 
 <template>
-  <div class="min-h-screen bg-gradient-to-br from-blue-50 to-purple-50 flex flex-col">
+  <div
+    class="min-h-screen bg-gradient-to-br from-blue-50 to-purple-50 flex flex-col"
+  >
     <AppHeader />
 
     <div class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-8 flex-grow">
       <!-- Progress Steps -->
       <div class="mb-8">
-        <div class="flex items-center justify-center space-x-4">
-          <div
-            v-for="(step, index) in steps"
-            :key="step.id"
-            class="flex items-center"
-          >
-            <div
-              class="flex items-center justify-center w-10 h-10 rounded-full transition-colors"
-              :class="getStepClass(step.id)"
-            >
-              <span class="text-sm font-medium">{{ index + 1 }}</span>
-            </div>
-            <span
-              class="ml-2 text-sm font-medium"
-              :class="
-                currentStep === step.id ? 'text-blue-600' : 'text-gray-500'
-              "
-            >
-              {{ step.label }}
-            </span>
-            <Icon
-              v-if="index < steps.length - 1"
-              name="i-heroicons-chevron-right"
-              class="ml-4 text-gray-400"
-            />
-          </div>
-        </div>
+        <UStepper
+          v-model="currentStep"
+          :items="stepperItems"
+          :orientation="stepperOrientation"
+          :size="stepperSize"
+          :default-value="stepperItems[0]?.value"
+          :ui="stepperUi"
+          class="w-full"
+        />
       </div>
 
       <div class="bg-white rounded-xl shadow-lg p-8">
