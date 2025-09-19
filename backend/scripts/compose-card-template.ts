@@ -292,7 +292,7 @@ async function compose({
   bg = '#FFFFFF',
   frontPath,
   message,
-  messagePanel = 'insideFront',
+  messagePanel = 'insideBack',
   messagePad = { x: 90, y: 90 },
   outPath,
   proof = false,
