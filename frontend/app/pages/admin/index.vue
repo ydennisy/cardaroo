@@ -23,11 +23,20 @@ type AdminCardImageMeta = {
   aspectRatioLabel: string | null;
 };
 
-type AdminCardStage = {
+type LoadedAdminCardStage = {
   stage: Stage;
+  status: 'ready';
   image: string;
   meta: AdminCardImageMeta;
 };
+
+type MissingAdminCardStage = {
+  stage: Stage;
+  status: 'missing';
+  error: string;
+};
+
+type AdminCardStage = LoadedAdminCardStage | MissingAdminCardStage;
 
 type AdminCard = {
   id: string;
@@ -131,6 +140,9 @@ const orderedStages = computed(() => {
     .map((stage) => card.stages.find((entry) => entry.stage === stage))
     .filter((entry): entry is AdminCardStage => Boolean(entry));
 });
+
+const isReadyStage = (stage: AdminCardStage): stage is LoadedAdminCardStage =>
+  stage.status === 'ready';
 
 const toBasicAuthHeader = (creds: Credentials) => {
   const raw = `${creds.username}:${creds.password}`;
@@ -391,6 +403,7 @@ const selectNext = async () => {
 };
 
 const imageSrc = (stage: AdminCardStage) => {
+  if (!isReadyStage(stage)) return '';
   const format = stage.meta.format ?? 'png';
   return `data:image/${format};base64,${stage.image}`;
 };
@@ -700,15 +713,24 @@ onMounted(async () => {
                 <h3 class="text-base font-semibold text-gray-900">
                   {{ stageLabels[stage.stage] }} image
                 </h3>
-                <span class="text-xs uppercase text-gray-500">
+                <span
+                  v-if="isReadyStage(stage)"
+                  class="text-xs uppercase text-gray-500"
+                >
                   {{
                     stage.meta.format ? stage.meta.format.toUpperCase() : '—'
                   }}
                 </span>
+                <span
+                  v-else
+                  class="text-xs font-medium uppercase text-amber-600"
+                >
+                  Missing
+                </span>
               </div>
             </template>
 
-            <div class="space-y-4">
+            <div v-if="isReadyStage(stage)" class="space-y-4">
               <div
                 class="overflow-hidden rounded-lg border border-gray-200 bg-gray-50 p-2"
               >
@@ -745,6 +767,17 @@ onMounted(async () => {
                   </dd>
                 </div>
               </dl>
+            </div>
+            <div
+              v-else
+              class="space-y-2 rounded-lg border border-dashed border-amber-300 bg-amber-50 p-4 text-sm text-amber-800"
+            >
+              <p class="font-medium">
+                Unable to load the {{ stageLabels[stage.stage] }} image.
+              </p>
+              <p class="text-amber-700">
+                {{ stage.error }}
+              </p>
             </div>
           </UCard>
         </div>

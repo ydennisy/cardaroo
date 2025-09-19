@@ -10,11 +10,20 @@ type Stage = 'original' | 'generated' | 'upscaled' | 'print';
 
 type ImageMetadata = Awaited<ReturnType<typeof describeImage>>;
 
-type AdminCardStage = {
+type LoadedAdminCardStage = {
   stage: Stage;
+  status: 'ready';
   image: string;
   meta: ImageMetadata;
 };
+
+type MissingAdminCardStage = {
+  stage: Stage;
+  status: 'missing';
+  error: string;
+};
+
+type AdminCardStage = LoadedAdminCardStage | MissingAdminCardStage;
 
 type AdminCard = {
   id: string;
@@ -95,10 +104,16 @@ class ListCardsUseCase {
     try {
       const output = await this.loadImage(id, stage);
       const meta = await describeImage(output.image);
-      return { stage, image: output.image, meta };
+      return { stage, status: 'ready', image: output.image, meta };
     } catch (err) {
       log.error({ id, stage, err }, 'failed to load admin image stage');
-      throw new Error('failed to load admin image stage');
+      const message =
+        err instanceof Error
+          ? err.message
+          : typeof err === 'string'
+            ? err
+            : 'failed to load admin image stage';
+      return { stage, status: 'missing', error: message };
     }
   }
 
