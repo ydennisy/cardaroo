@@ -67,13 +67,17 @@ const carouselUi = {
   >
     <AppHeader />
 
-    <div class="w-full max-w-7xl mx-auto px-2 sm:px-6 lg:px-8 py-8 flex-grow overflow-x-hidden">
+    <div class="w-full mx-auto px-2 sm:px-6 lg:px-8 py-8 flex-grow">
       <!-- Hero Section -->
       <div class="text-center mb-12 px-4">
-        <h2 class="text-2xl md:text-4xl font-bold text-gray-900 mb-4 leading-tight">
+        <h2
+          class="text-2xl md:text-4xl font-bold text-gray-900 mb-4 leading-tight"
+        >
           Create Personalized Greetings Cards in Seconds
         </h2>
-        <p class="text-lg md:text-xl text-gray-600 mb-8 max-w-3xl mx-auto leading-relaxed">
+        <p
+          class="text-lg md:text-xl text-gray-600 mb-8 max-w-3xl mx-auto leading-relaxed"
+        >
           Upload a photo, describe your vision, and create the perfect greetings
           card. Send as free e-card or order premium printed cards to be
           delivered to your special someone!
@@ -95,19 +99,18 @@ const carouselUi = {
 
       <!-- Sample Cards Carousel -->
       <div class="p-1 sm:p-6 lg:p-10 overflow-hidden">
-        <div class="w-full overflow-hidden">
-          <UCarousel
-            :items="sampleCardImages"
-            :autoplay="carouselAutoplay"
-            :ui="carouselUi"
-            loop
-            dots
-            class="w-full"
-          >
+        <UCarousel
+          :items="sampleCardImages"
+          :autoplay="carouselAutoplay"
+          :ui="carouselUi"
+          loop
+          dots
+          class="w-full"
+        >
           <template #default="{ item }">
             <div class="flex h-full flex-col items-center gap-6">
               <!-- Before & After Layout -->
-              <div class="relative w-full max-w-xs sm:max-w-md mx-auto">
+              <div class="relative max-w-xs sm:max-w-md mx-auto">
                 <!-- Main Generated Card -->
                 <div
                   class="relative z-10 overflow-hidden rounded-2xl shadow-xl ring-1 ring-gray-200/70"
@@ -164,7 +167,6 @@ const carouselUi = {
             </div>
           </template>
         </UCarousel>
-        </div>
       </div>
     </div>
 
