@@ -26,7 +26,9 @@ export default defineNuxtConfig({
     },
   },
 
-  modules: ['@nuxt/ui', 'nuxt-gtag', '@sentry/nuxt/module'],
+  modules: ['@nuxt/ui', '@nuxt/content', 'nuxt-gtag', '@sentry/nuxt/module'],
+
+  content: { experimental: { nativeSqlite: true } },
 
   // Force a single, light theme across the site.
   // Nuxt UI installs @nuxtjs/color-mode under the hood; configure it here

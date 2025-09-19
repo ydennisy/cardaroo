@@ -15,7 +15,7 @@
           />
           <span>Cardaroo</span>
         </NuxtLink>
-        <UButton variant="outline" size="sm">Blog</UButton>
+        <UButton variant="outline" size="sm" to="/blog"> Blog </UButton>
       </div>
     </div>
   </header>
