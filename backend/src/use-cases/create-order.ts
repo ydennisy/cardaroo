@@ -129,11 +129,14 @@ class CreateOrderUseCase {
     try {
       return await this.storage.loadPrintImage(cardId);
     } catch (error) {
-      log.warn(
+      log.error(
         { cardId, error },
-        'print-ready image unavailable, falling back to upscaled asset'
+        'failed to load print-ready image for order submission'
       );
-      return this.storage.loadUpscaledImage(cardId);
+      if (error instanceof Error) {
+        throw error;
+      }
+      throw new Error('failed to load print-ready image for order submission');
     }
   }
 
