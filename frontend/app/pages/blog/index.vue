@@ -49,15 +49,14 @@ useSeoMeta({
           <div v-if="blogPosts.length" class="grid gap-8 md:grid-cols-2">
             <UCard
               v-for="post in blogPosts"
-              :key="post._path"
+              :key="post.path"
               class="h-full flex flex-col overflow-hidden"
               :ui="{ base: 'flex flex-col h-full overflow-hidden' }"
             >
-              <p>{{ post }}</p>
               <template #header>
                 <NuxtLink
                   v-if="post.image"
-                  :to="post._path"
+                  :to="post.path"
                   class="block relative h-48 overflow-hidden rounded-lg"
                 >
                   <img
@@ -83,7 +82,7 @@ useSeoMeta({
                   </UBadge>
                 </div>
 
-                <NuxtLink :to="post._path" class="space-y-2">
+                <NuxtLink :to="post.path" class="space-y-2">
                   <h2
                     class="text-2xl font-semibold text-gray-900 hover:text-blue-600"
                   >

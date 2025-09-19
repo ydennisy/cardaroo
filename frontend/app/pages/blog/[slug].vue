@@ -91,17 +91,6 @@ useSeoMeta({
           </p>
         </section>
 
-        <!-- Cover Image -->
-        <section class="overflow-hidden rounded-3xl shadow-lg">
-          <img
-            :src="heroImage"
-            :alt="heroAlt"
-            class="w-full h-full object-cover"
-            loading="lazy"
-            decoding="async"
-          />
-        </section>
-
         <!-- Article Body -->
         <section class="bg-white rounded-3xl shadow-sm p-8">
           <ContentRenderer
