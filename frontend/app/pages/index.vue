@@ -1,5 +1,5 @@
 <script setup>
-const carouselItemClass = 'basis-full sm:basis-1/2 lg:basis-1/3 px-2';
+const carouselItemClass = 'basis-full sm:basis-1/2 lg:basis-1/3 px-1 sm:px-2';
 
 const sampleCardImages = [
   {
@@ -55,23 +55,25 @@ const carouselAutoplay = {
 };
 
 const carouselUi = {
-  container: 'gap-4',
+  container: 'gap-2 sm:gap-4',
   dots: 'mt-8 flex justify-center gap-2',
   dot: 'h-2.5 w-2.5 rounded-full bg-gray-300 transition-all duration-300 data-[state=active]:w-6 data-[state=active]:bg-blue-500',
 };
 </script>
 
 <template>
-  <div class="min-h-screen bg-gradient-to-br from-blue-50 to-purple-50 flex flex-col">
+  <div
+    class="min-h-screen bg-gradient-to-br from-blue-50 to-purple-50 flex flex-col overflow-x-hidden"
+  >
     <AppHeader />
 
-    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 flex-grow">
+    <div class="w-full max-w-7xl mx-auto px-2 sm:px-6 lg:px-8 py-8 flex-grow overflow-x-hidden">
       <!-- Hero Section -->
-      <div class="text-center mb-12">
-        <h2 class="text-4xl font-bold text-gray-900 mb-4">
+      <div class="text-center mb-12 px-4">
+        <h2 class="text-2xl md:text-4xl font-bold text-gray-900 mb-4 leading-tight">
           Create Personalized Greetings Cards in Seconds
         </h2>
-        <p class="text-xl text-gray-600 mb-8 max-w-3xl mx-auto">
+        <p class="text-lg md:text-xl text-gray-600 mb-8 max-w-3xl mx-auto leading-relaxed">
           Upload a photo, describe your vision, and create the perfect greetings
           card. Send as free e-card or order premium printed cards to be
           delivered to your special someone!
@@ -79,11 +81,11 @@ const carouselUi = {
       </div>
 
       <!-- CTA Button -->
-      <div class="mb-12 text-center">
-        <NuxtLink to="/create">
+      <div class="mb-12 text-center px-4">
+        <NuxtLink to="/create" class="inline-block w-full max-w-sm mx-auto">
           <UButton
             size="xl"
-            class="bg-gradient-to-r from-blue-600 to-purple-600"
+            class="bg-gradient-to-r from-blue-600 to-purple-600 w-full"
           >
             Start Creating Your Card
             <Icon name="i-heroicons-arrow-right" class="ml-2" />
@@ -92,19 +94,20 @@ const carouselUi = {
       </div>
 
       <!-- Sample Cards Carousel -->
-      <div class="p-6 sm:p-10">
-        <UCarousel
-          :items="sampleCardImages"
-          :autoplay="carouselAutoplay"
-          :ui="carouselUi"
-          loop
-          dots
-          class="w-full"
-        >
+      <div class="p-1 sm:p-6 lg:p-10 overflow-hidden">
+        <div class="w-full overflow-hidden">
+          <UCarousel
+            :items="sampleCardImages"
+            :autoplay="carouselAutoplay"
+            :ui="carouselUi"
+            loop
+            dots
+            class="w-full"
+          >
           <template #default="{ item }">
             <div class="flex h-full flex-col items-center gap-6">
               <!-- Before & After Layout -->
-              <div class="relative w-full max-w-md">
+              <div class="relative w-full max-w-xs sm:max-w-md mx-auto">
                 <!-- Main Generated Card -->
                 <div
                   class="relative z-10 overflow-hidden rounded-2xl shadow-xl ring-1 ring-gray-200/70"
@@ -127,7 +130,7 @@ const carouselUi = {
 
                 <!-- Original Photo - Tilted and Overlapping -->
                 <div
-                  class="absolute -bottom-4 -left-4 z-20 transform -rotate-12 transition-transform duration-300 hover:rotate-0 hover:scale-110"
+                  class="absolute -bottom-4 left-0 sm:-left-4 z-20 transform -rotate-12 transition-transform duration-300 hover:rotate-0 hover:scale-110"
                 >
                   <div
                     class="overflow-hidden rounded-xl shadow-2xl ring-2 ring-white w-20 h-24"
@@ -161,6 +164,7 @@ const carouselUi = {
             </div>
           </template>
         </UCarousel>
+        </div>
       </div>
     </div>
 
