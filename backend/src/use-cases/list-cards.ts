@@ -96,8 +96,8 @@ class ListCardsUseCase {
       const output = await this.loadImage(id, stage);
       const meta = await describeImage(output.image);
       return { stage, image: output.image, meta };
-    } catch (error) {
-      log.error({ id, stage, error }, 'failed to load admin image stage');
+    } catch (err) {
+      log.error({ id, stage, err }, 'failed to load admin image stage');
       throw new Error('failed to load admin image stage');
     }
   }
