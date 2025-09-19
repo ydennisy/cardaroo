@@ -13,6 +13,7 @@
     "script:optimize-images": "node scripts/optimize-images.js",
     "script:generate-style-banners": "tsx --env-file=.env scripts/generate-style-banners.ts",
     "script:generate-occasion-banners": "tsx --env-file=.env scripts/generate-occasion-banners.ts",
+    "script:compose-card": "tsx scripts/compose-card-template.ts",
     "db:reset": "rm dev.db && drizzle-kit push",
     "db:generate": "dotenvx run -- drizzle-kit generate",
     "db:migrate": "dotenvx run -- drizzle-kit migrate",
