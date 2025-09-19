@@ -10,7 +10,7 @@ useHead({
 
 import { apiUrl } from '~/composables/use-api';
 
-type Stage = 'original' | 'generated' | 'upscaled';
+type Stage = 'original' | 'generated' | 'upscaled' | 'print';
 
 type AdminCardImageMeta = {
   format: string | null;
@@ -69,6 +69,7 @@ const stageLabels: Record<Stage, string> = {
   original: 'Original',
   generated: 'Generated',
   upscaled: 'Upscaled',
+  print: 'Print-ready',
 };
 
 const dateFormatter = new Intl.DateTimeFormat(undefined, {
@@ -125,7 +126,7 @@ const artStyleDisplay = computed(() => {
 const orderedStages = computed(() => {
   const card = currentCard.value;
   if (!card) return [] as AdminCardStage[];
-  const order: Stage[] = ['original', 'generated', 'upscaled'];
+  const order: Stage[] = ['original', 'generated', 'upscaled', 'print'];
   return order
     .map((stage) => card.stages.find((entry) => entry.stage === stage))
     .filter((entry): entry is AdminCardStage => Boolean(entry));

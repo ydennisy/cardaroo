@@ -21,9 +21,11 @@ interface Storage {
     image: ImageInput,
     meta?: string
   ): Promise<void>;
+  savePrintImage(id: string, image: ImageInput, meta?: string): Promise<void>;
   loadOriginalImage(id: string): Promise<ImageOutput>;
   loadGeneratedImage(id: string): Promise<ImageOutput>;
   loadUpscaledImage(id: string): Promise<ImageOutput>;
+  loadPrintImage(id: string): Promise<ImageOutput>;
 }
 
 export type { Storage, ImageOutput };

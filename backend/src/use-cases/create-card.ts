@@ -2,6 +2,7 @@ import { randomUUID } from 'node:crypto';
 import { File } from 'node:buffer';
 import { getLogger } from '../logger.js';
 import { extractImageMeta } from '../utils.js';
+import { createPrintReadyCard } from '../image/print-ready-card.js';
 import { buildCardPrompt } from '../domain/prompt.js';
 import type { AIClient } from '../clients/index.js';
 import type { Storage } from './ports/storage.js';
@@ -68,6 +69,11 @@ class CreateCardUseCase {
     const upscaled = await this.aiClient.upscaleImage(generated.image);
     const upscaledImageMeta = await extractImageMeta(upscaled.image);
     await this.storage.saveUpscaledImage(id, upscaled.image, upscaledImageMeta);
+
+    const printReadyBuffer = await createPrintReadyCard(upscaled.image);
+    const printReadyBase64 = printReadyBuffer.toString('base64');
+    const printReadyMeta = await extractImageMeta(printReadyBase64);
+    await this.storage.savePrintImage(id, printReadyBase64, printReadyMeta);
     const { url } = await this.storage.loadUpscaledImage(id);
 
     await this.cardsRepository.create({

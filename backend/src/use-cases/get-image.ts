@@ -1,7 +1,7 @@
 import { getLogger } from '../logger.js';
 import type { Storage, ImageOutput } from './ports/storage.js';
 
-type Stage = 'original' | 'generated' | 'upscaled';
+type Stage = 'original' | 'generated' | 'upscaled' | 'print';
 
 interface GetImageInput {
   id: string;
@@ -31,6 +31,9 @@ class GetImageUseCase {
           break;
         case 'upscaled':
           result = await this.storage.loadUpscaledImage(id);
+          break;
+        case 'print':
+          result = await this.storage.loadPrintImage(id);
           break;
         default: {
           // exhaustive guard — should be unreachable due to validation

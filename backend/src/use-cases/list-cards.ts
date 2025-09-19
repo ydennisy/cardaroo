@@ -6,7 +6,7 @@ import type { Storage, ImageOutput } from './ports/storage.js';
 
 const log = getLogger('list-cards');
 
-type Stage = 'original' | 'generated' | 'upscaled';
+type Stage = 'original' | 'generated' | 'upscaled' | 'print';
 
 type ImageMetadata = Awaited<ReturnType<typeof describeImage>>;
 
@@ -69,7 +69,7 @@ class ListCardsUseCase {
       });
 
       const stages = await Promise.all(
-        (['original', 'generated', 'upscaled'] as const).map((stage) =>
+        (['original', 'generated', 'upscaled', 'print'] as const).map((stage) =>
           this.loadStage(card.id, stage)
         )
       );
@@ -110,6 +110,8 @@ class ListCardsUseCase {
         return this.storage.loadGeneratedImage(id);
       case 'upscaled':
         return this.storage.loadUpscaledImage(id);
+      case 'print':
+        return this.storage.loadPrintImage(id);
       default: {
         const exhaustiveStage: never = stage;
         void exhaustiveStage;

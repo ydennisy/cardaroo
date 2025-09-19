@@ -38,6 +38,14 @@ class GCloudStorage implements Storage {
     await this.save('upscaled', id, image, meta);
   }
 
+  async savePrintImage(
+    id: string,
+    image: ImageInput,
+    meta?: string
+  ): Promise<void> {
+    await this.save('print', id, image, meta);
+  }
+
   async loadOriginalImage(id: string): Promise<ImageOutput> {
     return this.load('original', id);
   }
@@ -48,6 +56,10 @@ class GCloudStorage implements Storage {
 
   async loadUpscaledImage(id: string): Promise<ImageOutput> {
     return this.load('upscaled', id);
+  }
+
+  async loadPrintImage(id: string): Promise<ImageOutput> {
+    return this.load('print', id);
   }
 
   private async ensureBucket(name: string): Promise<void> {

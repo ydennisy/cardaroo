@@ -58,7 +58,7 @@ const getQuoteSchema = z.object({
 
 const getImageParamsSchema = z.object({
   id: z.string().min(1),
-  stage: z.enum(['original', 'generated', 'upscaled']),
+  stage: z.enum(['original', 'generated', 'upscaled', 'print']),
 });
 
 const createOrderSchema = z.object({

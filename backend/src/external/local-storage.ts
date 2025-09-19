@@ -83,6 +83,14 @@ class LocalStorage implements Storage {
     await this.save('upscaled', id, image, meta);
   }
 
+  async savePrintImage(
+    id: string,
+    image: ImageInput,
+    meta?: string
+  ): Promise<void> {
+    await this.save('print', id, image, meta);
+  }
+
   async loadOriginalImage(id: string): Promise<ImageOutput> {
     return this.load('original', id);
   }
@@ -93,6 +101,10 @@ class LocalStorage implements Storage {
 
   async loadUpscaledImage(id: string): Promise<ImageOutput> {
     return this.load('upscaled', id);
+  }
+
+  async loadPrintImage(id: string): Promise<ImageOutput> {
+    return this.load('print', id);
   }
 }
 

@@ -1,6 +1,6 @@
 import { getLogger } from '../logger.js';
 import { config } from '../config.js';
-import type { Storage } from './ports/storage.js';
+import type { Storage, ImageOutput } from './ports/storage.js';
 import type { Mailer } from './ports/mailer.js';
 import type { ShippingMethod, CurrencyCode } from '../domain/commerce.js';
 
@@ -57,7 +57,7 @@ class CreateOrderUseCase {
   }
 
   async execute(input: CreateOrderInput): Promise<CreateOrderOutput> {
-    const { url } = await this.storage.loadUpscaledImage(input.cardId);
+    const { url } = await this.loadPrintAsset(input.cardId);
     const payload = {
       merchantReference: `order-${input.orderId}-${Date.now()}`,
       shippingMethod: input.shippingMethod,
@@ -123,6 +123,18 @@ class CreateOrderUseCase {
       this.compact(recipient.lastName) ?? ''
     }`.trim();
     return name || 'unknown';
+  }
+
+  private async loadPrintAsset(cardId: string): Promise<ImageOutput> {
+    try {
+      return await this.storage.loadPrintImage(cardId);
+    } catch (error) {
+      log.warn(
+        { cardId, error },
+        'print-ready image unavailable, falling back to upscaled asset'
+      );
+      return this.storage.loadUpscaledImage(cardId);
+    }
   }
 
   private async sendReceiptEmail(input: CreateOrderInput): Promise<void> {
