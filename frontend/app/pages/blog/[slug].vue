@@ -58,7 +58,7 @@ useSeoMeta({
     <main class="flex-1 py-12">
       <article class="max-w-3xl mx-auto px-4 sm:px-6 lg:px-8 space-y-10">
         <!-- Hero Section -->
-        <section class="space-y-4 text-center">
+        <section class="space-y-6 text-center">
           <div
             v-if="tagList.length"
             class="flex flex-wrap justify-center gap-2"
@@ -90,6 +90,24 @@ useSeoMeta({
             :value="post"
             class="space-y-6 text-left text-gray-700 leading-relaxed"
           />
+        </section>
+
+        <!-- CTA Section -->
+        <section class="bg-gradient-to-br from-blue-50 to-purple-50 rounded-3xl p-8 text-center space-y-4">
+          <h3 class="text-2xl font-bold text-gray-900">
+            Ready to Create Your Own Custom Card?
+          </h3>
+          <p class="text-gray-600 max-w-xl mx-auto">
+            Turn any moment into something memorable with a personalized greeting card designed just for you.
+          </p>
+          <UButton
+            to="/create"
+            size="lg"
+            class="px-8 py-3"
+            icon="i-heroicons-sparkles"
+          >
+            Start Creating
+          </UButton>
         </section>
 
         <!-- Back Link -->
