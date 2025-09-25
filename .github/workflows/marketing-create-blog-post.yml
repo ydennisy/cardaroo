@@ -25,4 +25,4 @@ jobs:
             --model claude-sonnet-4@20250514
         env:
           ANTHROPIC_VERTEX_PROJECT_ID: kg1-prod-405611
-          CLOUD_ML_REGION: us-east5
+          CLOUD_ML_REGION: global
