@@ -41,7 +41,8 @@ discovery.
 4. Generate a sample Cardaroo card for the selected event/celebration, using the
    script `pnpm script:generate-blog-card`, pass in the Cardaroo logo
    (`frontend/public/cardaroo.webp`) as the `--images=` and a custom `--prompt=`
-   based on the event/celebration.
+   based on the event/celebration and finally a `--style=` which is best to be
+   something animated vs realistic.
 5. Write a short, punchy, light-hearted post on this event. Tie back to gifting
    custom cards where possible, but do not force it, the focus is to make
    something people will want to read. Use the generated card from **step 4** as

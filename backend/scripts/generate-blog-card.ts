@@ -18,9 +18,15 @@ const CARD_WIDTH = 1200;
 const CARD_HEIGHT = 630; // Standard social media card aspect ratio (1.91:1)
 const QUALITY = 80; // Optimized WebP quality for performance
 
+// Default styling when no user style is provided
+const DEFAULT_STYLE = `Create with fun eye-catching cartoon style with bright accent colours.
+Try and subtly tie in the input image, it is the logo of an online greetings card shop called "Cardaroo".
+Make the image take up the whole frame, DO NOT show the card itself.`;
+
 type GenerateCardOptions = {
   images?: string[]; // Optional array of image file paths
   prompt: string; // Text prompt for the card design
+  style?: string; // Optional style instructions to blend with the prompt
   outputName?: string; // Optional output filename (without extension)
 };
 
@@ -75,11 +81,14 @@ async function processInputImages(
 
 async function generateCardImage(
   images: string[] = [],
-  prompt: string
+  prompt: string,
+  style?: string
 ): Promise<string> {
   try {
     // Create scenery reference image for proper dimensions
     // const sceneryImage = await createSceneryImage();
+
+    const styleInstructions = style || DEFAULT_STYLE;
 
     const parts: Array<
       { text: string } | { inlineData: { data: string; mimeType: string } }
@@ -87,9 +96,7 @@ async function generateCardImage(
       {
         text: `Create a greeting card front design based on this prompt: "${prompt}".
         Ensure text is minimal & readable and the design is clean with good contrast.
-        Create with fun eye-catching cartoon style with bright accent colours.
-        Try and subtly tie in the input image, it is the logo of an online greetings card shop called "Cardaroo".
-        Make the image take up the whole frame, DO NOT show the card itself.`,
+        ${styleInstructions}`,
       },
     ];
 
@@ -172,7 +179,7 @@ async function optimizeAndSaveCard(
 }
 
 async function generateBlogCard(options: GenerateCardOptions): Promise<string> {
-  const { images = [], prompt, outputName } = options;
+  const { images = [], prompt, style, outputName } = options;
 
   if (!prompt || prompt.trim().length === 0) {
     throw new Error('prompt is required');
@@ -181,6 +188,11 @@ async function generateBlogCard(options: GenerateCardOptions): Promise<string> {
   console.log('generating blog greeting card...');
   console.log(`  images: ${images.length} provided`);
   console.log(`  prompt: "${prompt}"`);
+  if (style) {
+    console.log(`  style: "${style}"`);
+  } else {
+    console.log('  using default styling');
+  }
 
   await ensureOutputDir();
 
@@ -190,7 +202,11 @@ async function generateBlogCard(options: GenerateCardOptions): Promise<string> {
 
   // Generate the card using Google AI
   console.log('generating card design...');
-  const generatedImage = await generateCardImage(processedImages, prompt);
+  const generatedImage = await generateCardImage(
+    processedImages,
+    prompt,
+    style
+  );
 
   // Create output filename
   const timestamp = new Date().toISOString().replace(/[:.]/g, '-');
@@ -216,18 +232,20 @@ async function main() {
 
   if (args.length === 0 || args.includes('--help') || args.includes('-h')) {
     console.log(`
-usage: tsx scripts/generate-blog-card.ts --prompt="your prompt" [--images="img1.jpg,img2.jpg"] [--output="filename"]
+usage: tsx scripts/generate-blog-card.ts --prompt="your prompt" [--style="styling notes"] [--images="img1.jpg,img2.jpg"] [--output="filename"]
 
 options:
   --prompt     text description for the greeting card design (required)
+  --style      additional style guidance to apply to the prompt (optional)
   --images     comma-separated list of image file paths (optional)
   --output     output filename without extension (optional)
   --help, -h   show this help message
 
 examples:
   tsx scripts/generate-blog-card.ts --prompt="happy birthday celebration with balloons"
+  tsx scripts/generate-blog-card.ts --prompt="happy birthday" --style="retro 80s neon aesthetic"
   tsx scripts/generate-blog-card.ts --images="photo1.jpg,photo2.jpg" --prompt="happy birthday celebration with balloons"
-  tsx scripts/generate-blog-card.ts --images="/path/to/img.jpg" --prompt="thank you card with flowers" --output="thank-you-card"
+  tsx scripts/generate-blog-card.ts --images="/path/to/img.jpg" --prompt="thank you card with flowers" --style="minimal botanical line art" --output="thank-you-card"
 
 note: images are output in WebP format optimized for web performance
 `);
@@ -247,6 +265,7 @@ note: images are output in WebP format optimized for web performance
 
   const imagesStr = argObj.images;
   const prompt = argObj.prompt;
+  const style = argObj.style;
   const outputName = argObj.output;
 
   if (!prompt) {
@@ -265,6 +284,7 @@ note: images are output in WebP format optimized for web performance
     await generateBlogCard({
       images,
       prompt,
+      style,
       outputName,
     });
   } catch (error) {
