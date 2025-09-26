@@ -27,9 +27,6 @@ const safeDescription = computed(
     'Discover the latest tips and inspiration from the Cardaroo team.'
 );
 const heroImage = computed(() => post.value?.image ?? '/cardaroo.webp');
-const heroAlt = computed(
-  () => post.value?.imageAlt ?? 'Greeting card illustration with confetti'
-);
 const tagList = computed(() => post.value?.tags ?? []);
 
 useSeoMeta({
@@ -88,17 +85,21 @@ useSeoMeta({
           <ContentRenderer
             v-if="post"
             :value="post"
+            :prose="true"
             class="space-y-6 text-left text-gray-700 leading-relaxed"
           />
         </section>
 
         <!-- CTA Section -->
-        <section class="bg-gradient-to-br from-blue-50 to-purple-50 rounded-3xl p-8 text-center space-y-4">
+        <section
+          class="bg-gradient-to-br from-blue-50 to-purple-50 rounded-3xl p-8 text-center space-y-4"
+        >
           <h3 class="text-2xl font-bold text-gray-900">
             Ready to Create Your Own Custom Card?
           </h3>
           <p class="text-gray-600 max-w-xl mx-auto">
-            Turn any moment into something memorable with a personalized greeting card designed just for you.
+            Turn any moment into something memorable with a personalized
+            greeting card designed just for you.
           </p>
           <UButton
             to="/create"

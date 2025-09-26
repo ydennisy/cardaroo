@@ -17,6 +17,8 @@ discovery.
 - Only read **file names / titles** from `frontend/content/blog/**`. **Do NOT
   open full blog files.**
 - Follow the frontmatter schema from `frontend/content.config.ts`.
+- **IMPORTANT**: The `date` field in the frontmatter MUST be today's date (the
+  publication date), NOT the event/celebration date. Use format: YYYY-MM-DD.
 - New posts go in `frontend/content/blog/**`; images go in
   `frontend/public/blog/**`.
 - Filename must be indexed and include the current year suffix, e.g.
@@ -25,7 +27,7 @@ discovery.
   for the post image, passing the Cardaroo logo:
   - `--images=frontend/public/cardaroo.webp`
   - `--prompt="<custom prompt for the selected event>"`
-- Tone: short, punchy, light, useful. Naturally tie back to custom cards (don’t
+- Tone: short, punchy, light, useful. Naturally tie back to custom cards (don't
   force it).
 
 # Procedure
@@ -43,7 +45,8 @@ discovery.
 5. Write a short, punchy, light-hearted post on this event. Tie back to gifting
    custom cards where possible, but do not force it, the focus is to make
    something people will want to read. Use the generated card from **step 4** as
-   the image for this blog post.
+   the image for this blog post. **Ensure the frontmatter `date` field uses
+   today's date (publication date) in YYYY-MM-DD format, NOT the event date.**
 
 # Event (optional)
 
