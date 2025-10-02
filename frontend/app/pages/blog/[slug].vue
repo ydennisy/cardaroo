@@ -85,8 +85,7 @@ useSeoMeta({
           <ContentRenderer
             v-if="post"
             :value="post"
-            :prose="true"
-            class="space-y-6 text-left text-gray-700 leading-relaxed"
+            class="prose prose-lg prose-gray max-w-none"
           />
         </section>
 
