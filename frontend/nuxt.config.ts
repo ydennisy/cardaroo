@@ -18,6 +18,11 @@ export default defineNuxtConfig({
     '/**': { prerender: true },
   },
 
+  site: {
+    url: 'https://cardaroo.shop',
+    name: 'Cardaroo',
+  },
+
   nitro: {
     prerender: {
       crawlLinks: true, // discover links at build time
@@ -26,7 +31,13 @@ export default defineNuxtConfig({
     },
   },
 
-  modules: ['@nuxt/ui', '@nuxt/content', 'nuxt-gtag', '@sentry/nuxt/module'],
+  modules: [
+    '@nuxt/ui',
+    '@nuxtjs/sitemap',
+    '@nuxt/content',
+    'nuxt-gtag',
+    '@sentry/nuxt/module',
+  ],
 
   content: { experimental: { nativeSqlite: true } },
 
