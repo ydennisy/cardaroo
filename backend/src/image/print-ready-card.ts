@@ -1,4 +1,8 @@
 import sharp from 'sharp';
+import { config } from '../config.js';
+import fs from 'fs/promises';
+import path from 'path';
+import { fileURLToPath } from 'url';
 
 // The printable sheet is laid out as four vertical panels: outer rear, outer
 // front, inside front, and inside back. Prodigi expects a PNG that already
@@ -95,6 +99,28 @@ const decodeImage = (value: string): Buffer => {
   return Buffer.from(trimmed, 'base64');
 };
 
+const getLogoBuffer = async (): Promise<Buffer> => {
+  if (config.CARDAROO_LOGO_URL) {
+    try {
+      const response = await fetch(config.CARDAROO_LOGO_URL);
+      if (response.ok) {
+        const arrayBuffer = await response.arrayBuffer();
+        return Buffer.from(arrayBuffer);
+      }
+      // TODO: Add logging here for observability
+    } catch (error) {
+      // TODO: Add logging here for observability
+    }
+  }
+
+  // The __dirname variable is not available in ES modules. A common workaround is
+  // to derive it from import.meta.url.
+  const __filename = fileURLToPath(import.meta.url);
+  const __dirname = path.dirname(__filename);
+  const fallbackLogoPath = path.resolve(__dirname, 'assets', 'cardaroo.webp');
+  return fs.readFile(fallbackLogoPath);
+};
+
 // The final layout description used by the composer. Keeping this together
 // makes it easier to tweak if Prodigi ever updates their requirements.
 const TEMPLATE = {
@@ -127,11 +153,43 @@ const createPrintReadyCard = async (
     })
     .toBuffer();
 
+  const logoBuffer = await getLogoBuffer();
+
+  // The rear panel's safe area is inset from the bleed margins.
+  const rearMargins = panelBleedMargins('outerRear');
+  const rearSafeArea = {
+    w: rects.outerRear.w - rearMargins.left - rearMargins.right,
+    h: rects.outerRear.h - rearMargins.top - rearMargins.bottom,
+  };
+
+  const logoMetadata = await sharp(logoBuffer).metadata();
+  const logoAspectRatio = (logoMetadata.width ?? 1) / (logoMetadata.height ?? 1);
+
+  // Size the logo to take up 1/4 of the safe area.
+  const targetLogoArea = (rearSafeArea.w * rearSafeArea.h) / 4;
+  const logoHeight = Math.sqrt(targetLogoArea / logoAspectRatio);
+  const logoWidth = logoHeight * logoAspectRatio;
+
+  const resizedLogoBuffer = await sharp(logoBuffer)
+    .resize(Math.round(logoWidth), Math.round(logoHeight))
+    .toBuffer();
+
+  // Center the logo within the safe area of the rear panel.
+  const safeAreaX = rects.outerRear.x + rearMargins.left;
+  const safeAreaY = rects.outerRear.y + rearMargins.top;
+  const logoLeft = safeAreaX + (rearSafeArea.w - logoWidth) / 2;
+  const logoTop = safeAreaY + (rearSafeArea.h - logoHeight) / 2;
+
   const composite = [
     {
       input: frontBuffer,
       left: frontPaintArea.x,
       top: frontPaintArea.y,
+    },
+    {
+      input: resizedLogoBuffer,
+      left: Math.round(logoLeft),
+      top: Math.round(logoTop),
     },
   ];
 

@@ -39,6 +39,7 @@ const ConfigSchema = z
     RESEND_API_KEY: z.string(),
     ADMIN_USERNAME: adminCredentialSchema,
     ADMIN_PASSWORD: adminCredentialSchema,
+    CARDAROO_LOGO_URL: z.string().url().optional(),
   })
   .superRefine((parsedConfig, ctx) => {
     const requiresDatabaseToken =
