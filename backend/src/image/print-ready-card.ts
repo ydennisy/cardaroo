@@ -107,10 +107,35 @@ const TEMPLATE = {
 // Generates the flat PNG that Prodigi expects. Only the outer front panel is
 // populated right now; the inside message area will be wired in once the UI can
 // capture the personalised text.
+interface PrintReadyCardOptions {
+  logoUrl?: string | null;
+}
+
+const loadLogoFromUrl = async (logoUrl: string): Promise<Buffer> => {
+  const trimmed = logoUrl.trim();
+  if (trimmed.length === 0) {
+    throw new Error('logo url must not be empty');
+  }
+
+  if (trimmed.startsWith('data:')) {
+    return decodeImage(trimmed);
+  }
+
+  const response = await fetch(trimmed);
+  if (!response.ok) {
+    throw new Error(`failed to load logo: received ${response.status}`);
+  }
+
+  const arrayBuffer = await response.arrayBuffer();
+  return Buffer.from(arrayBuffer);
+};
+
 const createPrintReadyCard = async (
-  frontImageBase64: string
+  frontImageBase64: string,
+  options: PrintReadyCardOptions = {}
 ): Promise<Buffer> => {
   const frontSource = decodeImage(frontImageBase64);
+  const logoUrl = options.logoUrl?.trim();
   const { width, height, background, rects } = TEMPLATE;
 
   const frontPaintArea = extendRectWithin(
@@ -134,6 +159,38 @@ const createPrintReadyCard = async (
       top: frontPaintArea.y,
     },
   ];
+
+  if (logoUrl) {
+    const logoSource = await loadLogoFromUrl(logoUrl);
+    const rearPaintArea = extendRectWithin(
+      rects.outerRear,
+      panelBleedMargins('outerRear'),
+      width,
+      height
+    );
+
+    const { data: logoBuffer, info: logoInfo } = await sharp(logoSource)
+      .resize({
+        width: Math.max(1, Math.round(rearPaintArea.w * 0.5)),
+        height: Math.max(1, Math.round(rearPaintArea.h * 0.5)),
+        fit: 'inside',
+      })
+      .png()
+      .toBuffer({ resolveWithObject: true });
+
+    const logoWidth = logoInfo.width ?? rearPaintArea.w;
+    const logoHeight = logoInfo.height ?? rearPaintArea.h;
+
+    composite.push({
+      input: logoBuffer,
+      left:
+        rearPaintArea.x +
+        Math.max(0, Math.round((rearPaintArea.w - logoWidth) / 2)),
+      top:
+        rearPaintArea.y +
+        Math.max(0, Math.round((rearPaintArea.h - logoHeight) / 2)),
+    });
+  }
 
   return sharp({
     create: {

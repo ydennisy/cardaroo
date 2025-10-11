@@ -37,6 +37,7 @@ const ConfigSchema = z
     STRIPE_SECRET_KEY: z.string(),
     STRIPE_WEBHOOK_SECRET: z.string(),
     RESEND_API_KEY: z.string(),
+    CARDEROO_LOGO_URL: optionalStringSchema,
     ADMIN_USERNAME: adminCredentialSchema,
     ADMIN_PASSWORD: adminCredentialSchema,
   })
