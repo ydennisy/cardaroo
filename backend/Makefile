@@ -74,12 +74,13 @@ gcloud-deploy:
 		--set-env-vars GOOGLE_CLOUD_PROJECT=$(GOOGLE_CLOUD_PROJECT) \
 		--set-env-vars GOOGLE_CLOUD_LOCATION=$(GOOGLE_CLOUD_LOCATION) \
 		--set-env-vars GOOGLE_CLOUD_STORAGE_BUCKET=$(GOOGLE_CLOUD_STORAGE_BUCKET) \
-                --set-env-vars PRODIGI_API_KEY=$(PRODIGI_API_KEY) \
-                --set-env-vars PRODIGI_API_URL=$(PRODIGI_API_URL) \
-                --set-env-vars STRIPE_SECRET_KEY=$(STRIPE_SECRET_KEY) \
-                --set-env-vars STRIPE_WEBHOOK_SECRET=$(STRIPE_WEBHOOK_SECRET) \
-                --set-env-vars CARDEROO_LOGO_URL=$(CARDEROO_LOGO_URL) \
-                --set-env-vars RESEND_API_KEY=$(RESEND_API_KEY) \
+		--set-env-vars PRODIGI_API_KEY=$(PRODIGI_API_KEY) \
+		--set-env-vars PRODIGI_API_URL=$(PRODIGI_API_URL) \
+		--set-env-vars STRIPE_SECRET_KEY=$(STRIPE_SECRET_KEY) \
+		--set-env-vars STRIPE_WEBHOOK_SECRET=$(STRIPE_WEBHOOK_SECRET) \
+		--set-env-vars CARDEROO_LOGO_URL=$(CARDEROO_LOGO_URL) \
+		--set-env-vars RESEND_API_KEY=$(RESEND_API_KEY) \
+		--set-env-vars CARDEROO_LOGO_URL=$(CARDEROO_LOGO_URL) \
 		--set-env-vars ADMIN_USERNAME=$(ADMIN_USERNAME) \
 		--set-env-vars ADMIN_PASSWORD=$(ADMIN_PASSWORD)
 
