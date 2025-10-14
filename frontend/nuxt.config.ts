@@ -55,7 +55,8 @@ export default defineNuxtConfig({
 
   gtag: {
     // No ID passed in here, it is injected from .env
-    enabled: false,
+    enabled: true,
+    initMode: 'manual',
     // Default deny via Consent Mode v2
     initCommands: [
       [
