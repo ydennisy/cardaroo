@@ -58,19 +58,19 @@ export default defineNuxtConfig({
     enabled: true,
     initMode: 'manual',
     // Default deny via Consent Mode v2
-    initCommands: [
-      [
-        'consent',
-        'default',
-        {
-          analytics_storage: 'denied',
-          ad_storage: 'denied',
-          ad_personalization: 'denied',
-          ad_user_data: 'denied',
-          wait_for_update: 500,
-        },
-      ],
-    ],
+    // initCommands: [
+    //   [
+    //     'consent',
+    //     'default',
+    //     {
+    //       analytics_storage: 'denied',
+    //       ad_storage: 'denied',
+    //       ad_personalization: 'denied',
+    //       ad_user_data: 'denied',
+    //       wait_for_update: 500,
+    //     },
+    //   ],
+    // ],
   },
 
   sentry: {
