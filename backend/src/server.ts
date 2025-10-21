@@ -7,6 +7,7 @@ import { getLogger } from './logger.js';
 import { config } from './config.js';
 import {
   createCardUseCase,
+  testPromptUseCase,
   getQuoteUseCase,
   createCheckoutSessionUseCase,
   handleStripeWebhooks,
@@ -41,6 +42,18 @@ const generateCardSchema = z.object({
   customOccasion: z.string().optional(),
   artStyle: z.string().min(1),
   customStyle: z.string().optional(),
+  image: z
+    .instanceof(File)
+    .refine(
+      (file) => ['image/png', 'image/jpg', 'image/jpeg'].includes(file.type),
+      {
+        message: 'Invalid file type',
+      }
+    ),
+});
+
+const testPromptSchema = z.object({
+  prompt: z.string().min(1),
   image: z
     .instanceof(File)
     .refine(
@@ -159,6 +172,28 @@ app.get('/api/admin/cards', async (c) => {
   } catch (err) {
     log.error(err);
     return c.json({ error: 'failed to load admin cards' }, 500);
+  }
+});
+
+app.post('/api/admin/cards/test-prompt', async (c) => {
+  const body = await c.req.parseBody();
+  const parsed = testPromptSchema.safeParse(body);
+  if (!parsed.success) {
+    log.error(parsed.error);
+    return c.json({ error: 'invalid payload' }, 400);
+  }
+
+  try {
+    const result = await testPromptUseCase.execute(parsed.data);
+    return c.json({ result });
+  } catch (err) {
+    log.error(err);
+    if (isDomainError(err)) {
+      return c.json(toErrorResponse(err), {
+        status: getDomainErrorStatus(err),
+      });
+    }
+    return c.json({ error: { message: 'failed to test prompt' } }, 500);
   }
 });
 

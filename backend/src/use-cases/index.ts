@@ -20,6 +20,7 @@ import { SendEcardUseCase } from './send-ecard.js';
 import { GetEcardUseCase } from './get-ecard.js';
 import { ResendMailer } from '../external/email/resend-mailer.js';
 import { ListCardsUseCase } from './list-cards.js';
+import { TestPromptUseCase } from './test-prompt.js';
 
 const aiClient = createAIClient();
 const storage = createStorage();
@@ -33,6 +34,11 @@ const ecardsRepository = new EcardsRepository(db);
 
 // Use cases
 const createCardUseCase = new CreateCardUseCase(
+  aiClient,
+  storage,
+  cardsRepository
+);
+const testPromptUseCase = new TestPromptUseCase(
   aiClient,
   storage,
   cardsRepository
@@ -60,6 +66,7 @@ const listCardsUseCase = new ListCardsUseCase(cardsRepository, storage);
 
 export {
   createCardUseCase,
+  testPromptUseCase,
   getQuoteUseCase,
   createCheckoutSessionUseCase,
   handleStripeWebhooks,

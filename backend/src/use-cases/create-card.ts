@@ -91,6 +91,7 @@ class CreateCardUseCase {
       customOccasion: input.customOccasion ?? null,
       artStyle: input.artStyle,
       customStyle: input.customStyle ?? null,
+      prompt,
     });
 
     return { id, image: upscaled.image, url };
