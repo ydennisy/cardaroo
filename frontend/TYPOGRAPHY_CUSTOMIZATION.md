@@ -1,6 +1,7 @@
 # Typography Customization Guide
 
-This document outlines different approaches to customize Tailwind Typography styling in our Nuxt Content setup.
+This document outlines different approaches to customize Tailwind Typography
+styling in our Nuxt Content setup.
 
 ## 1. Element Modifiers (Quickest)
 
@@ -15,6 +16,7 @@ Add modifiers directly to your prose classes:
 ```
 
 Available modifiers:
+
 - `prose-headings:` - targets all headings (h1-h6)
 - `prose-h1:` - targets h1 specifically
 - `prose-p:` - targets paragraphs
@@ -87,7 +89,7 @@ module.exports = {
     },
   },
   plugins: [require('@tailwindcss/typography')],
-}
+};
 ```
 
 ## 4. Custom CSS Classes
@@ -125,9 +127,7 @@ Add custom styles in `main.css`:
 For dark mode variants:
 
 ```html
-<ContentRenderer
-  class="prose dark:prose-invert"
-/>
+<ContentRenderer class="prose dark:prose-invert" />
 ```
 
 Or with CSS variables:
@@ -147,9 +147,12 @@ Or with CSS variables:
 Use built-in size modifiers:
 
 ```html
-<ContentRenderer class="prose prose-sm" />  <!-- Smaller -->
-<ContentRenderer class="prose prose-lg" />  <!-- Larger -->
-<ContentRenderer class="prose prose-xl" />  <!-- Extra large -->
+<ContentRenderer class="prose prose-sm" />
+<!-- Smaller -->
+<ContentRenderer class="prose prose-lg" />
+<!-- Larger -->
+<ContentRenderer class="prose prose-xl" />
+<!-- Extra large -->
 ```
 
 ## Current Implementation
