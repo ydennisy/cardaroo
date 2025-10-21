@@ -18,6 +18,7 @@ interface CreateCardInput {
   customOccasion?: string | undefined;
   customStyle?: string | undefined;
   image: File;
+  prompt?: string | undefined;
 }
 
 class CreateCardUseCase {
@@ -47,13 +48,15 @@ class CreateCardUseCase {
     const originalImageMeta = await extractImageMeta(originalBase64);
     await this.storage.saveOriginalImage(id, originalBase64, originalImageMeta);
 
-    const prompt = buildCardPrompt({
-      description: input.description,
-      occasion: input.occasion,
-      customOccasion: input.customOccasion ?? null,
-      artStyle: input.artStyle,
-      customStyle: input.customStyle ?? null,
-    });
+    const prompt = input.prompt?.trim()
+      ? input.prompt.trim()
+      : buildCardPrompt({
+          description: input.description,
+          occasion: input.occasion,
+          customOccasion: input.customOccasion ?? null,
+          artStyle: input.artStyle,
+          customStyle: input.customStyle ?? null,
+        });
     log.debug({ prompt }, 'generated prompt for ai');
     const generated = await this.aiClient.generateContent({
       prompt,
@@ -91,6 +94,7 @@ class CreateCardUseCase {
       customOccasion: input.customOccasion ?? null,
       artStyle: input.artStyle,
       customStyle: input.customStyle ?? null,
+      prompt,
     });
 
     return { id, image: upscaled.image, url };

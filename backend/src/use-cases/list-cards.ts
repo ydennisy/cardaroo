@@ -69,13 +69,15 @@ class ListCardsUseCase {
 
     const results = [] as AdminCard[];
     for (const card of records) {
-      const prompt = buildCardPrompt({
-        description: card.description,
-        occasion: card.occasion,
-        customOccasion: card.customOccasion,
-        artStyle: card.artStyle,
-        customStyle: card.customStyle,
-      });
+      const prompt = card.prompt.trim()
+        ? card.prompt
+        : buildCardPrompt({
+            description: card.description,
+            occasion: card.occasion,
+            customOccasion: card.customOccasion,
+            artStyle: card.artStyle,
+            customStyle: card.customStyle,
+          });
 
       const stages = await Promise.all(
         (['original', 'generated', 'upscaled', 'print'] as const).map((stage) =>

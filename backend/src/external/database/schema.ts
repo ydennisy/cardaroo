@@ -34,6 +34,7 @@ const cardsTable = sqliteTable('cards', {
   customOccasion: text('custom_occasion'),
   artStyle: text('art_style').notNull(),
   customStyle: text('custom_style'),
+  prompt: text('prompt').notNull().default(''),
   createdAt: integer('created_at').notNull(),
   updatedAt: integer('updated_at').notNull(),
 });

@@ -51,6 +51,10 @@ const generateCardSchema = z.object({
     ),
 });
 
+const adminGenerateCardSchema = generateCardSchema.extend({
+  prompt: z.string().min(1),
+});
+
 const getQuoteSchema = z.object({
   destinationCountryCode: z.string().min(2).max(2).default('GB'),
   currencyCode: z.enum(currencyCodes).default(currencyCodes[0]),
@@ -159,6 +163,36 @@ app.get('/api/admin/cards', async (c) => {
   } catch (err) {
     log.error(err);
     return c.json({ error: 'failed to load admin cards' }, 500);
+  }
+});
+
+app.post('/api/admin/cards', async (c) => {
+  const body = await c.req.parseBody();
+  const parsed = adminGenerateCardSchema.safeParse(body);
+  if (!parsed.success) {
+    log.error(parsed.error);
+    return c.json('invalid payload', 400);
+  }
+
+  try {
+    const result = await createCardUseCase.execute({
+      description: parsed.data.description,
+      occasion: parsed.data.occasion,
+      customOccasion: parsed.data.customOccasion,
+      artStyle: parsed.data.artStyle,
+      customStyle: parsed.data.customStyle,
+      image: parsed.data.image,
+      prompt: parsed.data.prompt,
+    });
+    return c.json({ result });
+  } catch (err) {
+    log.error(err);
+    if (isDomainError(err)) {
+      return c.json(toErrorResponse(err), {
+        status: getDomainErrorStatus(err),
+      });
+    }
+    return c.json({ error: { message: 'failed to generate card' } }, 500);
   }
 });
 
