@@ -1,5 +1,4 @@
-ALTER TABLE "cards" ADD COLUMN "prompt" text NOT NULL DEFAULT '';
-
+ALTER TABLE "cards" ADD COLUMN "prompt" text NOT NULL DEFAULT '';--> statement-breakpoint
 UPDATE "cards"
 SET "prompt" =
   'You are designing the front cover for a printed greeting card.' || char(10) ||
