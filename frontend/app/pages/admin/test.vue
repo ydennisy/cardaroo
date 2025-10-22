@@ -75,9 +75,7 @@ const stopTimer = () => {
 const cardData = {
   description: 'Happy birthday!',
   occasion: 'birthday',
-  customOccasion: '',
   artStyle: 'cartoon',
-  customStyle: '',
 };
 
 const generateCard = async () => {
@@ -89,9 +87,7 @@ const generateCard = async () => {
   formData.append('image', uploadedFile.value);
   formData.append('description', cardData.description);
   formData.append('occasion', cardData.occasion);
-  formData.append('customOccasion', cardData.customOccasion);
   formData.append('artStyle', cardData.artStyle);
-  formData.append('customStyle', cardData.customStyle);
   try {
     const response = await fetch(apiUrl('/cards'), {
       method: 'POST',
@@ -99,8 +95,8 @@ const generateCard = async () => {
     });
     const { result } = await response.json();
     generatedCard.value = result.image || null;
-  } catch (e) {
-    console.error('failed to generate card', e);
+  } catch (err) {
+    console.error('failed to generate card', err);
   } finally {
     isGenerating.value = false;
     stopTimer();

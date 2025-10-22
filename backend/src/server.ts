@@ -38,9 +38,7 @@ const getDomainErrorStatus = (error: DomainError): ClientErrorStatusCode => {
 const generateCardSchema = z.object({
   description: z.string().min(1),
   occasion: z.string().min(1),
-  customOccasion: z.string().optional(),
   artStyle: z.string().min(1),
-  customStyle: z.string().optional(),
   image: z
     .instanceof(File)
     .refine(
@@ -49,6 +47,10 @@ const generateCardSchema = z.object({
         message: 'Invalid file type',
       }
     ),
+});
+
+const adminGenerateCardSchema = generateCardSchema.extend({
+  prompt: z.string().min(1),
 });
 
 const getQuoteSchema = z.object({
@@ -159,6 +161,34 @@ app.get('/api/admin/cards', async (c) => {
   } catch (err) {
     log.error(err);
     return c.json({ error: 'failed to load admin cards' }, 500);
+  }
+});
+
+app.post('/api/admin/cards', async (c) => {
+  const body = await c.req.parseBody();
+  const parsed = adminGenerateCardSchema.safeParse(body);
+  if (!parsed.success) {
+    log.error(parsed.error);
+    return c.json('invalid payload', 400);
+  }
+
+  try {
+    const result = await createCardUseCase.execute({
+      description: parsed.data.description,
+      occasion: parsed.data.occasion,
+      artStyle: parsed.data.artStyle,
+      image: parsed.data.image,
+      prompt: parsed.data.prompt,
+    });
+    return c.json({ result });
+  } catch (err) {
+    log.error(err);
+    if (isDomainError(err)) {
+      return c.json(toErrorResponse(err), {
+        status: getDomainErrorStatus(err),
+      });
+    }
+    return c.json({ error: { message: 'failed to generate card' } }, 500);
   }
 });
 

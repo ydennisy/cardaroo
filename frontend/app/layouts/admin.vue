@@ -3,6 +3,7 @@ const route = useRoute();
 
 const links = [
   { label: 'Cards', to: '/admin' },
+  { label: 'Prompt lab', to: '/admin/prompts' },
   { label: 'Test tools', to: '/admin/test' },
 ] as const;
 

@@ -9,6 +9,13 @@ useHead({
 });
 
 import { apiUrl } from '~/composables/use-api';
+import {
+  toBasicAuthHeader,
+  persistAdminCredentials,
+  clearStoredAdminCredentials,
+  readStoredAdminCredentials,
+  type AdminCredentials,
+} from '~/utils/admin-auth';
 
 type Stage = 'original' | 'generated' | 'upscaled' | 'print';
 
@@ -42,9 +49,7 @@ type AdminCard = {
   id: string;
   description: string;
   occasion: string;
-  customOccasion: string | null;
   artStyle: string;
-  customStyle: string | null;
   createdAt: number;
   updatedAt: number;
   prompt: string;
@@ -56,12 +61,7 @@ type AdminCardsResponse = {
   cards: AdminCard[];
 };
 
-type Credentials = {
-  username: string;
-  password: string;
-};
-
-const STORAGE_KEY = 'cardaroo-admin-auth';
+type Credentials = AdminCredentials;
 
 const totalCards = ref(0);
 const cardCache = ref<Record<number, AdminCard>>({});
@@ -122,14 +122,12 @@ const updatedAtDisplay = computed(() => {
 
 const occasionDisplay = computed(() => {
   if (!currentCard.value) return '';
-  const custom = currentCard.value.customOccasion?.trim();
-  return custom && custom.length > 0 ? custom : currentCard.value.occasion;
+  return currentCard.value.occasion ?? '';
 });
 
 const artStyleDisplay = computed(() => {
   if (!currentCard.value) return '';
-  const custom = currentCard.value.customStyle?.trim();
-  return custom && custom.length > 0 ? custom : currentCard.value.artStyle;
+  return currentCard.value.artStyle;
 });
 
 const orderedStages = computed(() => {
@@ -143,29 +141,6 @@ const orderedStages = computed(() => {
 
 const isReadyStage = (stage: AdminCardStage): stage is LoadedAdminCardStage =>
   stage.status === 'ready';
-
-const toBasicAuthHeader = (creds: Credentials) => {
-  const raw = `${creds.username}:${creds.password}`;
-  const encoder = new TextEncoder();
-  const bytes = encoder.encode(raw);
-  let binary = '';
-  bytes.forEach((b) => {
-    binary += String.fromCharCode(b);
-  });
-  return `Basic ${btoa(binary)}`;
-};
-
-const persistCredentials = (creds: Credentials) => {
-  if (process.client) {
-    sessionStorage.setItem(STORAGE_KEY, JSON.stringify(creds));
-  }
-};
-
-const clearStoredCredentials = () => {
-  if (process.client) {
-    sessionStorage.removeItem(STORAGE_KEY);
-  }
-};
 
 const resetAdminState = () => {
   totalCards.value = 0;
@@ -201,7 +176,7 @@ const fetchAdminCard = async (
 
     if (response.status === 401) {
       authError.value = 'Invalid credentials. Please try again.';
-      clearStoredCredentials();
+      clearStoredAdminCredentials();
       credentials.value = null;
       resetAdminState();
       return { ok: false, unauthorized: true };
@@ -216,7 +191,7 @@ const fetchAdminCard = async (
     totalCards.value = totalCount;
 
     credentials.value = creds;
-    persistCredentials(creds);
+    persistAdminCredentials(creds);
 
     cardCache.value = {};
 
@@ -325,7 +300,7 @@ const logout = () => {
   credentials.value = null;
   resetAdminState();
   form.password = '';
-  clearStoredCredentials();
+  clearStoredAdminCredentials();
 };
 
 const refresh = async () => {
@@ -442,21 +417,12 @@ const formatFileSize = (meta: AdminCardImageMeta) => {
 };
 
 onMounted(async () => {
-  if (process.client) {
-    const stored = sessionStorage.getItem(STORAGE_KEY);
-    if (stored) {
-      try {
-        const parsed = JSON.parse(stored) as Credentials;
-        if (parsed?.username && parsed?.password) {
-          resetAdminState();
-          const result = await fetchAdminCard(0, parsed);
-          if (result.ok) {
-            await ensureCurrentIndexWithinBounds();
-          }
-        }
-      } catch {
-        clearStoredCredentials();
-      }
+  const stored = readStoredAdminCredentials();
+  if (stored) {
+    resetAdminState();
+    const result = await fetchAdminCard(0, stored);
+    if (result.ok) {
+      await ensureCurrentIndexWithinBounds();
     }
   }
   isVerifyingStoredCredentials.value = false;
@@ -655,12 +621,6 @@ onMounted(async () => {
                 Occasion
               </p>
               <p class="text-sm text-gray-900">{{ occasionDisplay }}</p>
-              <p
-                v-if="currentCard?.customOccasion"
-                class="text-xs text-gray-500"
-              >
-                Base occasion: {{ currentCard.occasion }}
-              </p>
             </div>
 
             <div>
@@ -670,9 +630,6 @@ onMounted(async () => {
                 Art style
               </p>
               <p class="text-sm text-gray-900">{{ artStyleDisplay }}</p>
-              <p v-if="currentCard?.customStyle" class="text-xs text-gray-500">
-                Base style: {{ currentCard.artStyle }}
-              </p>
             </div>
 
             <div>

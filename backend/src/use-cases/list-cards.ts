@@ -29,9 +29,7 @@ type AdminCard = {
   id: string;
   description: string;
   occasion: string;
-  customOccasion: string | null;
   artStyle: string;
-  customStyle: string | null;
   createdAt: number;
   updatedAt: number;
   prompt: string;
@@ -72,9 +70,8 @@ class ListCardsUseCase {
       const prompt = buildCardPrompt({
         description: card.description,
         occasion: card.occasion,
-        customOccasion: card.customOccasion,
         artStyle: card.artStyle,
-        customStyle: card.customStyle,
+        prompt: card.prompt,
       });
 
       const stages = await Promise.all(
@@ -87,9 +84,7 @@ class ListCardsUseCase {
         id: card.id,
         description: card.description,
         occasion: card.occasion,
-        customOccasion: card.customOccasion ?? null,
         artStyle: card.artStyle,
-        customStyle: card.customStyle ?? null,
         createdAt: card.createdAt,
         updatedAt: card.updatedAt,
         prompt,
