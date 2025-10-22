@@ -15,9 +15,8 @@ interface CreateCardInput {
   description: string;
   occasion: string;
   artStyle: string;
-  customOccasion?: string | undefined;
-  customStyle?: string | undefined;
   image: File;
+  // We can provide a full prompt from the admin UI to iterate prompts
   prompt?: string | undefined;
 }
 
@@ -48,15 +47,14 @@ class CreateCardUseCase {
     const originalImageMeta = await extractImageMeta(originalBase64);
     await this.storage.saveOriginalImage(id, originalBase64, originalImageMeta);
 
-    const prompt = input.prompt?.trim()
-      ? input.prompt.trim()
-      : buildCardPrompt({
-          description: input.description,
-          occasion: input.occasion,
-          customOccasion: input.customOccasion ?? null,
-          artStyle: input.artStyle,
-          customStyle: input.customStyle ?? null,
-        });
+    const prompt = buildCardPrompt({
+      description: input.description,
+      occasion: input.occasion,
+      artStyle: input.artStyle,
+      prompt: input.prompt,
+    });
+
+    console.log(prompt);
     log.debug({ prompt }, 'generated prompt for ai');
     const generated = await this.aiClient.generateContent({
       prompt,
@@ -91,9 +89,7 @@ class CreateCardUseCase {
       id,
       description: input.description,
       occasion: input.occasion,
-      customOccasion: input.customOccasion ?? null,
       artStyle: input.artStyle,
-      customStyle: input.customStyle ?? null,
       prompt,
     });
 

@@ -53,9 +53,7 @@ const generateCard = async () => {
     formData.append('image', props.file);
     formData.append('description', props.cardData.description);
     formData.append('occasion', props.cardData.occasion);
-    formData.append('customOccasion', props.cardData.customOccasion);
     formData.append('artStyle', props.cardData.artStyle);
-    formData.append('customStyle', props.cardData.customStyle);
 
     const response = await fetch(apiUrl('/cards'), {
       method: 'POST',

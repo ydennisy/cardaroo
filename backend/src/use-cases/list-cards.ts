@@ -29,9 +29,7 @@ type AdminCard = {
   id: string;
   description: string;
   occasion: string;
-  customOccasion: string | null;
   artStyle: string;
-  customStyle: string | null;
   createdAt: number;
   updatedAt: number;
   prompt: string;
@@ -69,15 +67,12 @@ class ListCardsUseCase {
 
     const results = [] as AdminCard[];
     for (const card of records) {
-      const prompt = card.prompt.trim()
-        ? card.prompt
-        : buildCardPrompt({
-            description: card.description,
-            occasion: card.occasion,
-            customOccasion: card.customOccasion,
-            artStyle: card.artStyle,
-            customStyle: card.customStyle,
-          });
+      const prompt = buildCardPrompt({
+        description: card.description,
+        occasion: card.occasion,
+        artStyle: card.artStyle,
+        prompt: card.prompt,
+      });
 
       const stages = await Promise.all(
         (['original', 'generated', 'upscaled', 'print'] as const).map((stage) =>
@@ -89,9 +84,7 @@ class ListCardsUseCase {
         id: card.id,
         description: card.description,
         occasion: card.occasion,
-        customOccasion: card.customOccasion ?? null,
         artStyle: card.artStyle,
-        customStyle: card.customStyle ?? null,
         createdAt: card.createdAt,
         updatedAt: card.updatedAt,
         prompt,

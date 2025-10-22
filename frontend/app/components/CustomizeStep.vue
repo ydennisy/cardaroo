@@ -17,9 +17,7 @@ const props = withDefaults(defineProps<Props>(), {
   initialCardData: () => ({
     description: '',
     occasion: '',
-    customOccasion: '',
     artStyle: '',
-    customStyle: '',
   }),
 });
 
@@ -27,6 +25,8 @@ const emit = defineEmits<Emits>();
 
 const uploadedImage = toRef(props, 'uploadedImage');
 const cardData = ref<CardData>({ ...props.initialCardData });
+const isOccasionCustom = ref<boolean>(false);
+const isArtStyleCustom = ref<boolean>(false);
 
 const occasions = [
   { label: 'Birthday', value: 'birthday' },
@@ -54,19 +54,16 @@ watch(
   { deep: true }
 );
 
-const isCustomizeValid = computed(() => {
+const isFormComplete = computed(() => {
   return (
     cardData.value.description.trim() &&
-    cardData.value.occasion &&
-    cardData.value.artStyle &&
-    (cardData.value.occasion !== 'custom' ||
-      cardData.value.customOccasion.trim()) &&
-    (cardData.value.artStyle !== 'custom' || cardData.value.customStyle.trim())
+    cardData.value.occasion.trim() &&
+    cardData.value.artStyle.trim()
   );
 });
 
 const handleNext = () => {
-  if (isCustomizeValid.value) {
+  if (isFormComplete.value) {
     emit('next');
   }
 };
@@ -136,17 +133,20 @@ const handleBack = () => {
         <div class="space-y-6">
           <UFormField
             label="Occasion"
-            description="Choose the type of card you want to create"
+            description="Choose the occasion of card you want to create"
           >
             <div class="grid grid-cols-3 gap-3">
               <div
                 v-for="occasion in occasions.slice(0, -1)"
                 :key="occasion.value"
                 class="relative cursor-pointer group"
-                @click="cardData.occasion = occasion.value"
+                @click="
+                  cardData.occasion = occasion.value;
+                  isOccasionCustom = false;
+                "
               >
                 <div
-                  class="relative aspect-square rounded-lg border-2 transition-all duration-200 overflow-hidden"
+                  class="relative aspect-square rounded-lg border-4 transition-all duration-200 overflow-hidden"
                   :class="
                     cardData.occasion === occasion.value
                       ? 'border-blue-500'
@@ -169,12 +169,15 @@ const handleBack = () => {
               </div>
               <div
                 class="relative cursor-pointer group"
-                @click="cardData.occasion = 'custom'"
+                @click="
+                  isOccasionCustom = true;
+                  cardData.occasion = '';
+                "
               >
                 <div
-                  class="aspect-square rounded-lg border-2 transition-all duration-200 flex items-center justify-center text-xs font-medium"
+                  class="aspect-square rounded-lg border-4 transition-all duration-200 flex items-center justify-center text-xs font-medium"
                   :class="
-                    cardData.occasion === 'custom'
+                    isOccasionCustom
                       ? 'border-blue-500 bg-blue-50 text-blue-700'
                       : 'border-gray-200 hover:border-blue-400 bg-white text-gray-700'
                   "
@@ -185,12 +188,9 @@ const handleBack = () => {
             </div>
           </UFormField>
 
-          <UFormField
-            v-if="cardData.occasion === 'custom'"
-            label="Custom Occasion"
-          >
+          <UFormField v-if="isOccasionCustom" label="Custom Occasion">
             <UInput
-              v-model="cardData.customOccasion"
+              v-model="cardData.occasion"
               placeholder="Enter custom occasion"
               class="w-full"
             />
@@ -208,10 +208,13 @@ const handleBack = () => {
                 v-for="style in artStyles.slice(0, -1)"
                 :key="style.value"
                 class="relative cursor-pointer group"
-                @click="cardData.artStyle = style.value"
+                @click="
+                  cardData.artStyle = style.value;
+                  isArtStyleCustom = false;
+                "
               >
                 <div
-                  class="relative aspect-square rounded-lg border-2 transition-all duration-200 overflow-hidden"
+                  class="relative aspect-square rounded-lg border-4 transition-all duration-200 overflow-hidden"
                   :class="
                     cardData.artStyle === style.value
                       ? 'border-purple-500'
@@ -234,12 +237,15 @@ const handleBack = () => {
               </div>
               <div
                 class="relative cursor-pointer group"
-                @click="cardData.artStyle = 'custom'"
+                @click="
+                  cardData.artStyle = '';
+                  isArtStyleCustom = true;
+                "
               >
                 <div
-                  class="aspect-square rounded-lg border-2 transition-all duration-200 flex items-center justify-center text-xs font-medium"
+                  class="aspect-square rounded-lg border-4 transition-all duration-200 flex items-center justify-center text-xs font-medium"
                   :class="
-                    cardData.artStyle === 'custom'
+                    isArtStyleCustom
                       ? 'border-purple-500 bg-purple-50 text-purple-700'
                       : 'border-gray-200 hover:border-gray-300 bg-white text-gray-700'
                   "
@@ -250,12 +256,9 @@ const handleBack = () => {
             </div>
           </UFormField>
 
-          <UFormField
-            v-if="cardData.artStyle === 'custom'"
-            label="Custom Style"
-          >
+          <UFormField v-if="isArtStyleCustom" label="Custom Style">
             <UInput
-              v-model="cardData.customStyle"
+              v-model="cardData.artStyle"
               placeholder="Describe your preferred style"
               class="w-full"
             />
@@ -269,7 +272,7 @@ const handleBack = () => {
         <Icon name="i-heroicons-arrow-left" class="mr-2" />
         Back
       </UButton>
-      <UButton @click="handleNext" :disabled="!isCustomizeValid" size="lg">
+      <UButton @click="handleNext" :disabled="!isFormComplete" size="lg">
         Generate Card
         <Icon name="i-heroicons-sparkles" class="ml-2" />
       </UButton>

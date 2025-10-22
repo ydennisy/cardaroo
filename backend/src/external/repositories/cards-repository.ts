@@ -6,9 +6,7 @@ type CreateCardRecordInput = {
   id: string;
   description: string;
   occasion: string;
-  customOccasion?: string | null;
   artStyle: string;
-  customStyle?: string | null;
   prompt: string;
 };
 
@@ -27,9 +25,7 @@ class CardsRepository {
         id: input.id,
         description: input.description,
         occasion: input.occasion,
-        customOccasion: input.customOccasion ?? null,
         artStyle: input.artStyle,
-        customStyle: input.customStyle ?? null,
         prompt: input.prompt,
         createdAt: now,
         updatedAt: now,

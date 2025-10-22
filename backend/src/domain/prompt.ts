@@ -1,44 +1,52 @@
 interface CardPromptInput {
   description: string;
   occasion: string;
-  customOccasion?: string | null;
   artStyle: string;
-  customStyle?: string | null;
+  prompt: string | undefined;
 }
 
 const buildCardPrompt = (input: CardPromptInput): string => {
-  const occasion = input.customOccasion?.trim()
-    ? input.customOccasion.trim()
-    : input.occasion.trim();
-  const artStyle = input.customStyle?.trim()
-    ? input.customStyle.trim()
-    : input.artStyle.trim();
   const description = input.description.trim();
+  const occasion = input.occasion.trim();
+  const artStyle = input.artStyle.trim();
 
-  const sections: string[] = [
-    'You are designing the front cover for a printed greeting card.',
-    'Use the first uploaded photo as the visual reference and match the framing of the second image for final dimensions.',
-  ];
+  const defaultPrompt = `
+Create a creative, captivating & fun greetings card, using the first input image as the subject and the second as the scene dimensions.
+You will be provided the following inputs:
+- description: a user provided free text explaining what they want to be included in the image, it could be related to the occasion, style or just something about the reciepent of the card they want to include.
+- occasion: the occasion being celebrated for this card
+- style: the art style to be used when creating the card, you must make it clear this style has been used, it should be exagerated
 
-  if (occasion) {
-    sections.push(`This card celebrates ${occasion}.`);
-  }
+<description>
+{{description}}
+</description>
 
-  if (description) {
-    sections.push(`Spotlight this concept: ${description}.`);
-  }
+<occasion>
+{{occasion}}
+</occasion>
 
-  if (artStyle) {
-    sections.push(
-      `Render the artwork in a ${artStyle} aesthetic with cohesive colors, lighting, and depth.`
-    );
-  }
+<art-style>
+{{artStyle}}
+</art-style>
 
-  sections.push(
-    'Deliver a polished, print-ready card design with thoughtful composition and typography when appropriate.'
-  );
+## Important
 
-  return sections.join('\n');
+- Keep text to a minimum on the card and ensure it does not overlap any humans in the provided pictures.
+- If the input pictures contain people, ALWAYS ensure they are recognisable in the new image. Their faces should be only slightly altered, if at all.
+- You are creating only the front of the card, which is to be printed on the card, DO NOT create of image showing a card.
+- The second input image is blank, this is on purpose - it is just showing the dimension required of the final output image. You are free to create the scene.
+- AGAIN ALL FACES MUST ALWAYS BE CLEAR
+  `;
+
+  return input.prompt
+    ? input.prompt
+        .replace('{{description}}', description)
+        .replace('{{occasion}}', occasion)
+        .replace('{{artStyle}}', artStyle)
+    : defaultPrompt
+        .replace('{{description}}', description)
+        .replace('{{occasion}}', occasion)
+        .replace('{{artStyle}}', artStyle);
 };
 
 export { buildCardPrompt };

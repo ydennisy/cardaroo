@@ -51,9 +51,7 @@ type QuoteResponse = {
 type CardData = {
   description: string;
   occasion: string;
-  customOccasion: string;
   artStyle: string;
-  customStyle: string;
 };
 
 type ShippingAddress = {
@@ -84,9 +82,7 @@ type EcardStatus = 'idle' | 'loading' | 'success' | 'error';
 const defaultCardData: CardData = {
   description: '',
   occasion: '',
-  customOccasion: '',
   artStyle: '',
-  customStyle: '',
 };
 
 function isStepId(value: string): value is StepId {

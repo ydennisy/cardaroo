@@ -38,9 +38,7 @@ const getDomainErrorStatus = (error: DomainError): ClientErrorStatusCode => {
 const generateCardSchema = z.object({
   description: z.string().min(1),
   occasion: z.string().min(1),
-  customOccasion: z.string().optional(),
   artStyle: z.string().min(1),
-  customStyle: z.string().optional(),
   image: z
     .instanceof(File)
     .refine(
@@ -178,9 +176,7 @@ app.post('/api/admin/cards', async (c) => {
     const result = await createCardUseCase.execute({
       description: parsed.data.description,
       occasion: parsed.data.occasion,
-      customOccasion: parsed.data.customOccasion,
       artStyle: parsed.data.artStyle,
-      customStyle: parsed.data.customStyle,
       image: parsed.data.image,
       prompt: parsed.data.prompt,
     });

@@ -29,6 +29,20 @@
       "when": 1758105064513,
       "tag": "0003_add_prompt_to_cards",
       "breakpoints": true
+    },
+    {
+      "idx": 4,
+      "version": "6",
+      "when": 1761143922495,
+      "tag": "0004_remove_custom_card_fields",
+      "breakpoints": true
+    },
+    {
+      "idx": 5,
+      "version": "6",
+      "when": 1761144955262,
+      "tag": "0005_remove_default_from_cards_prompt",
+      "breakpoints": true
     }
   ]
 }

@@ -49,9 +49,7 @@ type AdminCard = {
   id: string;
   description: string;
   occasion: string;
-  customOccasion: string | null;
   artStyle: string;
-  customStyle: string | null;
   createdAt: number;
   updatedAt: number;
   prompt: string;
@@ -124,14 +122,12 @@ const updatedAtDisplay = computed(() => {
 
 const occasionDisplay = computed(() => {
   if (!currentCard.value) return '';
-  const custom = currentCard.value.customOccasion?.trim();
-  return custom && custom.length > 0 ? custom : currentCard.value.occasion;
+  return currentCard.value.occasion ?? '';
 });
 
 const artStyleDisplay = computed(() => {
   if (!currentCard.value) return '';
-  const custom = currentCard.value.customStyle?.trim();
-  return custom && custom.length > 0 ? custom : currentCard.value.artStyle;
+  return currentCard.value.artStyle;
 });
 
 const orderedStages = computed(() => {
@@ -625,12 +621,6 @@ onMounted(async () => {
                 Occasion
               </p>
               <p class="text-sm text-gray-900">{{ occasionDisplay }}</p>
-              <p
-                v-if="currentCard?.customOccasion"
-                class="text-xs text-gray-500"
-              >
-                Base occasion: {{ currentCard.occasion }}
-              </p>
             </div>
 
             <div>
@@ -640,9 +630,6 @@ onMounted(async () => {
                 Art style
               </p>
               <p class="text-sm text-gray-900">{{ artStyleDisplay }}</p>
-              <p v-if="currentCard?.customStyle" class="text-xs text-gray-500">
-                Base style: {{ currentCard.artStyle }}
-              </p>
             </div>
 
             <div>
