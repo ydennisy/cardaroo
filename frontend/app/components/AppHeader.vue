@@ -13,10 +13,18 @@
             width="32"
             height="32"
           />
-          <span>Cardaroo</span>
+          <span class="logo-text">Cardaroo</span>
         </NuxtLink>
         <UButton variant="outline" size="sm" to="/blog"> Blog </UButton>
       </div>
     </div>
   </header>
 </template>
+
+<style scoped>
+.logo-text {
+  font-family: 'Rampart One', sans-serif;
+  font-weight: 600;
+  font-style: normal;
+}
+</style>
