@@ -15,8 +15,8 @@ importers:
         specifier: 1.19.0
         version: 1.19.0
       '@hono/node-server':
-        specifier: 1.19.3
-        version: 1.19.3(hono@4.9.7)
+        specifier: 1.19.5
+        version: 1.19.5(hono@4.10.2)
       '@libsql/client':
         specifier: 0.15.15
         version: 0.15.15
@@ -24,8 +24,8 @@ importers:
         specifier: 0.44.6
         version: 0.44.6(@libsql/client@0.15.15)
       hono:
-        specifier: 4.9.7
-        version: 4.9.7
+        specifier: 4.10.2
+        version: 4.10.2
       pino:
         specifier: 9.9.5
         version: 9.9.5
@@ -406,8 +406,8 @@ packages:
       '@modelcontextprotocol/sdk':
         optional: true
 
-  '@hono/node-server@1.19.3':
-    resolution: {integrity: sha512-Fjyxfux0rMPXMSob79OmddfpK5ArJa2xLkLCV+zamHkbeXQtSNKOi0keiBKyHZ/hCRKjigjmKGp4AJnDFq8PUw==}
+  '@hono/node-server@1.19.5':
+    resolution: {integrity: sha512-iBuhh+uaaggeAuf+TftcjZyWh2GEgZcVGXkNtskLVoWaXhnJtC5HLHrU8W1KHDoucqO1MswwglmkWLFyiDn4WQ==}
     engines: {node: '>=18.14.1'}
     peerDependencies:
       hono: ^4
@@ -1164,8 +1164,8 @@ packages:
   help-me@5.0.0:
     resolution: {integrity: sha512-7xgomUX6ADmcYzFik0HzAxh/73YlKR9bmFzf51CZwR+b6YtzU2m0u49hQCqV6SvlqIqsaxovfwdvbnsw3b/zpg==}
 
-  hono@4.9.7:
-    resolution: {integrity: sha512-t4Te6ERzIaC48W3x4hJmBwgNlLhmiEdEE5ViYb02ffw4ignHNHa5IBtPjmbKstmtKa8X6C35iWwK4HaqvrzG9w==}
+  hono@4.10.2:
+    resolution: {integrity: sha512-p6fyzl+mQo6uhESLxbF5WlBOAJMDh36PljwlKtP5V1v09NxlqGru3ShK+4wKhSuhuYf8qxMmrivHOa/M7q0sMg==}
     engines: {node: '>=16.9.0'}
 
   html-entities@2.6.0:
@@ -1917,9 +1917,9 @@ snapshots:
       - supports-color
       - utf-8-validate
 
-  '@hono/node-server@1.19.3(hono@4.9.7)':
+  '@hono/node-server@1.19.5(hono@4.10.2)':
     dependencies:
-      hono: 4.9.7
+      hono: 4.10.2
 
   '@img/sharp-darwin-arm64@0.34.3':
     optionalDependencies:
@@ -2575,7 +2575,7 @@ snapshots:
 
   help-me@5.0.0: {}
 
-  hono@4.9.7: {}
+  hono@4.10.2: {}
 
   html-entities@2.6.0: {}
 
