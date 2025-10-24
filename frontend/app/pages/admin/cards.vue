@@ -64,12 +64,14 @@ type Credentials = AdminCredentials;
 
 const totalCards = ref(0);
 const cardCache = ref<Record<number, AdminCard>>({});
-const credentials = ref<Credentials | null>(null);
+const credentials = useState<Credentials | null>(
+  'admin-credentials',
+  () => null
+);
 const currentIndex = ref(0);
 const isLoading = ref(false);
 const authError = ref<string | null>(null);
 const isVerifyingStoredCredentials = ref(true);
-const form = reactive({ username: '', password: '' });
 
 const isAuthenticated = computed(() => credentials.value !== null);
 
@@ -230,7 +232,6 @@ const loadCardWithStoredCredentials = async (
 
   const creds = credentials.value;
   if (!creds) {
-    authError.value = 'Sign in to view admin data.';
     return 'error';
   }
 
@@ -277,30 +278,47 @@ const ensureCurrentIndexWithinBounds = async () => {
   }
 };
 
-const login = async () => {
+const redirectToAdminDashboard = async () => {
+  await navigateTo('/admin');
+};
+
+const initializeAdminCards = async () => {
+  isVerifyingStoredCredentials.value = true;
   authError.value = null;
-  const username = form.username.trim();
-  const password = form.password;
-  if (!username || !password) {
-    authError.value = 'Enter your admin username and password to continue.';
+
+  const stored = credentials.value ?? readStoredAdminCredentials();
+  if (!stored) {
+    isVerifyingStoredCredentials.value = false;
+    await redirectToAdminDashboard();
     return;
   }
 
-  const creds = { username, password } satisfies Credentials;
+  credentials.value = stored;
   resetAdminState();
-  const result = await fetchAdminCard(0, creds);
-  if (result.ok) {
-    await ensureCurrentIndexWithinBounds();
-    form.password = '';
+  const result = await fetchAdminCard(0, stored);
+
+  if (!result.ok) {
+    isVerifyingStoredCredentials.value = false;
+    await redirectToAdminDashboard();
+    return;
   }
+
+  await ensureCurrentIndexWithinBounds();
+  isVerifyingStoredCredentials.value = false;
 };
 
-const logout = () => {
+const logout = async () => {
   credentials.value = null;
   resetAdminState();
-  form.password = '';
   clearStoredAdminCredentials();
+  await redirectToAdminDashboard();
 };
+
+watch(credentials, async (value, oldValue) => {
+  if (oldValue && !value && !isVerifyingStoredCredentials.value) {
+    await redirectToAdminDashboard();
+  }
+});
 
 const refresh = async () => {
   if (!credentials.value) {
@@ -311,6 +329,7 @@ const refresh = async () => {
   const index = currentIndex.value;
   const result = await fetchAdminCard(index, credentials.value);
   if (!result.ok) {
+    await redirectToAdminDashboard();
     return;
   }
 
@@ -416,73 +435,32 @@ const formatFileSize = (meta: AdminCardImageMeta) => {
 };
 
 onMounted(async () => {
-  const stored = readStoredAdminCredentials();
-  if (stored) {
-    resetAdminState();
-    const result = await fetchAdminCard(0, stored);
-    if (result.ok) {
-      await ensureCurrentIndexWithinBounds();
-    }
-  }
-  isVerifyingStoredCredentials.value = false;
+  await initializeAdminCards();
 });
 </script>
 
 <template>
   <div class="space-y-6">
-    <UCard v-if="!isAuthenticated">
-      <template #header>
-        <div class="space-y-1">
-          <h1 class="text-xl font-semibold text-gray-900">Admin access</h1>
-          <p class="text-sm text-gray-500">
-            Enter your basic auth credentials to view generated cards.
-          </p>
-        </div>
-      </template>
+    <div
+      v-if="isVerifyingStoredCredentials"
+      class="flex items-center gap-3 rounded-lg border border-gray-200 bg-white p-4 text-gray-600"
+    >
+      <Icon name="i-heroicons-arrow-path" class="h-5 w-5 animate-spin" />
+      <span>Loading admin data…</span>
+    </div>
 
-      <div
-        v-if="isVerifyingStoredCredentials || isLoading"
-        class="flex items-center gap-3 text-gray-600"
-      >
-        <Icon name="i-heroicons-arrow-path" class="h-5 w-5 animate-spin" />
-        <span>Checking credentials…</span>
+    <div
+      v-else-if="!isAuthenticated"
+      class="space-y-4 rounded-lg border border-dashed border-gray-300 bg-white p-8 text-center text-gray-600"
+    >
+      <p>Sign in from the admin dashboard to view generated cards.</p>
+      <div class="flex justify-center">
+        <UButton to="/admin" variant="outline">
+          <Icon name="i-heroicons-arrow-right-circle" class="mr-2" />
+          Go to admin dashboard
+        </UButton>
       </div>
-
-      <form v-else @submit.prevent="login" class="space-y-6">
-        <UAlert
-          v-if="authError"
-          color="error"
-          variant="soft"
-          :description="authError"
-        />
-
-        <div class="grid gap-4">
-          <UFormField label="Username">
-            <UInput
-              v-model="form.username"
-              placeholder="Enter admin username"
-              autocomplete="username"
-            />
-          </UFormField>
-
-          <UFormField label="Password">
-            <UInput
-              v-model="form.password"
-              type="password"
-              placeholder="Enter admin password"
-              autocomplete="current-password"
-            />
-          </UFormField>
-        </div>
-
-        <div class="flex justify-end gap-3">
-          <UButton type="submit">
-            <Icon name="i-heroicons-lock-closed" class="mr-2" />
-            Sign in
-          </UButton>
-        </div>
-      </form>
-    </UCard>
+    </div>
 
     <template v-else>
       <UCard>
