@@ -5,6 +5,7 @@ import type {
   GenerateImageInput,
   GenerateImageOutput,
   UpscaleImageOutput,
+  CopyForImageOutput,
 } from './ai-client.js';
 
 const log = getLogger('mock-ai-client');
@@ -42,6 +43,16 @@ class MockAIClient implements AIClient {
     await new Promise((resolve) => setTimeout(resolve, 50));
     const imageWithText = await addTextOverlay(image, 'upscaled', 'bottom');
     return { image: imageWithText };
+  }
+
+  async generateCopyForImage(
+    _image: string,
+    mimeType: string
+  ): Promise<CopyForImageOutput> {
+    log.info({ mimeType }, 'mock ai client returning copy for image');
+    return {
+      copy: 'Celebrate every moment with Cardaroo! 🎉',
+    };
   }
 }
 

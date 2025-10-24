@@ -1,32 +1,29 @@
 import { getImageMimeType } from '../../utils.js';
 import type { Storage } from '../../use-cases/ports/storage.js';
-import type { AIClient } from '../../clients/ai-client.js';
 import type { Facebook } from '../../external/facebook/index.js';
 
 type Deps = {
-  aiClient: AIClient;
   storage: Storage;
   facebook: Facebook;
 };
 
-const makeCreateFacebookPost = (deps: Deps) => async (id: string) => {
-  const image = await deps.storage.loadGeneratedImage(id);
-  const imageMimeType = await getImageMimeType(image.image);
-  const copy = await deps.aiClient.generateCopyForImage(
-    image.image,
-    imageMimeType
-  );
-  // const post = await deps.facebook.createPost({
-  //   message: copy.copy,
-  //   link: 'https://cardaroo.shop',
-  //   image: image.image,
-  // });
-
-  const post = await deps.facebook.createPhotoPost({
-    message: copy.copy,
-    image: image.image,
-  });
-  return { copy };
+type CreateFacebookPostInput = {
+  id: string;
+  message: string;
+  publishAt: Date | null;
 };
+
+const makeCreateFacebookPost =
+  (deps: Deps) => async (input: CreateFacebookPostInput) => {
+    const image = await deps.storage.loadGeneratedImage(input.id);
+    const imageMimeType = await getImageMimeType(image.image);
+
+    return deps.facebook.createPhotoPost({
+      message: input.message,
+      image: image.image,
+      mimeType: imageMimeType,
+      publishAt: input.publishAt,
+    });
+  };
 
 export { makeCreateFacebookPost };

@@ -10,6 +10,7 @@ type CreatePhotoPostInput = {
   message: string;
   image: string; // b64 string
   mimeType?: string; // default 'image/png'
+  publishAt?: Date | null;
 };
 
 class Facebook {
@@ -58,13 +59,17 @@ class Facebook {
       input.mimeType ?? 'image/png'
     );
 
-    const nowSecs = Math.floor(Date.now() / 1000);
-
     const form = new FormData();
     form.set('message', input.message);
     form.set('attached_media[0]', JSON.stringify({ media_fbid: photoId }));
-    form.set('published', 'false');
-    form.set('scheduled_publish_time', String(nowSecs + 60 * 10));
+
+    if (input.publishAt) {
+      const timestampSecs = Math.floor(input.publishAt.getTime() / 1000);
+      form.set('published', 'false');
+      form.set('scheduled_publish_time', String(timestampSecs));
+    } else {
+      form.set('published', 'true');
+    }
 
     const res = await fetch(
       `https://graph.facebook.com/v24.0/${config.FACEBOOK_PAGE_ID}/feed?access_token=${this.token}`,
