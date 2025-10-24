@@ -5,6 +5,7 @@ const links = [
   { label: 'Cards', to: '/admin' },
   { label: 'Prompt lab', to: '/admin/prompts' },
   { label: 'Test tools', to: '/admin/test' },
+  { label: 'Design system', to: '/admin/design-system' },
 ] as const;
 
 const isActive = (to: string) => {
