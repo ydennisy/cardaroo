@@ -151,10 +151,21 @@ const describeImage = async (b64: string) => {
   };
 };
 
+const getImageMimeType = async (b64: string) => {
+  const { format } = await describeImage(b64);
+  switch (format) {
+    case 'png':
+      return 'image/png';
+    default:
+      throw new Error(`unknown image format: ${format}`);
+  }
+};
+
 export {
   createSceneryImage,
   extractImageMeta,
   addTextOverlay,
   describeImage,
   __setCreateSceneryImageFactory,
+  getImageMimeType,
 };

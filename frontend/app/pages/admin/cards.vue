@@ -8,7 +8,6 @@ useHead({
   title: 'Admin · Cards overview',
 });
 
-import { apiUrl } from '~/composables/use-api';
 import {
   toBasicAuthHeader,
   persistAdminCredentials,

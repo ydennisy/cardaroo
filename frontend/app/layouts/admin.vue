@@ -2,10 +2,11 @@
 const route = useRoute();
 
 const links = [
-  { label: 'Cards', to: '/admin' },
+  { label: 'Cards', to: '/admin/cards' },
   { label: 'Prompt lab', to: '/admin/prompts' },
   { label: 'Test tools', to: '/admin/test' },
   { label: 'Design system', to: '/admin/design-system' },
+  { label: 'Facebook', to: '/admin/facebook' },
 ] as const;
 
 const isActive = (to: string) => {

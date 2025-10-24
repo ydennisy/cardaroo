@@ -21,6 +21,7 @@ import {
 } from './use-cases/index.js';
 import { currencyCodes, shippingMethods } from './domain/commerce.js';
 import { DomainError, isDomainError, toErrorResponse } from './errors.js';
+import { adminRoutes } from './modules/admin/router.js';
 import type { ClientErrorStatusCode } from 'hono/utils/http-status';
 import type { MiddlewareHandler } from 'hono';
 
@@ -191,6 +192,8 @@ app.post('/api/admin/cards', async (c) => {
     return c.json({ error: { message: 'failed to generate card' } }, 500);
   }
 });
+
+app.route('/api/admin', adminRoutes());
 
 app.get('/api/health', (c) => {
   return c.json({ status: 'ok', timestamp: new Date().toISOString() });

@@ -40,6 +40,8 @@ const ConfigSchema = z
     CARDEROO_LOGO_URL: optionalStringSchema,
     ADMIN_USERNAME: adminCredentialSchema,
     ADMIN_PASSWORD: adminCredentialSchema,
+    FACEBOOK_PAGE_ID: z.coerce.number().int(),
+    FACEBOOK_BUSINESS_USER_TOKEN: z.string(),
   })
   .superRefine((parsedConfig, ctx) => {
     const requiresDatabaseToken =
