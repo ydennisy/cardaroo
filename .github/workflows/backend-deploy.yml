@@ -47,3 +47,5 @@ jobs:
           CARDEROO_LOGO_URL: https://storage.googleapis.com/gcards-images/cardaroo.png
           ADMIN_USERNAME: dendog
           ADMIN_PASSWORD: ${{ secrets.ADMIN_PASSWORD }}
+          FACEBOOK_PAGE_ID: 883507554835960
+          FACEBOOK_BUSINESS_USER_TOKEN: ${{ secrets.FACEBOOK_BUSINESS_USER_TOKEN }}
