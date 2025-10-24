@@ -7,3 +7,4 @@ repomix-output.xml
 *.db
 .firebase
 assets/
+dist
