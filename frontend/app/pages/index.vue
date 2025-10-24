@@ -1,4 +1,11 @@
 <script setup>
+useHead({
+  meta: {
+    name: 'facebook-domain-verification',
+    content: 'qb9o3aez9q82u843vgfc8fp074tccf',
+  },
+});
+
 const carouselItemClass = 'basis-full sm:basis-1/2 lg:basis-1/3 px-1 sm:px-2';
 
 const sampleCardImages = [
