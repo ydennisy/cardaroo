@@ -17,6 +17,15 @@ type CopyForImageOutput = {
   copy: string;
 };
 
+interface GeneratePromptVariationsInput {
+  systemPrompt: string;
+  userPrompt: string;
+}
+
+interface GeneratePromptVariationsOutput {
+  variations: string[];
+}
+
 interface AIClient {
   generateContent(input: GenerateImageInput): Promise<GenerateImageOutput>;
   upscaleImage(image: string): Promise<UpscaleImageOutput>;
@@ -24,6 +33,9 @@ interface AIClient {
     image: string,
     mimeType: string
   ): Promise<CopyForImageOutput>;
+  generatePromptVariations(
+    input: GeneratePromptVariationsInput
+  ): Promise<GeneratePromptVariationsOutput>;
 }
 
 export type {
@@ -32,4 +44,6 @@ export type {
   GenerateImageOutput,
   UpscaleImageOutput,
   CopyForImageOutput,
+  GeneratePromptVariationsInput,
+  GeneratePromptVariationsOutput,
 };

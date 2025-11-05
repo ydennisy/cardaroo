@@ -6,6 +6,8 @@ import type {
   GenerateImageOutput,
   UpscaleImageOutput,
   CopyForImageOutput,
+  GeneratePromptVariationsInput,
+  GeneratePromptVariationsOutput,
 } from './ai-client.js';
 
 const log = getLogger('mock-ai-client');
@@ -52,6 +54,22 @@ class MockAIClient implements AIClient {
     log.info({ mimeType }, 'mock ai client returning copy for image');
     return {
       copy: 'Celebrate every moment with Cardaroo! 🎉',
+    };
+  }
+
+  async generatePromptVariations(
+    input: GeneratePromptVariationsInput
+  ): Promise<GeneratePromptVariationsOutput> {
+    log.info('mock ai client returning prompt variations');
+    await new Promise((resolve) => setTimeout(resolve, 50));
+
+    return {
+      variations: [
+        `${input.userPrompt} - Variation 1: With dramatic lighting and bold colors`,
+        `${input.userPrompt} - Variation 2: With soft pastels and whimsical details`,
+        `${input.userPrompt} - Variation 3: With close-up focus and elegant composition`,
+        `${input.userPrompt} - Variation 4: With playful elements and modern style`,
+      ],
     };
   }
 }

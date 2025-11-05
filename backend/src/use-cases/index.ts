@@ -20,6 +20,8 @@ import { SendEcardUseCase } from './send-ecard.js';
 import { GetEcardUseCase } from './get-ecard.js';
 import { ResendMailer } from '../external/email/resend-mailer.js';
 import { ListCardsUseCase } from './list-cards.js';
+import { GenerateCardVariationsUseCase } from './generate-card-variations.js';
+import { FinalizeCardVariationUseCase } from './finalize-card-variation.js';
 
 const aiClient = createAIClient();
 const storage = createStorage();
@@ -57,6 +59,15 @@ const createOrderDraftUseCase = new CreateOrderDraftUseCase(ordersRepository);
 const sendEcardUseCase = new SendEcardUseCase(mailer, ecardsRepository);
 const getEcardUseCase = new GetEcardUseCase(ecardsRepository, storage);
 const listCardsUseCase = new ListCardsUseCase(cardsRepository, storage);
+const generateCardVariationsUseCase = new GenerateCardVariationsUseCase(
+  aiClient,
+  storage,
+  cardsRepository
+);
+const finalizeCardVariationUseCase = new FinalizeCardVariationUseCase(
+  aiClient,
+  storage
+);
 
 export {
   createCardUseCase,
@@ -72,4 +83,6 @@ export {
   sendEcardUseCase,
   getEcardUseCase,
   listCardsUseCase,
+  generateCardVariationsUseCase,
+  finalizeCardVariationUseCase,
 };

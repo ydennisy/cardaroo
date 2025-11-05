@@ -7,6 +7,8 @@ import type {
   GenerateImageOutput,
   UpscaleImageOutput,
   CopyForImageOutput,
+  GeneratePromptVariationsInput,
+  GeneratePromptVariationsOutput,
 } from './ai-client.js';
 import { createSceneryImage } from '../utils.js';
 import { ProhibitedContentError } from '../errors.js';
@@ -149,6 +151,64 @@ class GoogleAIClient implements AIClient {
     log.info('successfully generated copy for image');
     const copy = JSON.parse(result.text).copy;
     return { copy };
+  }
+
+  async generatePromptVariations(
+    input: GeneratePromptVariationsInput
+  ): Promise<GeneratePromptVariationsOutput> {
+    const result = await this.llm.models.generateContent({
+      model: 'gemini-2.5-flash-lite',
+      config: {
+        systemInstruction: input.systemPrompt,
+        responseMimeType: 'application/json',
+        responseSchema: {
+          type: Type.OBJECT,
+          properties: {
+            variations: {
+              type: Type.ARRAY,
+              items: {
+                type: Type.STRING,
+              },
+              description:
+                'Array of exactly 4 prompt variations, each a complete greeting card prompt.',
+            },
+          },
+        },
+      },
+      contents: [
+        {
+          role: 'user',
+          parts: [{ text: input.userPrompt }],
+        },
+      ],
+    });
+
+    if (
+      result.candidates?.some((c) => c.finishReason === 'PROHIBITED_CONTENT')
+    ) {
+      log.error('generation blocked due to prohibited content');
+      throw new ProhibitedContentError();
+    }
+
+    const text = result.text;
+    if (!text) {
+      log.error({ text }, 'no text was produced from the api');
+      throw new Error('no text was produced from the api');
+    }
+
+    log.info('successfully generated prompt variations');
+    const parsed = JSON.parse(text);
+    const variations = parsed.variations as string[];
+
+    if (!Array.isArray(variations) || variations.length !== 4) {
+      log.error(
+        { variations },
+        'expected 4 variations but got different count'
+      );
+      throw new Error('expected 4 variations from api');
+    }
+
+    return { variations };
   }
 }
 

@@ -18,6 +18,8 @@ import {
   sendEcardUseCase,
   getEcardUseCase,
   listCardsUseCase,
+  generateCardVariationsUseCase,
+  finalizeCardVariationUseCase,
 } from './use-cases/index.js';
 import { currencyCodes, shippingMethods } from './domain/commerce.js';
 import { DomainError, isDomainError, toErrorResponse } from './errors.js';
@@ -218,6 +220,51 @@ app.post('/api/cards', async (c) => {
       });
     }
     return c.json({ error: { message: 'failed to generate card' } }, 500);
+  }
+});
+
+app.post('/api/cards/variations', async (c) => {
+  const body = await c.req.parseBody();
+  const parsed = generateCardSchema.safeParse(body);
+  if (!parsed.success) {
+    log.error(parsed.error);
+    return c.json('invalid payload', 400);
+  }
+
+  try {
+    const result = await generateCardVariationsUseCase.execute(parsed.data);
+    return c.json({ result });
+  } catch (err) {
+    log.error(err);
+    if (isDomainError(err)) {
+      return c.json(toErrorResponse(err), {
+        status: getDomainErrorStatus(err),
+      });
+    }
+    return c.json(
+      { error: { message: 'failed to generate card variations' } },
+      500
+    );
+  }
+});
+
+app.post('/api/cards/:id/finalize', async (c) => {
+  const id = c.req.param('id');
+  if (!id) {
+    return c.json('invalid card id', 400);
+  }
+
+  try {
+    const result = await finalizeCardVariationUseCase.execute({ id });
+    return c.json({ result });
+  } catch (err) {
+    log.error(err);
+    if (isDomainError(err)) {
+      return c.json(toErrorResponse(err), {
+        status: getDomainErrorStatus(err),
+      });
+    }
+    return c.json({ error: { message: 'failed to finalize card' } }, 500);
   }
 });
 
