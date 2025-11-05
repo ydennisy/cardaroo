@@ -6,6 +6,30 @@ useHead({
   },
 });
 
+useSchemaOrg([
+  defineService({
+    name: 'Personalized Greeting Card Creation',
+    description:
+      'Create custom greeting cards with AI-powered design. Upload a photo, describe your vision, and send beautiful e-cards or order premium printed cards delivered worldwide.',
+    provider: {
+      '@type': 'Organization',
+      name: 'Cardaroo',
+      url: 'https://cardaroo.shop',
+    },
+    serviceType: 'Greeting Card Design Service',
+    areaServed: {
+      '@type': 'Place',
+      name: 'Worldwide',
+    },
+    offers: {
+      '@type': 'Offer',
+      name: 'Custom Greeting Cards',
+      description:
+        'Digital e-cards and premium printed greeting cards with custom designs',
+    },
+  }),
+]);
+
 const carouselItemClass = 'basis-full sm:basis-1/2 lg:basis-1/3 px-1 sm:px-2';
 
 const sampleCardImages = [

@@ -43,6 +43,31 @@ useSeoMeta({
   twitterImage: heroImage,
 });
 
+useSchemaOrg([
+  defineArticle({
+    '@type': 'BlogPosting',
+    headline: computed(() => post.value?.title ?? 'Cardaroo Blog'),
+    description: safeDescription,
+    image: heroImage,
+    datePublished: computed(() => post.value?.date ?? new Date().toISOString()),
+    dateModified: computed(() => post.value?.date ?? new Date().toISOString()),
+    author: {
+      '@type': 'Organization',
+      name: 'Cardaroo',
+      url: 'https://cardaroo.shop',
+    },
+    publisher: {
+      '@type': 'Organization',
+      name: 'Cardaroo',
+      url: 'https://cardaroo.shop',
+      logo: {
+        '@type': 'ImageObject',
+        url: 'https://cardaroo.shop/cardaroo.webp',
+      },
+    },
+  }),
+]);
+
 // definePageMeta({
 //   title: post.value?.title,
 // });
