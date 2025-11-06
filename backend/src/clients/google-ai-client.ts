@@ -76,7 +76,7 @@ class GoogleAIClient implements AIClient {
   async upscaleImage(image: string): Promise<UpscaleImageOutput> {
     try {
       const result = await this.llm.models.upscaleImage({
-        model: 'imagen-3.0-generate-002',
+        model: 'imagen-4.0-upscale-preview',
         image: { imageBytes: image },
         upscaleFactor: 'x2',
         config: {
