@@ -31,12 +31,14 @@ and must be adhered to at all times.
 - do not add comments for obvious things, use comments to explain complex logic,
   architecture choices, business logic
 
-### Commits
+### Commits & branches
 
 - commit using the format: `feat(mcp): adds new endpoint to list bidders`
-- possible options: **chore**, feat, docs, refactor, fix
+- possible options: **chore**, **feat**, **docs**, **refactor**, **fix**
 - always add the project/package inside of parentheses, eg: `feat(mcp): ...`
 - always run `pnpm format` before finishing your work
+- name branches `feat/<ticket-or-topic>` (not `claude/...`), possible options:
+  **chore/**, **feat/**, **docs/**, **refactor/**, **fix/**
 
 ### Frontend (/frontend)
 
