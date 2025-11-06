@@ -37,6 +37,7 @@ export default defineNuxtConfig({
     '@nuxt/content',
     'nuxt-gtag',
     '@sentry/nuxt/module',
+    'nuxt-schema-org',
   ],
 
   content: { experimental: { nativeSqlite: true } },

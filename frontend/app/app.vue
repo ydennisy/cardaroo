@@ -39,6 +39,23 @@ useSeoMeta({
   twitterImage: '/cardaroo.webp',
   robots: 'index, follow',
 });
+
+useSchemaOrg([
+  defineOrganization({
+    name: 'Cardaroo',
+    url: 'https://cardaroo.shop',
+    logo: 'https://cardaroo.shop/cardaroo.webp',
+    description:
+      'Create personalized greeting cards instantly with AI-powered design',
+    sameAs: [],
+  }),
+  defineWebSite({
+    name: 'Cardaroo',
+    url: 'https://cardaroo.shop',
+    description:
+      'Design unique greeting cards instantly with Cardaroo. Upload a photo, describe your vision, and send a beautiful e-card or premium printed card.',
+  }),
+]);
 </script>
 
 <template>
