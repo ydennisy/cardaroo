@@ -156,7 +156,9 @@ function useCreateFlow() {
     generatedCardId.value = payload.id;
     ecardStatus.value = 'idle';
     ecardError.value = null;
-    gtag('event', 'card_generated', { card_id: generatedCardId.value });
+    if (payload.image && payload.id) {
+      gtag('event', 'card_generated', { card_id: payload.id });
+    }
   }
 
   function handleCardDataUpdate(payload: CardData) {
