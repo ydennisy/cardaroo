@@ -14,18 +14,39 @@ interface Emits {
   (e: 'customize'): void;
 }
 
+type CardVariation = {
+  id: string | null;
+  image: string | null;
+  status: 'loading' | 'success' | 'error';
+  error: string | null;
+  errorCode: string | null;
+};
+
 const props = defineProps<Props>();
 const emit = defineEmits<Emits>();
 
 const isGenerating = ref(false);
 const generationProgress = ref(0);
-const generatedCard = ref<string | null>(null);
-const generatedCardId = ref<string | null>(null);
-const errorMessage = ref<string | null>(null);
-const errorCode = ref<string | null>(null);
+const cardVariations = ref<CardVariation[]>([]);
+const selectedCardIndex = ref<number | null>(null);
+const globalError = ref<string | null>(null);
+const globalErrorCode = ref<string | null>(null);
 
 const isProhibitedContent = computed(
-  () => errorCode.value === 'PROHIBITED_CONTENT'
+  () => globalErrorCode.value === 'PROHIBITED_CONTENT'
+);
+
+const selectedCard = computed(() => {
+  if (selectedCardIndex.value === null) return null;
+  return cardVariations.value[selectedCardIndex.value] || null;
+});
+
+const hasSuccessfulCards = computed(() =>
+  cardVariations.value.some((card) => card.status === 'success')
+);
+
+const allCardsCompleted = computed(() =>
+  cardVariations.value.every((card) => card.status !== 'loading')
 );
 
 const defaultGenerationErrorMessage =
@@ -34,19 +55,8 @@ const prohibitedContentMessage =
   "We couldn't use that photo because it looks like it features a famous person. " +
   'Please upload a different image that you have permission to use.';
 
-const generateCard = async () => {
+const generateSingleCard = async (index: number): Promise<void> => {
   if (!props.file) return;
-  isGenerating.value = true;
-  generationProgress.value = 0;
-  generatedCard.value = null;
-  generatedCardId.value = null;
-  errorMessage.value = null;
-  errorCode.value = null;
-  emit('generated', { image: null, id: null });
-
-  const progressInterval = setInterval(() => {
-    generationProgress.value = Math.min(generationProgress.value + 5, 90);
-  }, 750);
 
   try {
     const formData = new FormData();
@@ -107,36 +117,79 @@ const generateCard = async () => {
       throw new Error(defaultGenerationErrorMessage);
     }
 
-    generatedCard.value = result.image || null;
-    generatedCardId.value = result.id || null;
-    emit('generated', {
-      image: generatedCard.value,
-      id: generatedCardId.value,
-    });
+    cardVariations.value[index] = {
+      id: result.id || null,
+      image: result.image || null,
+      status: 'success',
+      error: null,
+      errorCode: null,
+    };
   } catch (e) {
-    console.error('generation failed', e);
-    generatedCard.value = null;
-    generatedCardId.value = null;
+    console.error(`generation failed for card ${index}`, e);
     const fallbackMessage = defaultGenerationErrorMessage;
+    let errorCode: string | null = null;
+    let errorMessage = fallbackMessage;
+
     if (e && typeof e === 'object' && 'code' in e) {
       const errWithCode = e as { code?: string | null };
-      errorCode.value =
+      errorCode =
         typeof errWithCode.code === 'string' ? errWithCode.code : null;
-    } else {
-      errorCode.value = null;
     }
+
     if (e instanceof Error && e.message) {
-      errorMessage.value = e.message;
+      errorMessage = e.message;
     } else if (
       e &&
       typeof e === 'object' &&
       'message' in e &&
       typeof (e as { message?: unknown }).message === 'string'
     ) {
-      errorMessage.value =
+      errorMessage =
         ((e as { message?: string }).message as string) || fallbackMessage;
-    } else {
-      errorMessage.value = fallbackMessage;
+    }
+
+    cardVariations.value[index] = {
+      id: null,
+      image: null,
+      status: 'error',
+      error: errorMessage,
+      errorCode,
+    };
+  }
+};
+
+const generateCards = async () => {
+  if (!props.file) return;
+  isGenerating.value = true;
+  generationProgress.value = 0;
+  cardVariations.value = Array.from({ length: 4 }, () => ({
+    id: null,
+    image: null,
+    status: 'loading' as const,
+    error: null,
+    errorCode: null,
+  }));
+  selectedCardIndex.value = null;
+  globalError.value = null;
+  globalErrorCode.value = null;
+  emit('generated', { image: null, id: null });
+
+  const progressInterval = setInterval(() => {
+    generationProgress.value = Math.min(generationProgress.value + 5, 90);
+  }, 750);
+
+  try {
+    await Promise.all(
+      cardVariations.value.map((_, index) => generateSingleCard(index))
+    );
+
+    const allFailed = cardVariations.value.every(
+      (card) => card.status === 'error'
+    );
+    if (allFailed) {
+      const firstError = cardVariations.value[0];
+      globalError.value = firstError?.error || defaultGenerationErrorMessage;
+      globalErrorCode.value = firstError?.errorCode || null;
     }
   } finally {
     clearInterval(progressInterval);
@@ -145,8 +198,19 @@ const generateCard = async () => {
   }
 };
 
-const regenerateCard = () => {
-  generateCard();
+const selectCard = (index: number) => {
+  const card = cardVariations.value[index];
+  if (card && card.status === 'success') {
+    selectedCardIndex.value = index;
+    emit('generated', {
+      image: card.image,
+      id: card.id,
+    });
+  }
+};
+
+const regenerateCards = () => {
+  generateCards();
 };
 
 const handleCustomize = () => {
@@ -154,7 +218,7 @@ const handleCustomize = () => {
 };
 
 onMounted(() => {
-  generateCard();
+  generateCards();
 });
 
 const handleNext = () => {
@@ -168,15 +232,18 @@ const handleChangeImage = () => {
 
 <template>
   <div class="text-center">
-    <div v-if="isGenerating">
+    <!-- Initial Loading State -->
+    <div v-if="isGenerating && !allCardsCompleted">
       <Icon
         name="i-heroicons-sparkles"
         class="mx-auto h-16 w-16 text-blue-600 mb-4 animate-spin"
       />
       <h3 class="text-2xl font-bold text-gray-900 mb-2">
-        Creating Your Greetings Card...
+        Creating Card Variations...
       </h3>
-      <p class="text-gray-600 mb-4">This may take up to 30 seconds</p>
+      <p class="text-gray-600 mb-4">
+        Generating 4 unique cards - this may take up to 30 seconds
+      </p>
       <div class="max-w-md mx-auto bg-gray-200 rounded-full h-2">
         <div
           class="bg-blue-600 h-2 rounded-full transition-all duration-300"
@@ -185,7 +252,11 @@ const handleChangeImage = () => {
       </div>
     </div>
 
-    <div v-else-if="errorMessage" class="max-w-xl mx-auto">
+    <!-- Global Error State (All Cards Failed) -->
+    <div
+      v-else-if="globalError && !hasSuccessfulCards"
+      class="max-w-xl mx-auto"
+    >
       <Icon
         name="i-heroicons-information-circle"
         class="mx-auto h-16 w-16 text-amber-500 mb-4"
@@ -194,17 +265,17 @@ const handleChangeImage = () => {
         {{
           isProhibitedContent
             ? "We couldn't use that photo"
-            : "We couldn't generate your card"
+            : "We couldn't generate your cards"
         }}
       </h3>
       <p class="text-gray-600 mb-6">
-        {{ errorMessage }}
+        {{ globalError }}
       </p>
       <div class="flex flex-col sm:flex-row justify-center gap-4">
         <UButton
           v-if="!isProhibitedContent"
           variant="outline"
-          @click="regenerateCard"
+          @click="regenerateCards"
         >
           <Icon name="i-heroicons-arrow-path" class="mr-2" />
           Try again
@@ -216,19 +287,61 @@ const handleChangeImage = () => {
       </div>
     </div>
 
-    <div v-else-if="generatedCard">
-      <h3 class="text-2xl font-bold text-gray-900 mb-6">Your Card is Ready!</h3>
-      <!-- Generated Card Preview -->
-      <div class="max-w-md mx-auto mb-6">
-        <div class="relative">
-          <!-- Card -->
+    <!-- Card Variations Grid -->
+    <div v-else-if="allCardsCompleted && hasSuccessfulCards">
+      <h3 class="text-2xl font-bold text-gray-900 mb-2">
+        Choose Your Favorite Card
+      </h3>
+      <p class="text-gray-600 mb-6">
+        Select the design you like best to continue
+      </p>
+
+      <!-- Card Grid -->
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-6 max-w-4xl mx-auto mb-8">
+        <div
+          v-for="(card, index) in cardVariations"
+          :key="index"
+          class="relative cursor-pointer transition-all duration-200"
+          :class="{
+            'opacity-50': card.status === 'error',
+            'ring-4 ring-blue-600 ring-offset-2': selectedCardIndex === index,
+            'hover:ring-2 hover:ring-blue-400 hover:ring-offset-2':
+              card.status === 'success' && selectedCardIndex !== index,
+          }"
+          @click="selectCard(index)"
+        >
+          <!-- Loading State -->
           <div
+            v-if="card.status === 'loading'"
+            class="aspect-[4/5] rounded-lg bg-gray-100 flex items-center justify-center"
+          >
+            <Icon
+              name="i-heroicons-sparkles"
+              class="h-12 w-12 text-blue-600 animate-spin"
+            />
+          </div>
+
+          <!-- Error State -->
+          <div
+            v-else-if="card.status === 'error'"
+            class="aspect-[4/5] rounded-lg bg-gray-100 flex flex-col items-center justify-center p-4"
+          >
+            <Icon
+              name="i-heroicons-exclamation-circle"
+              class="h-12 w-12 text-amber-500 mb-2"
+            />
+            <p class="text-sm text-gray-600 text-center">Failed to generate</p>
+          </div>
+
+          <!-- Success State -->
+          <div
+            v-else-if="card.status === 'success' && card.image"
             class="relative aspect-[4/5] rounded-lg overflow-hidden shadow-xl bg-white"
           >
             <!-- Card Background with Image -->
             <div
               class="absolute inset-0 bg-cover bg-center"
-              :style="`background-image: url(data:image/png;base64,${generatedCard})`"
+              :style="`background-image: url(data:image/png;base64,${card.image})`"
             >
               <!-- Overlay for text readability -->
               <div
@@ -240,24 +353,46 @@ const handleChangeImage = () => {
             <div
               class="absolute inset-0 border border-gray-200 rounded-lg pointer-events-none"
             ></div>
+
+            <!-- Selection Indicator -->
+            <div
+              v-if="selectedCardIndex === index"
+              class="absolute top-2 right-2 bg-blue-600 text-white rounded-full p-2"
+            >
+              <Icon name="i-heroicons-check" class="h-5 w-5" />
+            </div>
           </div>
 
-          <!-- Card shadow -->
-          <div
-            class="absolute inset-0 bg-gray-300 rounded-lg transform translate-x-1 translate-y-1 -z-10"
-          ></div>
+          <!-- Card Number -->
+          <div class="text-center mt-2 text-sm text-gray-600">
+            Variation {{ index + 1 }}
+          </div>
         </div>
       </div>
-      <div class="flex justify-center space-x-4">
+
+      <!-- Action Buttons -->
+      <div class="flex flex-col sm:flex-row justify-center gap-4">
         <UButton variant="outline" @click="handleCustomize">
           <Icon name="i-heroicons-pencil-square" class="mr-2" />
           Customise
         </UButton>
-        <UButton @click="handleNext" size="lg">
+        <UButton variant="outline" @click="regenerateCards">
+          <Icon name="i-heroicons-arrow-path" class="mr-2" />
+          Generate New Variations
+        </UButton>
+        <UButton
+          @click="handleNext"
+          size="lg"
+          :disabled="selectedCardIndex === null"
+        >
           Choose Delivery
           <Icon name="i-heroicons-arrow-right" class="ml-2" />
         </UButton>
       </div>
+
+      <p v-if="selectedCardIndex === null" class="text-sm text-gray-500 mt-4">
+        Please select a card to continue
+      </p>
     </div>
   </div>
 </template>
