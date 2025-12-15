@@ -3,19 +3,9 @@ import { apiUrl } from '~/composables/use-api';
 
 const stepDefinitions = [
   {
-    id: 'upload',
-    label: 'Upload',
-    description: 'upload an image or inspiration to start your card',
-  },
-  {
-    id: 'customize',
-    label: 'Customize',
-    description: 'fine-tune the prompts and card messaging',
-  },
-  {
-    id: 'generate',
-    label: 'Generate',
-    description: 'generate AI artwork and review the results',
+    id: 'build',
+    label: 'Create',
+    description: 'upload inspiration, set prompts, and review designs',
   },
   {
     id: 'fulfill',

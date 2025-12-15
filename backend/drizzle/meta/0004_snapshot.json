@@ -113,9 +113,7 @@
       "indexes": {
         "idx_ecards_card_id": {
           "name": "idx_ecards_card_id",
-          "columns": [
-            "card_id"
-          ],
+          "columns": ["card_id"],
           "isUnique": false
         }
       },
@@ -124,12 +122,8 @@
           "name": "ecards_card_id_cards_id_fk",
           "tableFrom": "ecards",
           "tableTo": "cards",
-          "columnsFrom": [
-            "card_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["card_id"],
+          "columnsTo": ["id"],
           "onDelete": "no action",
           "onUpdate": "no action"
         }
@@ -320,23 +314,17 @@
       "indexes": {
         "orders_stripe_session_id_unique": {
           "name": "orders_stripe_session_id_unique",
-          "columns": [
-            "stripe_session_id"
-          ],
+          "columns": ["stripe_session_id"],
           "isUnique": true
         },
         "idx_orders_stripe_session": {
           "name": "idx_orders_stripe_session",
-          "columns": [
-            "stripe_session_id"
-          ],
+          "columns": ["stripe_session_id"],
           "isUnique": false
         },
         "idx_orders_card_id": {
           "name": "idx_orders_card_id",
-          "columns": [
-            "card_id"
-          ],
+          "columns": ["card_id"],
           "isUnique": false
         }
       },
@@ -345,12 +333,8 @@
           "name": "orders_card_id_cards_id_fk",
           "tableFrom": "orders",
           "tableTo": "cards",
-          "columnsFrom": [
-            "card_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["card_id"],
+          "columnsTo": ["id"],
           "onDelete": "no action",
           "onUpdate": "no action"
         }
