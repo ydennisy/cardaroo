@@ -10,7 +10,7 @@ import { GenerateStep } from '@/components/create/generate-step';
 import { FulfillStep } from '@/components/create/fulfill-step';
 import type { StepId } from '@/types';
 import {
-  getSafeCreateStep,
+  getNextCreateStep,
   hasRequiredCardData,
 } from '@/lib/create-flow-guards';
 
@@ -42,18 +42,15 @@ function CreateFlowInner() {
   );
 
   useEffect(() => {
-    const didQueryStepChange = previousQueryStepRef.current !== queryStep;
+    const previousQueryStep = previousQueryStepRef.current;
     previousQueryStepRef.current = queryStep;
 
-    if (didQueryStepChange && queryStep) {
-      const safeQueryStep = getSafeCreateStep(queryStep, prerequisites);
-      if (safeQueryStep !== state.currentStep) {
-        dispatch({ type: 'SET_STEP', step: safeQueryStep });
-        return;
-      }
-    }
-
-    const safeStateStep = getSafeCreateStep(state.currentStep, prerequisites);
+    const safeStateStep = getNextCreateStep({
+      currentStep: state.currentStep,
+      queryStep,
+      previousQueryStep,
+      prerequisites,
+    });
     if (safeStateStep !== state.currentStep) {
       dispatch({ type: 'SET_STEP', step: safeStateStep });
       return;

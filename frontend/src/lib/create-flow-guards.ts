@@ -6,6 +6,13 @@ interface CreateStepPrerequisites {
   hasSelectedCard: boolean;
 }
 
+interface NextCreateStepInput {
+  currentStep: StepId;
+  queryStep: StepId | null;
+  previousQueryStep: StepId | null;
+  prerequisites: CreateStepPrerequisites;
+}
+
 function hasRequiredCardData(cardData: CardData): boolean {
   return (
     cardData.description.trim() !== '' &&
@@ -41,5 +48,20 @@ function getSafeCreateStep(
   return isAllowed ? requestedStep : getBlockingStep(prerequisites);
 }
 
-export { getSafeCreateStep, hasRequiredCardData };
+function getNextCreateStep({
+  currentStep,
+  queryStep,
+  previousQueryStep,
+  prerequisites,
+}: NextCreateStepInput): StepId {
+  const didQueryStepChange = previousQueryStep !== queryStep;
+
+  if (didQueryStepChange && queryStep) {
+    return getSafeCreateStep(queryStep, prerequisites);
+  }
+
+  return getSafeCreateStep(currentStep, prerequisites);
+}
+
+export { getNextCreateStep, getSafeCreateStep, hasRequiredCardData };
 export type { CreateStepPrerequisites };

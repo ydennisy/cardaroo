@@ -1,5 +1,9 @@
 import { describe, expect, it } from 'vitest';
-import { getSafeCreateStep, hasRequiredCardData } from './create-flow-guards';
+import {
+  getNextCreateStep,
+  getSafeCreateStep,
+  hasRequiredCardData,
+} from './create-flow-guards';
 
 describe('hasRequiredCardData', () => {
   it('returns true when all required fields are non-empty', () => {
@@ -60,6 +64,38 @@ describe('getSafeCreateStep', () => {
         hasUpload: true,
         hasCardData: true,
         hasSelectedCard: true,
+      })
+    ).toBe('customize');
+  });
+});
+
+describe('getNextCreateStep', () => {
+  it('does not regress to a stale query step after local step advances', () => {
+    expect(
+      getNextCreateStep({
+        currentStep: 'customize',
+        queryStep: 'upload',
+        previousQueryStep: 'upload',
+        prerequisites: {
+          hasUpload: true,
+          hasCardData: false,
+          hasSelectedCard: false,
+        },
+      })
+    ).toBe('customize');
+  });
+
+  it('respects a newly changed query step and guards it safely', () => {
+    expect(
+      getNextCreateStep({
+        currentStep: 'upload',
+        queryStep: 'generate',
+        previousQueryStep: 'upload',
+        prerequisites: {
+          hasUpload: true,
+          hasCardData: false,
+          hasSelectedCard: false,
+        },
       })
     ).toBe('customize');
   });
