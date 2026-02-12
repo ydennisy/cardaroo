@@ -1,4 +1,2 @@
 gcloud-deploy:
-	NUXT_PUBLIC_API_BASE=/api pnpm generate && firebase deploy
-
-.PHONY: gcloud-deploy
+	NEXT_PUBLIC_API_BASE=/api pnpm build && firebase deploy

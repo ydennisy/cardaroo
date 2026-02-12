@@ -27,12 +27,12 @@ jobs:
         run: pnpm --filter frontend install --frozen-lockfile
 
       - name: build
-        run: pnpm --filter frontend run generate
+        run: pnpm --filter frontend run build
         env:
-          NUXT_PUBLIC_API_BASE: /api
-          NUXT_PUBLIC_NODE_ENV: production
-          NUXT_PUBLIC_GTAG_ID: G-LQ1D20VSJ6
-          NUXT_PUBLIC_SENTRY_DSN: https://99f7293caddd7f59dd5af86861bd7757@o4510034387140608.ingest.de.sentry.io/4510034392776784
+          NEXT_PUBLIC_API_BASE: /api
+          NEXT_PUBLIC_NODE_ENV: production
+          NEXT_PUBLIC_GTAG_ID: G-LQ1D20VSJ6
+          NEXT_PUBLIC_SENTRY_DSN: https://99f7293caddd7f59dd5af86861bd7757@o4510034387140608.ingest.de.sentry.io/4510034392776784
 
       - name: deploy
         uses: FirebaseExtended/action-hosting-deploy@v0

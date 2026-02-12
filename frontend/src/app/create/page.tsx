@@ -1,7 +1,6 @@
 'use client';
 
-import { Suspense, useEffect } from 'react';
-import { useMemo } from 'react';
+import { Suspense, useEffect, useMemo, useRef } from 'react';
 import { useSearchParams, useRouter } from 'next/navigation';
 import { CreateFlowProvider, useCreateFlow } from '@/hooks/use-create-flow';
 import { StepIndicator } from '@/components/create/step-indicator';
@@ -25,6 +24,9 @@ function CreateFlowInner() {
   const { state, dispatch } = useCreateFlow();
   const searchParams = useSearchParams();
   const router = useRouter();
+  const previousQueryStepRef = useRef<StepId | null>(null);
+  const stepParam = searchParams.get('step');
+  const queryStep = stepParam && isStepId(stepParam) ? stepParam : null;
   const prerequisites = useMemo(
     () => ({
       hasUpload: Boolean(state.uploadedFile && state.uploadedPreview),
@@ -40,23 +42,39 @@ function CreateFlowInner() {
   );
 
   useEffect(() => {
-    const stepParam = searchParams.get('step');
-    const requestedStep =
-      stepParam && isStepId(stepParam) ? stepParam : state.currentStep;
-    const safeStep = getSafeCreateStep(requestedStep, prerequisites);
+    const didQueryStepChange = previousQueryStepRef.current !== queryStep;
+    previousQueryStepRef.current = queryStep;
 
-    if (safeStep !== state.currentStep) {
-      dispatch({ type: 'SET_STEP', step: safeStep });
+    if (didQueryStepChange && queryStep) {
+      const safeQueryStep = getSafeCreateStep(queryStep, prerequisites);
+      if (safeQueryStep !== state.currentStep) {
+        dispatch({ type: 'SET_STEP', step: safeQueryStep });
+        return;
+      }
     }
 
-    if (stepParam !== safeStep) {
+    const safeStateStep = getSafeCreateStep(state.currentStep, prerequisites);
+    if (safeStateStep !== state.currentStep) {
+      dispatch({ type: 'SET_STEP', step: safeStateStep });
+      return;
+    }
+
+    if (stepParam !== safeStateStep) {
       // Keep the URL query in sync with the guarded state so refresh/back
       // navigation never points to an unreachable step.
       const params = new URLSearchParams(searchParams.toString());
-      params.set('step', safeStep);
+      params.set('step', safeStateStep);
       router.replace(`/create?${params.toString()}`, { scroll: false });
     }
-  }, [searchParams, state.currentStep, prerequisites, dispatch, router]);
+  }, [
+    stepParam,
+    queryStep,
+    searchParams,
+    state.currentStep,
+    prerequisites,
+    dispatch,
+    router,
+  ]);
 
   return (
     <div className="mx-auto max-w-4xl px-4 py-8 sm:px-6 lg:px-8">
