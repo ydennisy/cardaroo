@@ -1,7 +1,7 @@
 packages:
   - backend
   - frontend
-  - e2e
+  - frontend-next
 
 onlyBuiltDependencies:
   - esbuild
