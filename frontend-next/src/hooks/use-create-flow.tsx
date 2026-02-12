@@ -28,6 +28,8 @@ type CreateFlowAction =
   | { type: 'CLEAR_UPLOAD' }
   | { type: 'SET_CARD_DATA'; data: Partial<CardData> }
   | { type: 'START_GENERATE' }
+  | { type: 'ADD_GENERATED_CARD'; card: GeneratedCard }
+  | { type: 'FINISH_GENERATE' }
   | { type: 'SET_GENERATED'; cards: GeneratedCard[] }
   | { type: 'GENERATE_ERROR'; error: string }
   | { type: 'SELECT_CARD'; card: GeneratedCard }
@@ -81,6 +83,19 @@ function createFlowReducer(
         generateError: null,
         generatedCards: [],
         selectedCard: null,
+      };
+    case 'ADD_GENERATED_CARD':
+      if (state.generatedCards.some((card) => card.id === action.card.id)) {
+        return state;
+      }
+      return {
+        ...state,
+        generatedCards: [...state.generatedCards, action.card],
+      };
+    case 'FINISH_GENERATE':
+      return {
+        ...state,
+        isGenerating: false,
       };
     case 'SET_GENERATED':
       return {

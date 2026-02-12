@@ -7,6 +7,11 @@ const nextConfig: NextConfig = {
     unoptimized: true,
   },
   reactCompiler: true,
+  // Explicitly scope Turbopack root to this app to avoid monorepo lockfile
+  // inference picking the wrong workspace root during builds.
+  turbopack: {
+    root: process.cwd(),
+  },
 };
 
 export default withSentryConfig(nextConfig, {

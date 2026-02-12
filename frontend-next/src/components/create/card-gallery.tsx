@@ -7,6 +7,7 @@ interface CardGalleryProps {
   cards: GeneratedCard[];
   selectedCard: GeneratedCard | null;
   isGenerating: boolean;
+  expectedCount?: number;
   onSelect: (card: GeneratedCard) => void;
 }
 
@@ -14,21 +15,15 @@ function CardGallery({
   cards,
   selectedCard,
   isGenerating,
+  expectedCount = 3,
   onSelect,
 }: CardGalleryProps) {
-  const slots = isGenerating ? [0, 1, 2] : cards;
+  const pendingSlots = isGenerating
+    ? Math.max(expectedCount - cards.length, 0)
+    : 0;
 
   return (
     <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
-      {isGenerating &&
-        cards.length === 0 &&
-        slots.map((_, i) => (
-          <div key={i} className="space-y-2">
-            <Skeleton className="aspect-[4/5] w-full rounded-lg" />
-            <Skeleton className="mx-auto h-4 w-20" />
-          </div>
-        ))}
-
       {cards.map((card) => {
         const isSelected = selectedCard?.id === card.id;
         return (
@@ -70,6 +65,14 @@ function CardGallery({
           </button>
         );
       })}
+
+      {Array.from({ length: pendingSlots }).map((_, i) => (
+        <div key={`pending-${i}`} className="space-y-2">
+          {/* Placeholder cards stay visible while requests resolve one-by-one. */}
+          <Skeleton className="aspect-[4/5] w-full rounded-lg" />
+          <Skeleton className="mx-auto h-4 w-20" />
+        </div>
+      ))}
     </div>
   );
 }

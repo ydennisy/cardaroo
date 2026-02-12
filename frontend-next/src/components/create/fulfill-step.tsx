@@ -14,7 +14,9 @@ import type {
   ShippingAddress,
   CurrencyCode,
   EcardData,
+  ShippingMethod,
 } from '@/types';
+import { isCurrencyCode, isQuoteResponse } from '@/lib/quotes';
 
 const SUPPORTED_COUNTRIES = [
   { code: 'GB', label: 'United Kingdom' },
@@ -48,34 +50,6 @@ function formatCurrency(amount: number, currency: CurrencyCode): string {
   return `${symbols[currency]} ${amount.toFixed(2)}`;
 }
 
-const VALID_CURRENCY_CODES: CurrencyCode[] = ['GBP', 'USD', 'EUR'];
-
-function isCurrencyCode(value: unknown): value is CurrencyCode {
-  return (
-    typeof value === 'string' &&
-    VALID_CURRENCY_CODES.includes(value as CurrencyCode)
-  );
-}
-
-function isQuoteResponse(value: unknown): value is QuoteResponse {
-  if (!value || typeof value !== 'object') return false;
-  const v = value as Record<string, unknown>;
-  if (typeof v.shippingMethod !== 'string') return false;
-  if (!isCurrencyCode(v.currencyCode)) return false;
-  if (!v.carrier || typeof v.carrier !== 'object') return false;
-  const carrier = v.carrier as Record<string, unknown>;
-  if (typeof carrier.name !== 'string' || typeof carrier.service !== 'string')
-    return false;
-  if (!v.cost || typeof v.cost !== 'object') return false;
-  const cost = v.cost as Record<string, unknown>;
-  return (
-    typeof cost.card === 'number' &&
-    typeof cost.shipping === 'number' &&
-    typeof cost.tax === 'number' &&
-    typeof cost.total === 'number'
-  );
-}
-
 type FulfillOption = 'ecard' | 'physical' | null;
 type PhysicalSubStep = 'shipping-details' | 'address';
 
@@ -98,9 +72,8 @@ function FulfillStep() {
   const [currency, setCurrency] = useState<CurrencyCode>('GBP');
   const [quotes, setQuotes] = useState<QuoteResponse[]>([]);
   const [isLoadingQuotes, setIsLoadingQuotes] = useState(false);
-  const [selectedShippingMethod, setSelectedShippingMethod] = useState<
-    string | null
-  >(null);
+  const [selectedShippingMethod, setSelectedShippingMethod] =
+    useState<ShippingMethod | null>(null);
 
   // address state
   const [address, setAddress] = useState<ShippingAddress>({
@@ -116,6 +89,8 @@ function FulfillStep() {
 
   const [isCheckingOut, setIsCheckingOut] = useState(false);
   const hasFetchedRef = useRef(false);
+  const quoteRequestIdRef = useRef(0);
+  const quoteAbortRef = useRef<AbortController | null>(null);
 
   const selectedQuote =
     quotes.find((q) => q.shippingMethod === selectedShippingMethod) ?? null;
@@ -123,29 +98,48 @@ function FulfillStep() {
   const fetchQuotes = useCallback(
     async (destCountry: string, curr: CurrencyCode) => {
       if (!destCountry || !curr) return;
+      const requestId = quoteRequestIdRef.current + 1;
+      quoteRequestIdRef.current = requestId;
+      quoteAbortRef.current?.abort();
+      const abortController = new AbortController();
+      quoteAbortRef.current = abortController;
+
       setIsLoadingQuotes(true);
       setQuotes([]);
       setSelectedShippingMethod(null);
       try {
+        // Only the newest in-flight request is allowed to update state.
+        // This prevents stale country/currency responses from winning races.
         const res = await fetch(
           apiUrl(
             `/quotes?destinationCountryCode=${destCountry}&currencyCode=${curr}`
-          )
+          ),
+          { signal: abortController.signal }
         );
         if (!res.ok) throw new Error('failed to fetch quotes');
         const data: unknown = await res.json();
+        if (requestId !== quoteRequestIdRef.current) return;
         if (Array.isArray(data)) {
           const valid = data.filter(isQuoteResponse);
           setQuotes(valid);
         }
       } catch {
+        if (abortController.signal.aborted) return;
+        if (requestId !== quoteRequestIdRef.current) return;
         setQuotes([]);
       } finally {
+        if (requestId !== quoteRequestIdRef.current) return;
         setIsLoadingQuotes(false);
       }
     },
     []
   );
+
+  useEffect(() => {
+    return () => {
+      quoteAbortRef.current?.abort();
+    };
+  }, []);
 
   const handleSelectPhysical = () => {
     setSelectedOption('physical');
@@ -795,7 +789,7 @@ function FulfillStep() {
                   <span>
                     {formatCurrency(
                       selectedQuote.cost.card,
-                      selectedQuote.currencyCode as CurrencyCode
+                      selectedQuote.currencyCode
                     )}
                   </span>
                 </div>
@@ -804,7 +798,7 @@ function FulfillStep() {
                   <span>
                     {formatCurrency(
                       selectedQuote.cost.shipping,
-                      selectedQuote.currencyCode as CurrencyCode
+                      selectedQuote.currencyCode
                     )}
                   </span>
                 </div>
@@ -814,7 +808,7 @@ function FulfillStep() {
                     <span>
                       {formatCurrency(
                         selectedQuote.cost.tax,
-                        selectedQuote.currencyCode as CurrencyCode
+                        selectedQuote.currencyCode
                       )}
                     </span>
                   </div>
@@ -824,7 +818,7 @@ function FulfillStep() {
                   <span className="text-primary">
                     {formatCurrency(
                       selectedQuote.cost.total,
-                      selectedQuote.currencyCode as CurrencyCode
+                      selectedQuote.currencyCode
                     )}
                   </span>
                 </div>

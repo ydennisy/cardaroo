@@ -1,6 +1,7 @@
 'use client';
 
-import { Suspense, useEffect, useRef } from 'react';
+import { Suspense, useEffect } from 'react';
+import { useMemo } from 'react';
 import { useSearchParams, useRouter } from 'next/navigation';
 import { CreateFlowProvider, useCreateFlow } from '@/hooks/use-create-flow';
 import { StepIndicator } from '@/components/create/step-indicator';
@@ -9,6 +10,10 @@ import { CustomizeStep } from '@/components/create/customize-step';
 import { GenerateStep } from '@/components/create/generate-step';
 import { FulfillStep } from '@/components/create/fulfill-step';
 import type { StepId } from '@/types';
+import {
+  getSafeCreateStep,
+  hasRequiredCardData,
+} from '@/lib/create-flow-guards';
 
 const VALID_STEPS: StepId[] = ['upload', 'customize', 'generate', 'fulfill'];
 
@@ -20,28 +25,38 @@ function CreateFlowInner() {
   const { state, dispatch } = useCreateFlow();
   const searchParams = useSearchParams();
   const router = useRouter();
-  const currentStepRef = useRef(state.currentStep);
-  currentStepRef.current = state.currentStep;
+  const prerequisites = useMemo(
+    () => ({
+      hasUpload: Boolean(state.uploadedFile && state.uploadedPreview),
+      hasCardData: hasRequiredCardData(state.cardData),
+      hasSelectedCard: Boolean(state.selectedCard),
+    }),
+    [
+      state.uploadedFile,
+      state.uploadedPreview,
+      state.cardData,
+      state.selectedCard,
+    ]
+  );
 
   useEffect(() => {
     const stepParam = searchParams.get('step');
-    if (
-      stepParam &&
-      isStepId(stepParam) &&
-      stepParam !== currentStepRef.current
-    ) {
-      dispatch({ type: 'SET_STEP', step: stepParam });
-    }
-  }, [searchParams, dispatch]);
+    const requestedStep =
+      stepParam && isStepId(stepParam) ? stepParam : state.currentStep;
+    const safeStep = getSafeCreateStep(requestedStep, prerequisites);
 
-  useEffect(() => {
-    const current = searchParams.get('step');
-    if (current !== state.currentStep) {
+    if (safeStep !== state.currentStep) {
+      dispatch({ type: 'SET_STEP', step: safeStep });
+    }
+
+    if (stepParam !== safeStep) {
+      // Keep the URL query in sync with the guarded state so refresh/back
+      // navigation never points to an unreachable step.
       const params = new URLSearchParams(searchParams.toString());
-      params.set('step', state.currentStep);
+      params.set('step', safeStep);
       router.replace(`/create?${params.toString()}`, { scroll: false });
     }
-  }, [state.currentStep, searchParams, router]);
+  }, [searchParams, state.currentStep, prerequisites, dispatch, router]);
 
   return (
     <div className="mx-auto max-w-4xl px-4 py-8 sm:px-6 lg:px-8">

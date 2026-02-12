@@ -9,7 +9,7 @@ import { CardGallery } from './card-gallery';
 import { CardHistoryPanel } from './card-history-panel';
 import { apiUrl } from '@/lib/api';
 import { trackEvent } from '@/lib/analytics';
-import type { GeneratedCard, CardHistoryEntry } from '@/types';
+import type { CardData, GeneratedCard, CardHistoryEntry } from '@/types';
 
 const PARALLEL_COUNT = 3;
 const PROHIBITED_CONTENT_MESSAGE =
@@ -17,29 +17,84 @@ const PROHIBITED_CONTENT_MESSAGE =
 const DEFAULT_ERROR_MESSAGE =
   'We could not generate your card right now. Please try again.';
 
+function getGenerateErrorMessage(data: unknown): string {
+  if (!data || typeof data !== 'object') return DEFAULT_ERROR_MESSAGE;
+  const payload = data as Record<string, unknown>;
+  if (payload.error && typeof payload.error === 'object') {
+    const errorPayload = payload.error as Record<string, unknown>;
+    if (errorPayload.code === 'PROHIBITED_CONTENT') {
+      return PROHIBITED_CONTENT_MESSAGE;
+    }
+    if (
+      typeof errorPayload.message === 'string' &&
+      errorPayload.message.trim() !== ''
+    ) {
+      return errorPayload.message;
+    }
+  }
+  if (typeof payload.error === 'string' && payload.error.trim() !== '') {
+    return payload.error;
+  }
+  return DEFAULT_ERROR_MESSAGE;
+}
+
+function toGeneratedCard(data: unknown): GeneratedCard | null {
+  if (!data || typeof data !== 'object') return null;
+  const payload = data as Record<string, unknown>;
+  if (!payload.result || typeof payload.result !== 'object') return null;
+  const result = payload.result as Record<string, unknown>;
+  if (typeof result.id !== 'string' || typeof result.image !== 'string') {
+    return null;
+  }
+  return {
+    id: result.id,
+    imageUrl: apiUrl(`/images/${result.id}?stage=upscaled`),
+    base64: result.image,
+  };
+}
+
+function toHistoryEntry(
+  card: GeneratedCard,
+  cardData: CardData
+): CardHistoryEntry {
+  return {
+    id: card.id,
+    imageUrl: card.imageUrl,
+    description: cardData.description,
+    occasion: cardData.occasion,
+    artStyle: cardData.artStyle,
+    createdAt: new Date().toISOString(),
+  };
+}
+
 function GenerateStep() {
   const { state, dispatch } = useCreateFlow();
   const { history, addCards, clearHistory } = useCardHistory();
   const hasGeneratedRef = useRef(false);
   const progressRef = useRef<ReturnType<typeof setInterval> | null>(null);
+  const generationIdRef = useRef(0);
+  const activeControllersRef = useRef<AbortController[]>([]);
   const [progressValue, setProgressValue] = useState(0);
 
-  const generateCards = useCallback(async () => {
-    if (!state.uploadedFile) return;
+  const cancelInFlightRequests = useCallback(() => {
+    for (const controller of activeControllersRef.current) {
+      controller.abort();
+    }
+    activeControllersRef.current = [];
+  }, []);
 
-    dispatch({ type: 'START_GENERATE' });
-    setProgressValue(0);
-
-    const promises = Array.from({ length: PARALLEL_COUNT }, async () => {
+  const requestSingleCard = useCallback(
+    async (uploadedFile: File, cardData: CardData, signal: AbortSignal) => {
       const formData = new FormData();
-      formData.append('image', state.uploadedFile!);
-      formData.append('description', state.cardData.description);
-      formData.append('occasion', state.cardData.occasion);
-      formData.append('artStyle', state.cardData.artStyle);
+      formData.append('image', uploadedFile);
+      formData.append('description', cardData.description);
+      formData.append('occasion', cardData.occasion);
+      formData.append('artStyle', cardData.artStyle);
 
       const response = await fetch(apiUrl('/cards'), {
         method: 'POST',
         body: formData,
+        signal,
       });
 
       let data: unknown = null;
@@ -50,49 +105,60 @@ function GenerateStep() {
       }
 
       if (!response.ok) {
-        let message = DEFAULT_ERROR_MESSAGE;
-        let code: string | null = null;
-
-        if (data && typeof data === 'object') {
-          const payload = data as Record<string, unknown>;
-          if (payload.error && typeof payload.error === 'object') {
-            const errorPayload = payload.error as Record<string, unknown>;
-            if (typeof errorPayload.code === 'string') {
-              code = errorPayload.code;
-            }
-            if (code === 'PROHIBITED_CONTENT') {
-              message = PROHIBITED_CONTENT_MESSAGE;
-            } else if (
-              typeof errorPayload.message === 'string' &&
-              errorPayload.message.trim()
-            ) {
-              message = errorPayload.message;
-            }
-          } else if (typeof payload.error === 'string') {
-            message = payload.error;
-          }
-        }
-
-        throw new Error(message);
+        throw new Error(getGenerateErrorMessage(data));
       }
 
-      const resultPayload = data as {
-        result?: { image?: string; id?: string; url?: string };
-      };
-      const result = resultPayload?.result;
-      if (!result?.image || !result?.id) {
+      const generatedCard = toGeneratedCard(data);
+      if (!generatedCard) {
         throw new Error(DEFAULT_ERROR_MESSAGE);
       }
 
-      return {
-        id: result.id,
-        imageUrl: apiUrl(`/images/${result.id}?stage=upscaled`),
-        base64: result.image,
-      } satisfies GeneratedCard;
+      return generatedCard;
+    },
+    []
+  );
+
+  const generateCards = useCallback(async () => {
+    if (!state.uploadedFile) {
+      dispatch({ type: 'SET_STEP', step: 'upload' });
+      return;
+    }
+    const uploadedFile = state.uploadedFile;
+
+    cancelInFlightRequests();
+    const generationId = generationIdRef.current + 1;
+    generationIdRef.current = generationId;
+
+    dispatch({ type: 'START_GENERATE' });
+    setProgressValue(0);
+    const controllers: AbortController[] = [];
+    activeControllersRef.current = controllers;
+
+    const requests = Array.from({ length: PARALLEL_COUNT }, async () => {
+      const controller = new AbortController();
+      controllers.push(controller);
+      const generatedCard = await requestSingleCard(
+        uploadedFile,
+        state.cardData,
+        controller.signal
+      );
+
+      // We stream each completed card into state/history immediately so the UI
+      // progressively fills in rather than waiting for all requests to finish.
+      if (generationId === generationIdRef.current) {
+        dispatch({ type: 'ADD_GENERATED_CARD', card: generatedCard });
+        addCards([toHistoryEntry(generatedCard, state.cardData)]);
+        trackEvent('card_generated', { card_id: generatedCard.id });
+      }
+
+      return generatedCard;
     });
 
     try {
-      const results = await Promise.allSettled(promises);
+      const results = await Promise.allSettled(requests);
+      if (generationId !== generationIdRef.current) return;
+
+      activeControllersRef.current = [];
       const succeeded = results
         .filter(
           (r): r is PromiseFulfilledResult<GeneratedCard> =>
@@ -102,7 +168,11 @@ function GenerateStep() {
 
       if (succeeded.length === 0) {
         const firstError = results.find(
-          (r): r is PromiseRejectedResult => r.status === 'rejected'
+          (r): r is PromiseRejectedResult =>
+            r.status === 'rejected' &&
+            !(
+              r.reason instanceof DOMException && r.reason.name === 'AbortError'
+            )
         );
         dispatch({
           type: 'GENERATE_ERROR',
@@ -114,28 +184,23 @@ function GenerateStep() {
         return;
       }
 
-      dispatch({ type: 'SET_GENERATED', cards: succeeded });
-
-      for (const card of succeeded) {
-        trackEvent('card_generated', { card_id: card.id });
-      }
-
-      const historyEntries: CardHistoryEntry[] = succeeded.map((card) => ({
-        id: card.id,
-        imageUrl: card.imageUrl,
-        description: state.cardData.description,
-        occasion: state.cardData.occasion,
-        artStyle: state.cardData.artStyle,
-        createdAt: new Date().toISOString(),
-      }));
-      addCards(historyEntries);
+      dispatch({ type: 'FINISH_GENERATE' });
     } catch (err) {
+      if (generationId !== generationIdRef.current) return;
+      activeControllersRef.current = [];
       dispatch({
         type: 'GENERATE_ERROR',
         error: err instanceof Error ? err.message : DEFAULT_ERROR_MESSAGE,
       });
     }
-  }, [state.uploadedFile, state.cardData, dispatch, addCards]);
+  }, [
+    state.uploadedFile,
+    state.cardData,
+    dispatch,
+    addCards,
+    requestSingleCard,
+    cancelInFlightRequests,
+  ]);
 
   useEffect(() => {
     if (!hasGeneratedRef.current) {
@@ -143,6 +208,12 @@ function GenerateStep() {
       generateCards();
     }
   }, [generateCards]);
+
+  useEffect(() => {
+    return () => {
+      cancelInFlightRequests();
+    };
+  }, [cancelInFlightRequests]);
 
   useEffect(() => {
     if (state.isGenerating) {
@@ -166,36 +237,6 @@ function GenerateStep() {
   const handleSelectCard = (card: GeneratedCard) => {
     dispatch({ type: 'SELECT_CARD', card });
   };
-
-  if (state.isGenerating) {
-    return (
-      <div className="py-12 text-center">
-        <svg
-          className="mx-auto mb-4 h-16 w-16 animate-spin text-primary"
-          fill="none"
-          viewBox="0 0 24 24"
-          stroke="currentColor"
-          strokeWidth={1.5}
-        >
-          <path
-            strokeLinecap="round"
-            strokeLinejoin="round"
-            d="M9.813 15.904L9 18.75l-.813-2.846a4.5 4.5 0 00-3.09-3.09L2.25 12l2.846-.813a4.5 4.5 0 003.09-3.09L9 5.25l.813 2.846a4.5 4.5 0 003.09 3.09L15.75 12l-2.846.813a4.5 4.5 0 00-3.09 3.09z"
-          />
-        </svg>
-        <h3 className="font-display mb-2 text-2xl font-bold">
-          Creating your greeting cards...
-        </h3>
-        <p className="mb-4 text-muted-foreground">
-          Generating {PARALLEL_COUNT} unique cards. This may take up to 30
-          seconds.
-        </p>
-        <div className="mx-auto max-w-md">
-          <Progress value={progressValue} />
-        </div>
-      </div>
-    );
-  }
 
   if (state.generateError) {
     return (
@@ -238,25 +279,38 @@ function GenerateStep() {
   return (
     <div>
       <h3 className="font-display mb-2 text-2xl font-bold">
-        Your cards are ready!
+        {state.isGenerating
+          ? 'Creating your greeting cards...'
+          : 'Your cards are ready!'}
       </h3>
-      <p className="mb-6 text-muted-foreground">
-        Pick your favourite, or regenerate for more options.
+      <p className="mb-4 text-muted-foreground">
+        {state.isGenerating
+          ? `Generating ${PARALLEL_COUNT} unique cards. New results appear as they complete.`
+          : 'Pick your favourite, or regenerate for more options.'}
       </p>
+
+      {state.isGenerating && (
+        <div className="mb-6 max-w-md">
+          <Progress value={progressValue} />
+        </div>
+      )}
 
       <CardGallery
         cards={state.generatedCards}
         selectedCard={state.selectedCard}
-        isGenerating={false}
+        isGenerating={state.isGenerating}
+        expectedCount={PARALLEL_COUNT}
         onSelect={handleSelectCard}
       />
 
-      <CardHistoryPanel
-        history={history}
-        selectedCard={state.selectedCard}
-        onSelect={handleSelectCard}
-        onClear={clearHistory}
-      />
+      {!state.isGenerating && (
+        <CardHistoryPanel
+          history={history}
+          selectedCard={state.selectedCard}
+          onSelect={handleSelectCard}
+          onClear={clearHistory}
+        />
+      )}
 
       <div className="mt-8 flex flex-col justify-between gap-4 sm:flex-row">
         <div className="flex gap-2">
@@ -266,13 +320,17 @@ function GenerateStep() {
           >
             Edit settings
           </Button>
-          <Button variant="outline" onClick={handleRegenerate}>
+          <Button
+            variant="outline"
+            onClick={handleRegenerate}
+            disabled={state.isGenerating}
+          >
             Regenerate
           </Button>
         </div>
         <Button
           size="lg"
-          disabled={!state.selectedCard}
+          disabled={!state.selectedCard || state.isGenerating}
           onClick={() => dispatch({ type: 'SET_STEP', step: 'fulfill' })}
         >
           Choose delivery
