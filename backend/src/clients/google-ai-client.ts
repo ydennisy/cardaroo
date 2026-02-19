@@ -5,10 +5,8 @@ import type {
   AIClient,
   GenerateImageInput,
   GenerateImageOutput,
-  UpscaleImageOutput,
   CopyForImageOutput,
 } from './ai-client.js';
-import { createSceneryImage } from '../utils.js';
 import { ProhibitedContentError } from '../errors.js';
 
 const log = getLogger('google-ai-client');
@@ -30,29 +28,24 @@ class GoogleAIClient implements AIClient {
     const prompt = input.prompt;
     const buffer = Buffer.from(await input.image.arrayBuffer());
     const base64Image = buffer.toString('base64');
-    // We create a blank scenery image of the correct card dimensions,
-    // to coerce the model to output an image of the correct dimensions.
-    const sceneryImage = await createSceneryImage();
 
     const result = await this.llm.models.generateContent({
-      model: 'gemini-2.5-flash-image',
+      model: 'gemini-3-pro-image-preview',
       contents: [
         {
           role: 'user',
           parts: [
             { text: prompt },
             { inlineData: { data: base64Image, mimeType: input.image.type } },
-            {
-              inlineData: {
-                data: sceneryImage.base64,
-                mimeType: sceneryImage.mime,
-              },
-            },
           ],
         },
       ],
       config: {
         responseModalities: [Modality.IMAGE, Modality.TEXT],
+        imageConfig: {
+          aspectRatio: '2:3',
+          imageSize: '2K',
+        },
       },
     });
 
@@ -71,31 +64,6 @@ class GoogleAIClient implements AIClient {
 
     log.info('successfully generated image');
     return { image };
-  }
-
-  async upscaleImage(image: string): Promise<UpscaleImageOutput> {
-    try {
-      const result = await this.llm.models.upscaleImage({
-        model: 'imagen-4.0-upscale-preview',
-        image: { imageBytes: image },
-        upscaleFactor: 'x2',
-        config: {
-          includeRaiReason: true,
-        },
-      });
-
-      const upscaledImage = result.generatedImages?.[0]?.image?.imageBytes;
-      if (!upscaledImage) {
-        log.error('no upscaled image was produced from the api');
-        throw new Error('no upscaled image was produced from the api');
-      }
-
-      log.info('successfully upscaled image');
-      return { image: upscaledImage };
-    } catch (err) {
-      log.error(err, 'failed to upscale image');
-      throw new Error('failed to upscale image');
-    }
   }
 
   async generateCopyForImage(

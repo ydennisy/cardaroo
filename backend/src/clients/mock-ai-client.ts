@@ -1,10 +1,10 @@
+import sharp from 'sharp';
 import { getLogger } from '../logger.js';
-import { createSceneryImage, addTextOverlay } from '../utils.js';
+import { addTextOverlay } from '../utils.js';
 import type {
   AIClient,
   GenerateImageInput,
   GenerateImageOutput,
-  UpscaleImageOutput,
   CopyForImageOutput,
 } from './ai-client.js';
 
@@ -26,8 +26,18 @@ class MockAIClient implements AIClient {
     // Simulate some processing time
     await new Promise((resolve) => setTimeout(resolve, 100));
 
-    // Return a white image of the expected size
-    const { base64 } = await createSceneryImage();
+    // Return a white 2:3 portrait image matching the card panel aspect ratio
+    const buffer = await sharp({
+      create: {
+        width: 200,
+        height: 300,
+        channels: 3,
+        background: '#ffffff',
+      },
+    })
+      .png()
+      .toBuffer();
+    const base64 = buffer.toString('base64');
     const imageWithText = await addTextOverlay(base64, 'generated');
 
     log.info('mock ai client returning test image');
@@ -35,14 +45,6 @@ class MockAIClient implements AIClient {
     return {
       image: imageWithText,
     };
-  }
-
-  async upscaleImage(image: string): Promise<UpscaleImageOutput> {
-    log.info('mock ai client returning upscaled image');
-    // Simulate some processing time
-    await new Promise((resolve) => setTimeout(resolve, 50));
-    const imageWithText = await addTextOverlay(image, 'upscaled', 'bottom');
-    return { image: imageWithText };
   }
 
   async generateCopyForImage(

@@ -68,22 +68,18 @@ class CreateCardUseCase {
       generatedImageMeta
     );
 
-    const upscaled = await this.aiClient.upscaleImage(generated.image);
-    const upscaledImageMeta = await extractImageMeta(upscaled.image);
-    await this.storage.saveUpscaledImage(id, upscaled.image, upscaledImageMeta);
-
     const printReadyOptions = config.CARDEROO_LOGO_URL
       ? { logoUrl: config.CARDEROO_LOGO_URL }
       : undefined;
 
     const printReadyBuffer = await createPrintReadyCard(
-      upscaled.image,
+      generated.image,
       printReadyOptions
     );
     const printReadyBase64 = printReadyBuffer.toString('base64');
     const printReadyMeta = await extractImageMeta(printReadyBase64);
     await this.storage.savePrintImage(id, printReadyBase64, printReadyMeta);
-    const { url } = await this.storage.loadUpscaledImage(id);
+    const { url } = await this.storage.loadGeneratedImage(id);
 
     await this.cardsRepository.create({
       id,
@@ -93,7 +89,7 @@ class CreateCardUseCase {
       prompt,
     });
 
-    return { id, image: upscaled.image, url };
+    return { id, image: generated.image, url };
   }
 }
 

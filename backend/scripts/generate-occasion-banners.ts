@@ -6,7 +6,6 @@ import { fileURLToPath } from 'url';
 import { dirname, join } from 'path';
 import { mkdir, writeFile } from 'fs/promises';
 import { config } from '../src/config.js';
-import { createSceneryImage } from '../src/utils.js';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = dirname(__filename);
@@ -91,23 +90,12 @@ async function generateOccasionBanner(occasion: {
   const prompt = `${occasionPrompts[occasion.value]} Square format 1:1 aspect ratio. High quality cartoon illustration with vibrant colors and clear, readable design elements.`;
 
   try {
-    // Get scenery image for proper dimensions
-    const sceneryImage = await createSceneryImage();
-
     const result = await llm.models.generateContent({
       model: 'gemini-2.5-flash-image-preview',
       contents: [
         {
           role: 'user',
-          parts: [
-            { text: prompt },
-            {
-              inlineData: {
-                data: sceneryImage.base64,
-                mimeType: sceneryImage.mime,
-              },
-            },
-          ],
+          parts: [{ text: prompt }],
         },
       ],
       config: {

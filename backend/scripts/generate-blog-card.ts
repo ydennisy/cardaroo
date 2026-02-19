@@ -6,7 +6,6 @@ import { fileURLToPath } from 'url';
 import { dirname, join } from 'path';
 import { mkdir } from 'fs/promises';
 import { config } from '../src/config.js';
-import { createSceneryImage } from '../src/utils.js';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = dirname(__filename);
@@ -85,9 +84,6 @@ async function generateCardImage(
   style?: string
 ): Promise<string> {
   try {
-    // Create scenery reference image for proper dimensions
-    // const sceneryImage = await createSceneryImage();
-
     const styleInstructions = style || DEFAULT_STYLE;
 
     const parts: Array<
@@ -111,14 +107,6 @@ async function generateCardImage(
         });
       }
     }
-
-    // Add scenery reference for dimensions
-    // parts.push({
-    //   inlineData: {
-    //     data: sceneryImage.base64,
-    //     mimeType: sceneryImage.mime,
-    //   },
-    // });
 
     const result = await llm.models.generateContent({
       model: 'gemini-2.5-flash-image-preview',

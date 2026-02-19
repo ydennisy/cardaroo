@@ -56,7 +56,7 @@ function CardHistoryPanel({
               <div className="aspect-[4/5] bg-white">
                 {/* eslint-disable-next-line @next/next/no-img-element */}
                 <img
-                  src={apiUrl(`/images/${entry.id}?stage=upscaled`)}
+                  src={apiUrl(`/images/${entry.id}?stage=generated`)}
                   alt={`Card: ${entry.occasion}`}
                   className="h-full w-full object-contain"
                   loading="lazy"

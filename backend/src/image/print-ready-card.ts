@@ -12,11 +12,9 @@ type PanelPositions = {
   insideBack: Rect;
 };
 
-// Prodigi's 7x5" card at 300 DPI translates to a 6117x2161px flat layout.
-// These values include the extra width needed for the four panels and the
-// outer bleed.
-const TEMPLATE_WIDTH = 6117 as const;
-const TEMPLATE_HEIGHT = 2161 as const;
+// Prodigi's 6x4" card flat layout dimensions from the Products API.
+const TEMPLATE_WIDTH = 4937 as const;
+const TEMPLATE_HEIGHT = 1854 as const;
 
 // The manufacturing spec calls for ~3mm bleed on every edge which equals 36px
 // at 300 DPI.

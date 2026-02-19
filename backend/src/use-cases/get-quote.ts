@@ -51,7 +51,7 @@ const log = getLogger('get-quote');
 
 const HARDCODED_ITEMS: QuoteItem[] = [
   {
-    sku: 'GLOBAL-GRE-GLOS-7X5-DIR',
+    sku: 'GLOBAL-GRE-GLOS-6X4-DIR',
     copies: 1,
     attributes: {},
     assets: [{ printArea: 'default' }],

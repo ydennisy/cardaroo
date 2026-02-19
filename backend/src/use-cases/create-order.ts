@@ -75,7 +75,7 @@ class CreateOrderUseCase {
       items: [
         {
           merchantReference: 'item-1',
-          sku: 'GLOBAL-GRE-GLOS-7X5-DIR',
+          sku: 'GLOBAL-GRE-GLOS-6X4-DIR',
           copies: 1,
           sizing: 'fillPrintArea',
           assets: [

@@ -55,8 +55,8 @@ describe('createPrintReadyCard', () => {
       throw new Error('missing card dimensions');
     }
 
-    expect(metadata.width).toBe(6117);
-    expect(metadata.height).toBe(2161);
+    expect(metadata.width).toBe(4937);
+    expect(metadata.height).toBe(1854);
 
     const rects = buildPanelRects(metadata.width, metadata.height);
     const outerRear = rects.outerRear;

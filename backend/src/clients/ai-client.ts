@@ -9,17 +9,12 @@ interface GenerateImageOutput {
   image: string;
 }
 
-interface UpscaleImageOutput {
-  image: string;
-}
-
 type CopyForImageOutput = {
   copy: string;
 };
 
 interface AIClient {
   generateContent(input: GenerateImageInput): Promise<GenerateImageOutput>;
-  upscaleImage(image: string): Promise<UpscaleImageOutput>;
   generateCopyForImage(
     image: string,
     mimeType: string
@@ -30,6 +25,5 @@ export type {
   AIClient,
   GenerateImageInput,
   GenerateImageOutput,
-  UpscaleImageOutput,
   CopyForImageOutput,
 };

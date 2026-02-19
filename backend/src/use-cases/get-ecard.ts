@@ -35,7 +35,7 @@ class GetEcardUseCase {
         return null;
       }
 
-      const { image, url } = await this.storage.loadUpscaledImage(
+      const { image, url } = await this.storage.loadGeneratedImage(
         record.cardId
       );
 

@@ -28,7 +28,7 @@ class CreateCheckoutSessionUseCase {
       throw new Error('order not found');
     }
 
-    const { url } = await this.storage.loadUpscaledImage(order.cardId);
+    const { url } = await this.storage.loadGeneratedImage(order.cardId);
 
     try {
       const session = await this.stripe.checkout.sessions.create({

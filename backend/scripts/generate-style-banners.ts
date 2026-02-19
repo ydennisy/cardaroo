@@ -6,7 +6,6 @@ import { fileURLToPath } from 'url';
 import { dirname, join } from 'path';
 import { mkdir, writeFile } from 'fs/promises';
 import { config } from '../src/config.js';
-import { createSceneryImage } from '../src/utils.js';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = dirname(__filename);
@@ -76,23 +75,12 @@ async function generateBaseImage() {
     'Create a professional portrait of a young woman with warm brown skin, natural curly hair, wearing a casual colorful sweater, smiling warmly at the camera. Studio lighting, high quality photography, clean white background. Make it photorealistic with perfect detail and composition.';
 
   try {
-    // Get scenery image for proper dimensions like the existing code does
-    const sceneryImage = await createSceneryImage();
-
     const result = await llm.models.generateContent({
       model: 'gemini-2.5-flash-image-preview',
       contents: [
         {
           role: 'user',
-          parts: [
-            { text: prompt },
-            {
-              inlineData: {
-                data: sceneryImage.base64,
-                mimeType: sceneryImage.mime,
-              },
-            },
-          ],
+          parts: [{ text: prompt }],
         },
       ],
       config: {
@@ -149,9 +137,6 @@ async function generateStyleVariation(
   const prompt = `${stylePrompts[style.value]} Deliver a polished, high-quality artistic interpretation with thoughtful composition.`;
 
   try {
-    // Get scenery image for proper dimensions
-    const sceneryImage = await createSceneryImage();
-
     const result = await llm.models.generateContent({
       model: 'gemini-2.5-flash-image-preview',
       contents: [
@@ -160,12 +145,6 @@ async function generateStyleVariation(
           parts: [
             { text: prompt },
             { inlineData: { data: baseImageData, mimeType: 'image/png' } },
-            {
-              inlineData: {
-                data: sceneryImage.base64,
-                mimeType: sceneryImage.mime,
-              },
-            },
           ],
         },
       ],

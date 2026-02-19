@@ -48,7 +48,7 @@ function toGeneratedCard(data: unknown): GeneratedCard | null {
   }
   return {
     id: result.id,
-    imageUrl: apiUrl(`/images/${result.id}?stage=upscaled`),
+    imageUrl: apiUrl(`/images/${result.id}?stage=generated`),
     base64: result.image,
   };
 }
