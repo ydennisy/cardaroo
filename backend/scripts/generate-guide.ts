@@ -180,14 +180,14 @@ function buildFrontmatter(
 
   const lines = [
     '---',
-    `title: '${frontmatter.title}'`,
-    `description: '${frontmatter.description}'`,
+    `title: "${frontmatter.title}"`,
+    `description: "${frontmatter.description}"`,
     `date: ${frontmatter.date}`,
     `dateModified: ${frontmatter.dateModified}`,
-    `occasion: ${frontmatter.occasion}`,
-    `tags: [${frontmatter.tags.map((t) => `'${t}'`).join(', ')}]`,
+    `occasion: "${frontmatter.occasion}"`,
+    `tags: [${frontmatter.tags.map((t) => `"${t}"`).join(', ')}]`,
     `image: '${frontmatter.image}'`,
-    `imageAlt: '${frontmatter.imageAlt}'`,
+    `imageAlt: "${frontmatter.imageAlt}"`,
     'sections:',
     ...frontmatter.sections.map(
       (s) => `  - id: ${s.id}\n    title: ${s.title}`
