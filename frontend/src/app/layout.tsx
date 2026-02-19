@@ -1,8 +1,6 @@
 import type { Metadata } from 'next';
 import { Inter, Bricolage_Grotesque } from 'next/font/google';
 import { Toaster } from '@/components/ui/sonner';
-import { Header } from '@/components/layout/header';
-import { Footer } from '@/components/layout/footer';
 import { Analytics } from '@/components/analytics';
 import './globals.css';
 
@@ -70,11 +68,7 @@ function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
           type="application/ld+json"
           dangerouslySetInnerHTML={{ __html: JSON.stringify(schemaOrg) }}
         />
-        <div className="flex min-h-screen flex-col">
-          <Header />
-          <main className="flex-1">{children}</main>
-          <Footer />
-        </div>
+        {children}
         <Toaster />
         <Analytics />
       </body>
