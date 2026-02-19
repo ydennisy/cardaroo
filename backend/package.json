@@ -25,26 +25,26 @@
   },
   "packageManager": "pnpm@10.17.0+sha512.fce8a3dd29a4ed2ec566fb53efbb04d8c44a0f05bc6f24a73046910fb9c3ce7afa35a0980500668fa3573345bd644644fa98338fa168235c80f4aa17aa17fbef",
   "dependencies": {
-    "@google-cloud/storage": "7.17.1",
-    "@google/genai": "1.19.0",
+    "@google-cloud/storage": "7.19.0",
+    "@google/genai": "1.42.0",
     "@hono/node-server": "1.19.9",
-    "@libsql/client": "0.15.15",
-    "drizzle-orm": "0.44.6",
-    "hono": "4.11.9",
-    "pino": "9.9.5",
-    "resend": "6.0.3",
+    "@libsql/client": "0.17.0",
+    "drizzle-orm": "0.45.1",
+    "hono": "4.12.0",
+    "pino": "10.3.1",
+    "resend": "6.9.2",
     "sharp": "0.34.5",
     "stripe": "18.5.0",
-    "zod": "4.1.8"
+    "zod": "4.3.6"
   },
   "devDependencies": {
-    "@dotenvx/dotenvx": "1.49.0",
+    "@dotenvx/dotenvx": "1.52.0",
     "@types/node": "24.3.1",
-    "drizzle-kit": "0.31.5",
-    "pino-pretty": "13.1.1",
-    "prettier": "3.6.2",
-    "tsx": "4.20.5",
-    "typescript": "5.9.2",
-    "vitest": "3.2.4"
+    "drizzle-kit": "0.31.9",
+    "pino-pretty": "^13",
+    "prettier": "^3",
+    "tsx": "^4",
+    "typescript": "^5",
+    "vitest": "^4"
   }
 }
