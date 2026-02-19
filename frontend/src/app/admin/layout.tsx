@@ -31,7 +31,10 @@ function AdminLayout({ children }: { children: React.ReactNode }) {
                 &larr; Main site
               </Link>
               <span className="text-gray-300">|</span>
-              <Link href="/admin" className="text-lg font-semibold text-gray-900">
+              <Link
+                href="/admin"
+                className="text-lg font-semibold text-gray-900"
+              >
                 Cardaroo Admin
               </Link>
             </div>
