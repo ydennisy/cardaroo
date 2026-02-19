@@ -1,0 +1,178 @@
+defaults:
+  messageCount: 120
+  wordCount: 3000
+  model: gemini-2.5-flash
+
+occasions:
+  - slug: birthday-card
+    occasion: Birthday
+    label: birthday
+    sections:
+      - id: short-and-sweet
+        title: Short and Sweet Birthday Messages
+        count: 12
+      - id: funny
+        title: Funny Birthday Messages
+        count: 12
+      - id: heartfelt
+        title: Heartfelt Birthday Messages
+        count: 18
+      - id: for-friends
+        title: Birthday Messages for Friends
+        count: 10
+      - id: for-family
+        title: Birthday Messages for Family
+        count: 18
+        subsections:
+          - For Mum
+          - For Dad
+          - For Partner
+      - id: for-colleagues
+        title: Birthday Messages for Colleagues
+        count: 10
+      - id: milestone
+        title: Milestone Birthday Messages
+        count: 10
+      - id: tips
+        title: Tips for Personalising Your Birthday Card
+        type: prose
+
+  - slug: thank-you-card
+    occasion: Thank You
+    label: thank you
+    sections:
+      - id: short-and-sweet
+        title: Short and Sweet Thank You Messages
+        count: 12
+      - id: heartfelt
+        title: Heartfelt Thank You Messages
+        count: 15
+      - id: funny
+        title: Funny Thank You Messages
+        count: 10
+      - id: for-a-gift
+        title: Thank You Messages for a Gift
+        count: 12
+      - id: for-help
+        title: Thank You Messages for Help or Support
+        count: 10
+      - id: for-colleagues
+        title: Thank You Messages for Colleagues
+        count: 10
+      - id: tips
+        title: Tips for Writing a Genuine Thank You
+        type: prose
+
+  - slug: sympathy-card
+    occasion: Sympathy
+    label: sympathy
+    adaptations: |
+      Use circumstance-of-loss as the primary taxonomy instead of tone.
+      Include a "What NOT to Write in a Sympathy Card" section.
+      Tone should be gentle and respectful throughout.
+    sections:
+      - id: general-condolences
+        title: General Sympathy Messages
+        count: 15
+      - id: loss-of-parent
+        title: Sympathy Messages for Loss of a Parent
+        count: 12
+      - id: loss-of-partner
+        title: Sympathy Messages for Loss of a Partner
+        count: 10
+      - id: loss-of-child
+        title: Sympathy Messages for Loss of a Child
+        count: 8
+      - id: loss-of-pet
+        title: Sympathy Messages for Loss of a Pet
+        count: 8
+      - id: sudden-loss
+        title: Sympathy Messages for a Sudden Loss
+        count: 8
+      - id: what-not-to-write
+        title: What NOT to Write in a Sympathy Card
+        type: prose
+      - id: tips
+        title: Tips for Writing a Sympathy Card
+        type: prose
+
+  - slug: wedding-card
+    occasion: Wedding
+    label: wedding
+    adaptations: |
+      Add an etiquette section before the messages covering: how to address a
+      wedding card, when to send it, and whether to include money.
+      Use formality as the primary grouping (Casual, Formal, Funny) rather than
+      pure tone categories.
+    sections:
+      - id: etiquette
+        title: Wedding Card Etiquette
+        type: prose
+      - id: casual
+        title: Casual Wedding Messages
+        count: 12
+      - id: formal
+        title: Formal Wedding Messages
+        count: 12
+      - id: funny
+        title: Funny Wedding Messages
+        count: 10
+      - id: for-family
+        title: Wedding Messages for Family Members
+        count: 12
+        subsections:
+          - For a Sibling
+          - For Your Child
+      - id: for-friends
+        title: Wedding Messages for Friends
+        count: 10
+      - id: for-colleagues
+        title: Wedding Messages for Colleagues
+        count: 8
+      - id: tips
+        title: Tips for Personalising Your Wedding Card
+        type: prose
+
+  - slug: anniversary-card
+    occasion: Anniversary
+    label: anniversary
+
+  - slug: congratulations-card
+    occasion: Congratulations
+    label: congratulations
+
+  - slug: get-well-soon-card
+    occasion: Get Well Soon
+    label: get well soon
+
+  - slug: christmas-card
+    occasion: Christmas
+    label: Christmas
+    adaptations: |
+      Include both religious and non-religious message sections.
+      Add a section for funny Christmas messages.
+
+  - slug: valentines-day-card
+    occasion: Valentine's Day
+    label: Valentine's Day
+    adaptations: |
+      Group by relationship stage: new relationship, long-term partner, spouse.
+      Include both romantic and lighthearted/funny messages.
+
+  - slug: mothers-day-card
+    occasion: Mother's Day
+    label: Mother's Day
+    adaptations: |
+      Include sections for: biological mum, stepmum, mother-in-law, grandmother,
+      and someone who is like a mum.
+
+# Occasions to add in future batches:
+# - fathers-day-card
+# - new-baby-card
+# - new-home-card
+# - retirement-card
+# - graduation-card
+# - good-luck-card
+# - leaving-card
+# - engagement-card
+# - easter-card

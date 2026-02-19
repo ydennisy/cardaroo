@@ -15,6 +15,8 @@
     "script:generate-occasion-banners": "tsx --env-file=.env scripts/generate-occasion-banners.ts",
     "script:compose-card": "tsx scripts/compose-card-template.ts",
     "script:generate-blog-card": "tsx --env-file=.env scripts/generate-blog-card.ts",
+    "script:generate-guide": "tsx --env-file=.env scripts/generate-guide.ts",
+    "script:generate-all-guides": "tsx --env-file=.env scripts/generate-all-guides.ts",
     "db:reset": "rm dev.db && drizzle-kit push",
     "db:generate": "dotenvx run -- drizzle-kit generate",
     "db:migrate": "dotenvx run -- drizzle-kit migrate",
@@ -45,6 +47,7 @@
     "prettier": "^3",
     "tsx": "^4",
     "typescript": "^5",
-    "vitest": "^4"
+    "vitest": "^4",
+    "yaml": "^2.8.2"
   }
 }

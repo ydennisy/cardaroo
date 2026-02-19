@@ -208,8 +208,8 @@ Placeholder content for development.
 
 #### Automated Verification
 
-- [ ] `pnpm --filter frontend typecheck` passes
-- [ ] `pnpm --filter frontend test` passes
+- [x] `pnpm --filter frontend typecheck` passes
+- [x] `pnpm --filter frontend test` passes
 
 ---
 
@@ -349,9 +349,9 @@ Add a "Guides" link alongside "Blog" in both desktop and mobile navigation.
 
 #### Automated Verification
 
-- [ ] `pnpm --filter frontend typecheck` passes
-- [ ] `pnpm --filter frontend test` passes
-- [ ] `pnpm --filter frontend build` completes (static export renders the placeholder
+- [x] `pnpm --filter frontend typecheck` passes
+- [x] `pnpm --filter frontend test` passes
+- [x] `pnpm --filter frontend build` completes (static export renders the placeholder
   guide)
 
 #### Manual Verification
@@ -360,7 +360,7 @@ Add a "Guides" link alongside "Blog" in both desktop and mobile navigation.
 - [ ] `/guides/what-to-write/birthday-card` renders the guide with table of contents,
   breadcrumb, schema, and CTA
 - [ ] Navigation shows "Guides" link in header (desktop + mobile)
-- [ ] Sitemap includes the new guide URLs
+- [x] Sitemap includes the new guide URLs
 
 ---
 
@@ -839,7 +839,7 @@ Add `ANTHROPIC_API_KEY` to the backend `.env` file and
 
 #### Automated Verification
 
-- [ ] `pnpm --filter backend typecheck` passes
+- [x] `pnpm --filter backend typecheck` passes
 - [ ] `pnpm --filter backend test` passes
 - [ ] `pnpm --filter backend script:generate-guide birthday-card` produces a valid MDX
   file at `frontend/src/content/guides/what-to-write/birthday-card.mdx`
@@ -850,7 +850,7 @@ Add `ANTHROPIC_API_KEY` to the backend `.env` file and
 - [ ] Content has 100+ message examples across 6-8 sections
 - [ ] Word count is 2,500-3,500
 - [ ] Content reads naturally — no obvious AI tells
-- [ ] H2 headings include `{#anchor-id}` suffixes
+- [ ] H2 headings have auto-generated IDs via rehype-slug (adapted from plan's `{#anchor-id}`)
 - [ ] Message examples are distinct (no repetitive sentiment)
 - [ ] British English throughout (colour, personalise, mum)
 
@@ -910,7 +910,7 @@ occasions:
 
 #### Automated Verification
 
-- [ ] `pnpm --filter backend typecheck` passes
+- [x] `pnpm --filter backend typecheck` passes
 
 #### Manual Verification
 

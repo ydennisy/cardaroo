@@ -20,6 +20,12 @@ function Header() {
         {/* desktop nav */}
         <nav className="hidden items-center gap-6 sm:flex">
           <Link
+            href="/guides/what-to-write"
+            className="text-sm font-medium text-muted-foreground transition-colors hover:text-foreground"
+          >
+            Guides
+          </Link>
+          <Link
             href="/blog"
             className="text-sm font-medium text-muted-foreground transition-colors hover:text-foreground"
           >
@@ -52,6 +58,13 @@ function Header() {
             </SheetTrigger>
             <SheetContent side="right" className="w-64">
               <nav className="mt-8 flex flex-col gap-4">
+                <Link
+                  href="/guides/what-to-write"
+                  onClick={() => setOpen(false)}
+                  className="text-lg font-medium text-foreground"
+                >
+                  Guides
+                </Link>
                 <Link
                   href="/blog"
                   onClick={() => setOpen(false)}
