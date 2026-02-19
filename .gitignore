@@ -8,3 +8,5 @@ repomix-output.xml
 .firebase
 assets/
 dist
+.playwright
+.playwright-cli
