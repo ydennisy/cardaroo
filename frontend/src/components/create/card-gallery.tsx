@@ -37,7 +37,7 @@ function CardGallery({
                 : 'border-transparent hover:border-primary/30'
             }`}
           >
-            <div className="aspect-[4/5] bg-white">
+            <div className="aspect-[2/3] bg-white">
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img
                 src={`data:image/png;base64,${card.base64}`}
@@ -69,7 +69,7 @@ function CardGallery({
       {Array.from({ length: pendingSlots }).map((_, i) => (
         <div key={`pending-${i}`} className="space-y-2">
           {/* Placeholder cards stay visible while requests resolve one-by-one. */}
-          <Skeleton className="aspect-[4/5] w-full rounded-lg" />
+          <Skeleton className="aspect-[2/3] w-full rounded-lg" />
           <Skeleton className="mx-auto h-4 w-20" />
         </div>
       ))}

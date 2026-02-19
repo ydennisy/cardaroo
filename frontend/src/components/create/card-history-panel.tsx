@@ -53,7 +53,7 @@ function CardHistoryPanel({
               }`}
               title={`${entry.occasion} - ${entry.artStyle}`}
             >
-              <div className="aspect-[4/5] bg-white">
+              <div className="aspect-[2/3] bg-white">
                 {/* eslint-disable-next-line @next/next/no-img-element */}
                 <img
                   src={apiUrl(`/images/${entry.id}?stage=generated`)}
